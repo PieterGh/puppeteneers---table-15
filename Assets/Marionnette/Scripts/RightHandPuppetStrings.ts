@@ -159,6 +159,9 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private time = 0
   private active = false
   private floorActive = false
+  // Floor stage is placed once, then stays put in the world (it must not follow the head).
+  private floorPlaced = false
+  private floorLook: vec3 = null
   private ceilingLocal: vec3[] = []
   private theatre: SceneObject = null
   private debugStage: SceneObject = null
@@ -223,7 +226,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     this.floorActive = on
     if (this.floorObject && this.floorObject.enabled !== on) this.floorObject.enabled = on
     for (const st of this.handStrings) this.hide(st)
-    if (!on) this.rest = null
+    if (!on) { this.rest = null; this.floorPlaced = false; this.floorLook = null }
   }
 
   private stageFrame() {
@@ -331,7 +334,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const stage = this.stageFrame()
     const anchor = showTheatre ? theatre.getTransform() : null
     const length = (this.puppet.hauteurCm * 110.28) / 85 // puppet height including its bar, in cm
-    if (!hand.tracked) this.placeFloorStage(null)
+    if (!hand.tracked && !this.floorPlaced) this.placeFloorStage(null)
     const floorTr = this.floorStage.getTransform()
     // Two puppets obey the same hand: the theatre one and the one standing on the floor below your hand.
     const rigs: Rig[] = []
@@ -458,16 +461,22 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       let moveBase: quat = null
       if (rig.follow) {
         // Hangs from the hand: directly below the palm (a little in front), moving with it, facing the theatre.
-        const fwd = look.uniformScale(this.floorForwardCm)
+        // Use the direction frozen when the stage was placed: turning the head must not swing the puppet.
+        const flook = this.floorLook ?? look
+        const fwd = flook.uniformScale(this.floorForwardCm)
         top = new vec3(
           this.smoothPalm.x + fwd.x,
           this.smoothPalm.y - this.floorBelowHandCm + length * 0.98 + hop,
           this.smoothPalm.z + fwd.z
         )
         // It looks at the theatre (or straight ahead, away from you, before a theatre is up).
-        const target = showTheatre && theatre ? theatre.getTransform().getWorldPosition() : top.add(look.uniformScale(100))
+        const target = showTheatre && theatre ? theatre.getTransform().getWorldPosition() : top.add(flook.uniformScale(100))
         const toTheatre = target.sub(top)
         base = quat.angleAxis(Math.atan2(toTheatre.x, toTheatre.z), vec3.up())
+        // Keep the floor stage under the puppet, so that if the hand is lost it rests where it was.
+        const ftr = this.floorStage.getTransform()
+        ftr.setWorldPosition(new vec3(top.x, top.y - length * 0.98 - hop, top.z))
+        ftr.setWorldRotation(base)
         moveBase = quat.angleAxis(Math.atan2(-look.x, -look.z), vec3.up())
       } else {
         const topLocal = rig.restTop.add(new vec3(lateral, vertical + hop, depthMove))
@@ -494,6 +503,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       : new vec3(eye.x + look.x * 45 + fwd.x, eye.y - 28 - this.floorBelowHandCm, eye.z + look.z * 45 + fwd.z)
     const tr = this.floorStage.getTransform()
     tr.setWorldPosition(at)
+    this.floorPlaced = true
+    this.floorLook = look
     // Rest pose (no hand yet): it faces away from you, towards where the theatre will be.
     tr.setWorldRotation(quat.angleAxis(Math.atan2(look.x, look.z), vec3.up()))
   }
