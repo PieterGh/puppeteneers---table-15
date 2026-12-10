@@ -31,11 +31,11 @@ interface Scan {
 }
 
 const messages: Record<State, string> = {
-  SEARCHING: "Pointez un mur devant vous.",
-  ANALYZING: "Look at the surface for a few moments.",
-  INSUFFICIENT_DATA: "Not enough data. Look around the whole area.",
-  INVALID_SURFACE: "The surface is too small or uneven.",
-  VALID_SURFACE: "This surface is suitable.\nPinch your fingers to make the theater appear.",
+  SEARCHING: "Find a wall\nPoint at a wall in front of you",
+  ANALYZING: "Hold still\nScanning the wall...",
+  INSUFFICIENT_DATA: "Look around\nScan the whole wall",
+  INVALID_SURFACE: "Not suitable\nTry a bigger, flatter wall",
+  VALID_SURFACE: "Pinch to place\nPinch your fingers to open the theater",
   CONFIRMED: "",
 }
 
@@ -371,7 +371,7 @@ export class TooneMilestone extends BaseScriptComponent {
     this.lastTick = now
 
     if (!this.tracked && !this.simulated) {
-      this.visuals.showText("Suivi interrompu. Regardez autour de vous.")
+      this.visuals.showText("Tracking lost\nLook around slowly")
       return
     }
     if (this.state === "CONFIRMED") {
@@ -379,8 +379,8 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (this.failed) {
-      this.visuals.showText(this.desktopPreview ? "Scan unavailable. Click to try again." :
-        "Scan unavailable. Pinch to try again.")
+      this.visuals.showText(this.desktopPreview ? "Scan failed\nClick to try again" :
+        "Scan failed\nPinch to try again")
       if (!this.desktopPreview) {
         this.updateHand()
         if (this.pinchStarted()) this.restartExperience()
@@ -388,7 +388,7 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (now < this.introUntil) {
-      this.visuals.showText("A little theater may be hiding\nin the walls around you.\nFind a surface to make it appear.")
+      this.visuals.showText("A tiny theater hides in your walls\nLook around to find a wall")
       return
     }
     if (this.phase === "INTRODUCTION") this.phase = "SURFACE_SEARCH"
@@ -411,13 +411,13 @@ export class TooneMilestone extends BaseScriptComponent {
     if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
-    const message = this.desktopPreview && this.state === "SEARCHING" ? "Click on a wall in the room." :
-      this.desktopPreview && this.state === "VALID_SURFACE" ? "Click inside the green frame." :
-      this.rejection === "tooNear" ? "Step back slightly." :
-      this.rejection === "tooFar" ? "Move closer to the wall." :
-      this.rejection === "orientation" ? "Choose a vertical surface." :
-      this.rejection === "obstacle" ? "Something sticks out of the wall.\nChoose a clear area." : messages[this.state]
-    this.visuals.showText((this.simulated ? "Simulation\n" : "") + message)
+    const message = this.desktopPreview && this.state === "SEARCHING" ? "Find a wall\nClick on a wall in the room" :
+      this.desktopPreview && this.state === "VALID_SURFACE" ? "Click to place\nClick inside the green frame" :
+      this.rejection === "tooNear" ? "Step back\nYou are a bit too close" :
+      this.rejection === "tooFar" ? "Move closer\nYou are a bit too far" :
+      this.rejection === "orientation" ? "Pick a wall\nThe surface must be vertical" :
+      this.rejection === "obstacle" ? "Wall not clear\nPick a spot with nothing in front" : messages[this.state]
+    this.visuals.showText(message + (this.simulated ? " (simulation)" : ""))
   }
 
   private updatePlacedExperience(deltaTime: number): void {

@@ -1,5 +1,5 @@
 import { lensVector, MockWall } from "./SurfaceDetector"
-import { add, dot, scale, subtract, WallFrame } from "./SurfaceValidator"
+import { add, dot, point, scale, subtract, WallFrame } from "./SurfaceValidator"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { TheatreController } from "./TheatreController"
 
@@ -24,6 +24,8 @@ export class SpatialVisuals {
   private readonly stage: TheatreController
   private readonly labelObject: SceneObject
   private readonly label: Text
+  private readonly hint: Text
+  private readonly panel: SceneObject
   private readonly credits: SceneObject
   private readonly creditsAction: SceneObject
   private readonly replayLabel: Text
@@ -57,14 +59,46 @@ export class SpatialVisuals {
     this.creditsAction = this.replayLabel.getSceneObject()
     this.credits.enabled = false
 
+    // Instruction card: dark rounded panel, gold accent line, one short headline and one hint line.
     this.labelObject = child(camera, "Toone Instructions")
-    this.labelObject.getTransform().setLocalPosition(new vec3(0, 24, -95))
-    this.label = this.labelObject.createComponent("Component.Text")
-    this.label.size = 95
-    this.label.layoutRect = Rect.create(-31, 31, -3, 3)
+    this.labelObject.getTransform().setLocalPosition(new vec3(0, 22, -95))
+    this.panel = child(this.labelObject, "Toone Instructions Panel")
+    const panelMaterial = this.material.clone()
+    panelMaterial.mainPass.depthTest = false
+    panelMaterial.mainPass.depthWrite = false
+    const card = new Primitives()
+    const hw = 21, hh = 4.6, cut = 1.6
+    card.frontPolygon([
+      point(-hw + cut, -hh, 0), point(hw - cut, -hh, 0), point(hw, -hh + cut, 0), point(hw, hh - cut, 0),
+      point(hw - cut, hh, 0), point(-hw + cut, hh, 0), point(-hw, hh - cut, 0), point(-hw, -hh + cut, 0),
+    ], [0.07, 0.10, 0.17, 1])
+    card.box(0, hh - 0.5, 0.1, 2 * hw - 2 * cut, 0.28, 0.1, [0.98, 0.71, 0.34, 1])
+    const cardVisual = this.panel.createComponent("Component.RenderMeshVisual")
+    cardVisual.mainMaterial = panelMaterial
+    card.render(cardVisual)
+    cardVisual.setRenderOrder(100)
+
+    const title = child(this.labelObject, "Toone Instructions Title")
+    title.getTransform().setLocalPosition(new vec3(0, 1.3, 0.3))
+    this.label = title.createComponent("Component.Text")
+    this.label.size = 100
+    this.label.layoutRect = Rect.create(-hw + 1.5, hw - 1.5, -1.8, 1.8)
     this.label.horizontalAlignment = HorizontalAlignment.Center
+    this.label.horizontalOverflow = HorizontalOverflow.Shrink
     this.label.depthTest = false
-    this.label.textFill.color = new vec4(0.86, 0.86, 0.86, 1)
+    this.label.renderOrder = 101
+    this.label.textFill.color = new vec4(0.98, 0.71, 0.34, 1)
+
+    const sub = child(this.labelObject, "Toone Instructions Hint")
+    sub.getTransform().setLocalPosition(new vec3(0, -2.1, 0.3))
+    this.hint = sub.createComponent("Component.Text")
+    this.hint.size = 58
+    this.hint.layoutRect = Rect.create(-hw + 1.5, hw - 1.5, -1.3, 1.3)
+    this.hint.horizontalAlignment = HorizontalAlignment.Center
+    this.hint.horizontalOverflow = HorizontalOverflow.Shrink
+    this.hint.depthTest = false
+    this.hint.renderOrder = 101
+    this.hint.textFill.color = new vec4(0.93, 0.90, 0.82, 1)
   }
 
   destroy(): void {
@@ -74,7 +108,9 @@ export class SpatialVisuals {
   showText(message: string): void {
     if (message === this.shownText) return
     this.shownText = message
-    this.label.text = message
+    const lines = message.split("\n")
+    this.label.text = lines[0]
+    this.hint.text = lines.slice(1).join(" ")
     this.labelObject.enabled = message !== ""
   }
 
