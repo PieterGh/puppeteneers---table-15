@@ -142,6 +142,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private smoothPalm = vec3.zero()
   private smoothThumb = vec3.zero()
   private smoothPinky = vec3.zero()
+  private visualHand: HandPose = null
   private smoothed = false
   private nSign = 1
   private restThumbLocal = vec3.zero()
@@ -312,11 +313,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const showTheatre = theatre !== null
 
     let hand = this.readHand()
-    const realTracked = hand.tracked
     if (!hand.tracked && showTheatre && this.demoInEditor && global.deviceInfoSystem.isEditor()) hand = this.demoHand()
+    this.visualHand = hand.tracked ? hand : null
 
-    // The floor puppet (the one your strings hold) appears as soon as your right hand is seen.
-    const showFloor = !!this.floorPuppet && (showTheatre || realTracked)
+    // The floor puppet waits until the reveal is complete. Debug mode is an
+    // explicit stand-in for a fully revealed theatre.
+    const showFloor = !!this.floorPuppet && ((phase === "PERFORMANCE" && placed !== null) || (this.debugMode && !real))
     if (showTheatre !== this.active) this.setActive(showTheatre)
     if (showFloor !== this.floorActive) this.setFloorActive(showFloor)
     if (!showTheatre && !showFloor) return
@@ -592,11 +594,19 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private drawStrings() {
     // Hand strings: thumb, pinky and palm down to the puppet standing on the floor.
     const fp = this.floorPuppet
-    if (this.floorActive && this.rest && this.smoothed && fp) {
+    if (this.floorActive && this.rest && this.smoothed && fp && this.visualHand) {
       const head = fp.hautTringle()
       const targets = [this.attachPosOf(fp, "mainG", head), this.attachPosOf(fp, "mainD", head), head]
-      const tips = [this.smoothThumb, this.smoothPinky, this.smoothPalm]
-      for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], targets[i], 0)
+      // Draw to the latest tracked positions, not the filtered control pose:
+      // filtering is useful for physics but makes strings trail the fingers.
+      const tracked = this.readHand()
+      const visibleHand = tracked.tracked ? tracked : (global.deviceInfoSystem.isEditor() ? this.visualHand : null)
+      if (!visibleHand) {
+        for (const s of this.handStrings) this.hide(s)
+      } else {
+        const tips = [visibleHand.thumb, visibleHand.pinky, visibleHand.palm]
+        for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], targets[i], 0)
+      }
     } else {
       for (const s of this.handStrings) this.hide(s)
     }
