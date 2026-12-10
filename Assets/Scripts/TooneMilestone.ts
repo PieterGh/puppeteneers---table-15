@@ -31,11 +31,11 @@ interface Scan {
 }
 
 const messages: Record<State, string> = {
-  SEARCHING: "Find a wall\nPoint at a wall in front of you",
-  ANALYZING: "Hold still\nScanning the wall...",
-  INSUFFICIENT_DATA: "Look around\nScan the whole wall",
-  INVALID_SURFACE: "Not suitable\nTry a bigger, flatter wall",
-  VALID_SURFACE: "Pinch to place\nPinch your fingers to open the theater",
+  SEARCHING: "Use your hand\nPoint at a wall to aim the frame",
+  ANALYZING: "Hold your hand still\nKeep pointing at the wall",
+  INSUFFICIENT_DATA: "Keep pointing\nSweep your hand over the whole wall",
+  INVALID_SURFACE: "Not suitable\nPoint your hand at a bigger, flatter wall",
+  VALID_SURFACE: "Pinch to place\nPinch thumb and index finger to open the theater",
   CONFIRMED: "",
 }
 
@@ -388,7 +388,7 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (now < this.introUntil) {
-      this.visuals.showText("A tiny theater hides in your walls\nLook around to find a wall")
+      this.visuals.showText("Use your hand to start\nPoint at a wall, then pinch to place the theater")
       return
     }
     if (this.phase === "INTRODUCTION") this.phase = "SURFACE_SEARCH"
@@ -411,7 +411,8 @@ export class TooneMilestone extends BaseScriptComponent {
     if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
-    const message = this.desktopPreview && this.state === "SEARCHING" ? "Find a wall\nClick on a wall in the room" :
+    const message = !this.desktopPreview && !ray && this.state === "SEARCHING" ? "Raise your hand\nHold it up in front of you and point at a wall" :
+      this.desktopPreview && this.state === "SEARCHING" ? "Find a wall\nClick on a wall in the room" :
       this.desktopPreview && this.state === "VALID_SURFACE" ? "Click to place\nClick inside the green frame" :
       this.rejection === "tooNear" ? "Step back\nYou are a bit too close" :
       this.rejection === "tooFar" ? "Move closer\nYou are a bit too far" :
