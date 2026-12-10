@@ -2455,7 +2455,7 @@
     - df83068d-c5cc-4aa0-b9dd-4d6382316ca3: b2fb1b8e-4124-4d3f-461d-faf06f628b85
     - e5ec2a2c-d4fe-40e5-9f3e-963a2bcf4b7c: 84a16c69-ccc8-43d7-690a-d3957519fa31
   Name: theatre_grandplace_leger
-  Enabled: false
+  Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}

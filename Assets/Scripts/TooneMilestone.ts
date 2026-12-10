@@ -514,8 +514,8 @@ export class TooneMilestone extends BaseScriptComponent {
         this.visuals.showText("A theatre behind the scenery\nWatch the cardboard come to life")
         return
       }
-      this.visuals.showText(this.desktopPreview ? "Your theatre is here\nLook around to discover Brussels; click to open" :
-        "Your theatre is here\nLook around to discover Brussels; pinch to open")
+      this.visuals.showText(this.desktopPreview ? "Your theatre is here\nLook around to discover Brussels; click to open the curtains" :
+        "Your theatre is here\nLook around to discover Brussels; pinch to open the curtains")
       if (!this.desktopPreview) {
         this.updateHand()
         if (this.pinchStarted()) this.confirm()
