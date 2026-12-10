@@ -55,7 +55,7 @@
     baseColorTexture:
       typeIdx: 9
       value:
-        id: 65717db4-e04b-453b-99e4-7072486c6df5
+        id: e93b7284-baf4-40ca-bb4d-c634a18ae605
         sampler:
           filteringMode: Trilinear
           wrapModeU: Repeat

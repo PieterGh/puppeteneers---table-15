@@ -97,6 +97,57 @@ class TiebackSwitch implements Curtain {
   }
 }
 
+/**
+ * Merges the static wooden parts of the model (frame, walls, floor, roof, backdrop...) into one mesh,
+ * so the whole fixed theatre is a single draw call. If anything goes wrong the original parts are kept.
+ */
+function mergeStaticParts(model: SceneObject, names: string[]): void {
+  const parts: {object: SceneObject; rmv: RenderMeshVisual}[] = []
+  for (const name of names) {
+    const object = find(model, name)
+    const rmv = object ? (object.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+    if (object && rmv && rmv.mesh) parts.push({object, rmv})
+  }
+  if (parts.length < 2) return
+  const builder = new MeshBuilder([
+    {name: "position", components: 3},
+    {name: "normal", components: 3},
+    {name: "texture0", components: 2}
+  ])
+  builder.topology = MeshTopology.Triangles
+  const all: number[] = []
+  const indices: number[] = []
+  let count = 0
+  for (const part of parts) {
+    const mesh = part.rmv.mesh
+    const pos = mesh.extractVerticesForAttribute("position")
+    const nor = mesh.extractVerticesForAttribute("normal")
+    const uv = mesh.extractVerticesForAttribute("texture0")
+    const idx = mesh.extractIndices()
+    const n = Math.floor(pos.length / 3)
+    if (n === 0 || nor.length < n * 3 || uv.length < n * 2 || idx.length === 0) return
+    // The parts sit at the origin of the model, so their vertices are already in model space.
+    for (let i = 0; i < n; i++) {
+      all.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2], uv[i * 2], uv[i * 2 + 1])
+    }
+    for (const index of idx) indices.push(index + count)
+    count += n
+  }
+  if (count >= 65535) return
+  builder.indexType = MeshIndexType.UInt16
+  builder.appendVerticesInterleaved(all)
+  builder.appendIndices(indices)
+  builder.updateMesh()
+  const host = parts[0].object.getParent()
+  const merged = global.scene.createSceneObject("Theatre Static (merged)")
+  merged.setParent(host)
+  merged.layer = host.layer
+  const visual = merged.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+  visual.mesh = builder.getMesh()
+  visual.mainMaterial = parts[0].rmv.mainMaterial
+  for (const part of parts) part.object.enabled = false
+}
+
 function find(root: SceneObject, name: string): SceneObject | null {
   if (root.name === name) return root
   for (let index = 0; index < root.getChildrenCount(); index++) {
@@ -182,6 +233,9 @@ export function buildModelTheatre(
   visual.mainMaterial = apertureMaterial
   visual.renderOrder = -10
   mask.render(visual)
+
+  // One draw call for everything that never moves.
+  mergeStaticParts(model, ["Facade", "Mur_arriere", "Mur_D", "Mur_G", "Plancher", "Socle", "Toile_de_fond", "Toit"])
 
   // The model's own curtains slide along the rail; the tie-back ropes show only when they are open.
   const curtains: Curtain[] = []

@@ -18,7 +18,6 @@ import {TooneMilestone} from "../../Scripts/TooneMilestone"
 
 // These strings are drawn straight (zero sag), so one segment gives the same
 // shape with one renderable per string instead of five.
-const SEGMENTS = 1
 const RECESS_FRONT = [-1.5, 4, 0] // theatre "front" per presentation mode (mode 2 adds depth + 2)
 
 /** Hand state, expressed relative to the pose the hand had when it appeared (the rest pose). */
@@ -47,9 +46,10 @@ interface Rig {
   follow?: boolean
 }
 
+/** One string inside the shared string mesh (all strings are drawn in a single draw call). */
 class StringLine {
-  objects: SceneObject[] = []
-  transforms: Transform[] = []
+  index = 0
+  visible = true
 }
 
 @component
@@ -134,7 +134,9 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   private hands: HandInputData
   private camera: Transform
-  private stringMesh: RenderMesh
+  private batch: MeshBuilder
+  private batchDirty = false
+  private nextString = 0
   private handStrings: StringLine[] = []
   private puppetStrings: StringLine[] = []
   private rest: HandPose = null
@@ -180,7 +182,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     this.floorStage.setParent(this.getSceneObject())
     this.hands = HandInputData.getInstance()
     this.camera = WorldCameraFinderProvider.getInstance().getComponent().getTransform()
-    this.stringMesh = this.createStringMesh()
+    this.createStringBatch()
     for (let i = 0; i < 3; i++) {
       this.handStrings.push(this.createString("HandString_" + i))
       this.puppetStrings.push(this.createString("PuppetString_" + i))
@@ -213,14 +215,14 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private setActive(on: boolean) {
     this.active = on
     if (this.puppetObject.enabled !== on) this.puppetObject.enabled = on
-    for (const st of this.puppetStrings) for (const o of st.objects) o.enabled = false
+    for (const st of this.puppetStrings) this.hide(st)
     if (!on) this.debugPlaced = false // next debug session is placed in front of you again
   }
 
   private setFloorActive(on: boolean) {
     this.floorActive = on
     if (this.floorObject && this.floorObject.enabled !== on) this.floorObject.enabled = on
-    for (const st of this.handStrings) for (const o of st.objects) o.enabled = false
+    for (const st of this.handStrings) this.hide(st)
     if (!on) this.rest = null
   }
 
@@ -526,7 +528,10 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   // ---------------------------------------------------------------- strings
 
-  private createStringMesh(): RenderMesh {
+  private static readonly STRING_COUNT = 6
+
+  /** One mesh holds every string as a thin square prism (8 vertices each); it is rewritten once per frame. */
+  private createStringBatch() {
     const b = new MeshBuilder([
       {name: "position", components: 3},
       {name: "normal", components: 3},
@@ -534,63 +539,66 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     ])
     b.topology = MeshTopology.Triangles
     b.indexType = MeshIndexType.UInt16
-    const corners = [
-      [-0.5, -0.5],
-      [0.5, -0.5],
-      [0.5, 0.5],
-      [-0.5, 0.5]
-    ]
-    for (let y = 0; y <= 1; y++) {
-      for (const c of corners) {
-        const n = Math.sqrt(c[0] * c[0] + c[1] * c[1])
-        b.appendVerticesInterleaved([c[0], y, c[1], c[0] / n, 0, c[1] / n, c[0] + 0.5, y])
+    const count = RightHandPuppetStrings.STRING_COUNT
+    b.appendVerticesInterleaved(new Array(count * 8 * 8).fill(0))
+    const indices: number[] = []
+    for (let n = 0; n < count; n++) {
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4
+        const o = n * 8
+        indices.push(o + i, o + j, o + 4 + j, o + i, o + 4 + j, o + 4 + i)
       }
     }
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4
-      b.appendIndices([i, j, 4 + j, i, 4 + j, 4 + i])
-    }
+    b.appendIndices(indices)
     b.updateMesh()
-    return b.getMesh()
+    this.batch = b
+    const rmv = this.getSceneObject().createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    rmv.mesh = b.getMesh()
+    if (this.stringMaterial) rmv.mainMaterial = this.stringMaterial
+    rmv.setRenderOrder(50)
   }
 
-  private createString(name: string): StringLine {
+  private createString(_name: string): StringLine {
     const line = new StringLine()
-    for (let i = 0; i < SEGMENTS; i++) {
-      const o = global.scene.createSceneObject(name + "_" + i)
-      o.setParent(this.getSceneObject())
-      const rmv = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
-      rmv.mesh = this.stringMesh
-      if (this.stringMaterial) rmv.mainMaterial = this.stringMaterial
-      o.enabled = false
-      line.objects.push(o)
-      line.transforms.push(o.getTransform())
-    }
+    line.index = this.nextString++
+    line.visible = true
+    this.hide(line)
     return line
   }
 
-  private placeString(line: StringLine, a: vec3, b: vec3, sag: number) {
-    const mid = a.add(b).uniformScale(0.5).add(new vec3(0, -sag, 0))
-    let prev = a
-    const th = this.stringThicknessCm
-    for (let i = 1; i <= SEGMENTS; i++) {
-      const t = i / SEGMENTS
-      const u = 1 - t
-      const p = a.uniformScale(u * u).add(mid.uniformScale(2 * u * t)).add(b.uniformScale(t * t))
-      const seg = p.sub(prev)
-      const l = seg.length
-      const o = line.objects[i - 1]
-      if (!o.enabled) o.enabled = true
-      const tr = line.transforms[i - 1]
-      tr.setWorldPosition(prev)
-      if (l > 1e-4) tr.setWorldRotation(quat.rotationFromTo(vec3.up(), seg.uniformScale(1 / l)))
-      tr.setWorldScale(new vec3(th, Math.max(l, 1e-3), th))
-      prev = p
+  private placeString(line: StringLine, a: vec3, b: vec3, _sag: number) {
+    const d = b.sub(a)
+    const length = d.length
+    if (length < 1e-3) {
+      this.hide(line)
+      return
     }
+    const dir = d.uniformScale(1 / length)
+    const ref = Math.abs(dir.y) > 0.95 ? new vec3(1, 0, 0) : new vec3(0, 1, 0)
+    const u = dir.cross(ref).normalize()
+    const v = dir.cross(u)
+    const h = this.stringThicknessCm / 2
+    const base = line.index * 8
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+    for (let i = 0; i < 4; i++) {
+      const c = corners[i]
+      const off = u.uniformScale(c[0] * h).add(v.uniformScale(c[1] * h))
+      const n = off.normalize()
+      const p0 = a.add(off)
+      const p1 = b.add(off)
+      this.batch.setVertexInterleaved(base + i, [p0.x, p0.y, p0.z, n.x, n.y, n.z, (c[0] + 1) / 2, 0])
+      this.batch.setVertexInterleaved(base + 4 + i, [p1.x, p1.y, p1.z, n.x, n.y, n.z, (c[0] + 1) / 2, 1])
+    }
+    line.visible = true
+    this.batchDirty = true
   }
 
   private hide(line: StringLine) {
-    for (const o of line.objects) if (o.enabled) o.enabled = false
+    if (!line.visible) return
+    line.visible = false
+    const base = line.index * 8
+    for (let i = 0; i < 8; i++) this.batch.setVertexInterleaved(base + i, [0, 0, 0, 0, 1, 0, 0, 0])
+    this.batchDirty = true
   }
 
   private drawStrings() {
@@ -620,6 +628,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       for (let i = 0; i < 3; i++) {
         this.placeString(this.puppetStrings[i], points[i], tr.multiplyPoint(this.ceilingLocal[i]), 0)
       }
+    } else {
+      for (const st of this.puppetStrings) this.hide(st)
+    }
+    if (this.batchDirty) {
+      this.batch.updateMesh()
+      this.batchDirty = false
     }
   }
 

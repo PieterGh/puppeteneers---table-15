@@ -51,14 +51,14 @@
     baseColorTexture:
       typeIdx: 9
       value:
-        id: bbc3a683-ff76-47eb-8d9e-fdfa0148fa19
+        id: e4eac8b5-8269-40a2-a854-44173791a104
         sampler:
           filteringMode: Trilinear
           wrapModeU: Repeat
           wrapModeV: Repeat
           wrapModeW: Repeat
-          borderColor: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
-          mipmaps: true
+          borderColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+          mipmaps: false
         type: Texture2D
     emissiveFactor:
       typeIdx: 4

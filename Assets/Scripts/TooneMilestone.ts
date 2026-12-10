@@ -76,9 +76,13 @@ export class TooneMilestone extends BaseScriptComponent {
 
   @input tracking: DeviceTracking
   @input material: Material
-  @input performanceAudio: AudioTrackAsset
+  @input
+  @allowUndefined
+  @hint("Not used any more: the theatre has no storyline or sound.")
+  performanceAudio: AudioTrackAsset
   @input
   @hint("Optional: the theatre_toone model prefab. Leave empty to use the original procedural theatre.")
+  @allowUndefined
   theatreModel: ObjectPrefab
 
   @input

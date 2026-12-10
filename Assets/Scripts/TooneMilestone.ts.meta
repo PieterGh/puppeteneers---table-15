@@ -105,6 +105,6 @@
     - '// @input bool simulateWallInEditor {"hint":"Development fixture only. Leave off to use the walls of the Interactive Preview room."}'
     - // @input Component.DeviceTracking tracking
     - // @input Asset.Material material
-    - // @input Asset.AudioTrackAsset performanceAudio
+    - '// @input Asset.AudioTrackAsset performanceAudio {"hint":"Not used any more: the theatre has no storyline or sound."}'
     - '// @input Asset.ObjectPrefab theatreModel {"hint":"Optional: the theatre_toone model prefab. Leave empty to use the original procedural theatre."}'
     - '// @input bool useTheatreModel {"hint":"Use the theatre_toone model above instead of the original procedural theatre. Off = original theatre."}'
