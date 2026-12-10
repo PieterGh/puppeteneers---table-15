@@ -1506,7 +1506,6 @@
     useSemanticClassification: true
     diagnostics: true
     simulateWallInEditor: true
-    performanceAudio: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1529,7 +1528,7 @@
       simulateWallInEditor: false
       tracking: !<reference.DeviceTracking> e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1
       material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
-      performanceAudio: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      performanceAudio: !<reference.AudioTrackAsset> a713b1b7-4931-4f53-9d3c-00b2a1ec39b5
   ScriptTypes:
     "":
       {}
