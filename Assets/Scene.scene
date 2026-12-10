@@ -1401,9 +1401,7 @@
   ScriptAsset: !<reference> bcb0adbc-cba3-45eb-877a-37d34492feb9
   ScriptInputsDefault:
     tileSize: true
-    maxTiles: true
     maxWalls: true
-    queryInterval: true
     requiredSurfaceSamples: true
     surfaceTolerance: true
     neighborRadius: true
@@ -1420,9 +1418,9 @@
       placement: !<MappingBased.AssignableType_1> 934a2cf9-54dc-417e-a580-c66597998448
       tilePrefab: !<reference.ObjectPrefab> f90124b3-b710-4084-b34e-609bf9af0119
       tileSize: !<float> 40.000000
-      maxTiles: !<float> 80.000000
+      maxTiles: !<float> 40.000000
       maxWalls: !<float> 6.000000
-      queryInterval: 0.060000
+      queryInterval: 0.200000
       revealInterval: 0.080000
       requiredSurfaceSamples: !<float> 1.000000
       surfaceTolerance: !<float> 25.000000
@@ -3717,7 +3715,6 @@
   ScriptAsset: !<reference> 07f5ef1e-24d0-4e12-8f1b-235f8ae73939
   ScriptInputsDefault:
     gravite: true
-    frequenceSimulation: true
     amortissement: true
     raideurButee: true
     debugPhysique: true
@@ -3730,7 +3727,7 @@
       modele: !<reference.SceneObject> b71de2f4-b457-4828-ab16-00c2372f2ab5
       hauteurCm: !<float> 38.000000
       gravite: !<float> 980.000000
-      frequenceSimulation: !<float> 120.000000
+      frequenceSimulation: !<float> 60.000000
       amortissement: 0.250000
       raideurButee: !<float> 14.000000
       debugPhysique: false
@@ -3740,7 +3737,7 @@
       tissuRaideurFlexion: 0.150000
       tissuMasse: !<float> 1.000000
       tissuFrottement: 0.500000
-      tissuIterations: !<float> 20.000000
+      tissuIterations: !<float> 10.000000
   ScriptTypes:
     "":
       {}
