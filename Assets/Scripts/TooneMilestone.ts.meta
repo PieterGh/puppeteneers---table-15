@@ -41,6 +41,7 @@
     previewMeshDeviation: false
     revealDuration: false
     samplingResolution: false
+    showSurfaceDebug: false
     simulateWallInEditor: false
     stabilityDuration: false
     theatreDepth: false
@@ -73,6 +74,7 @@
       presentation: !<float> 0.000000
       useSemanticClassification: false
       diagnostics: false
+      showSurfaceDebug: false
       simulateWallInEditor: false
       tracking: !<reference.DeviceTracking> 00000000-0000-0000-0000-000000000000
       material: !<reference.Material> 00000000-0000-0000-0000-000000000000
@@ -97,6 +99,7 @@
     - '// @input float presentation {"hint":"0 = recessed, 1 = semi-recessed, 2 = wall-mounted"}'
     - '// @input bool useSemanticClassification {"hint":"Experimental World Query classifications. Geometry is used by default."}'
     - // @input bool diagnostics
+    - '// @input bool showSurfaceDebug {"hint":"Show technical surface outlines while scanning. Disabled for the theatre experience."}'
     - '// @input bool simulateWallInEditor {"hint":"Development fixture only. Leave off to use the walls of the Interactive Preview room."}'
     - // @input Component.DeviceTracking tracking
     - // @input Asset.Material material

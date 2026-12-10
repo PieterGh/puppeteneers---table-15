@@ -69,6 +69,10 @@ export class TooneMilestone extends BaseScriptComponent {
   @input diagnostics: boolean = false
 
   @input
+  @hint("Show technical surface outlines while scanning. Disabled for the theatre experience.")
+  showSurfaceDebug: boolean = false
+
+  @input
   @hint("Development fixture only. Leave off to use the walls of the Interactive Preview room.")
   simulateWallInEditor: boolean = false
 
@@ -216,7 +220,11 @@ export class TooneMilestone extends BaseScriptComponent {
     if (!this.desktopPreview || !this.visuals || (!this.tracked && !this.simulated) ||
         now - this.lastPreviewClick < 0.22) return
     this.lastPreviewClick = now
-    if (this.restartExperience() || this.state === "CONFIRMED") return
+    if (this.restartExperience()) return
+    if (this.state === "CONFIRMED") {
+      this.confirm()
+      return
+    }
     if (!this.simulated && !this.tracking.worldOptions.enableWorldMeshesTracking) {
       this.tracking.worldOptions.enableWorldMeshesTracking = true
     }
@@ -274,22 +282,26 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   confirm(): boolean {
+    if ((!this.tracked && !this.simulated) || this.state !== "CONFIRMED" ||
+        this.phase !== "PLACEMENT_CONFIRMATION") return false
+    this.phase = "THEATRE_REVEAL"
+    this.placementStartedAt = getTime()
+    this.visuals.showText("")
+    return true
+  }
+
+  /** Commit the validated footprint once; opening the curtains never re-queries the wall. */
+  private lockValidatedSurface(): boolean {
     const now = getTime()
     if ((!this.tracked && !this.simulated) || this.state !== "VALID_SURFACE" || !this.scan ||
         now - this.lastCenter > 0.45 || now - this.scan.evaluatedAt > this.scanValidity() ||
         this.scan.samples.some((sample) => sample.kind === "obstacle")) return false
 
-    const ray = this.aim()
-    const direction = ray && unit(subtract(ray.end, ray.start))
-    if (!ray || !direction) return false
     const placement = this.scan.fittedFrame ?? this.scan.frame
-    const target = subtract(placement.center, ray.start)
-    const forwardDistance = dot(target, direction)
-    if (forwardDistance < 0 || length(subtract(target, scale(direction, forwardDistance))) > 16) return false
 
     this.visuals.place(placement)
     this.state = "CONFIRMED"
-    this.phase = "THEATRE_REVEAL"
+    this.phase = "PLACEMENT_CONFIRMATION"
     this.placementStartedAt = now
     this.detector.stop()
     this.visuals.showText("")
@@ -408,6 +420,7 @@ export class TooneMilestone extends BaseScriptComponent {
       if (this.pinchStarted() && this.confirm()) return
       this.stepQueries(ray, now)
     }
+    if (this.getValidationState() === "CONFIRMED") return
     this.phase = this.state === "VALID_SURFACE" ? "PLACEMENT_CONFIRMATION" :
       this.state === "ANALYZING" ? "SURFACE_VALIDATION" : "SURFACE_SEARCH"
 
@@ -415,7 +428,7 @@ export class TooneMilestone extends BaseScriptComponent {
       this.state === "INVALID_SURFACE" ? feedback.red :
       this.state === "SEARCHING" ? feedback.neutral : feedback.amber
     const displayedFrame = this.state === "VALID_SURFACE" ? this.scan?.fittedFrame ?? this.candidate : this.candidate
-    if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
+    if (displayedFrame && this.showSurfaceDebug) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
     const message = this.desktopPreview && this.state === "SEARCHING" ? "Find a wall\nClick on a wall in the room" :
@@ -428,6 +441,15 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   private updatePlacedExperience(deltaTime: number): void {
+    if (this.phase === "PLACEMENT_CONFIRMATION") {
+      this.visuals.showText(this.desktopPreview ? "Your theatre is here\nClick to open the curtains" :
+        "Your theatre is here\nPinch to open the curtains")
+      if (!this.desktopPreview) {
+        this.updateHand()
+        if (this.pinchStarted()) this.confirm()
+      }
+      return
+    }
     this.visuals.showText("")
     if (this.phase === "THEATRE_REVEAL" || this.phase === "PERFORMANCE") {
       this.visuals.updateTheatre(deltaTime)
@@ -582,6 +604,7 @@ export class TooneMilestone extends BaseScriptComponent {
     }
     this.state = result.state
     this.rejection = result.reason
+    if (this.state === "VALID_SURFACE") this.lockValidatedSurface()
   }
 
   private resetSelection(state: State): void {

@@ -1,3 +1,4 @@
+import { CurtainPanel } from "./CurtainPanel"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { point } from "./SurfaceValidator"
 
@@ -29,64 +30,6 @@ export interface StageMetrics {
 export interface Curtain {
   reset(width: number): void
   update(width: number, seconds: number): void
-}
-
-/** A curtain of the model slides along its rail on a soft spring, so it swings a little before it settles. */
-class ModelCurtain implements Curtain {
-  private readonly transform: Transform
-  private position = 1
-  private velocity = 0
-  // The curtains are modelled tied back (only about 20-30 cm wide low down), so to meet in the
-  // middle when closed they have to stretch a lot. Both overshoot the centre a little.
-  private readonly closedScale = 4.3
-  private readonly openScale = 0.62
-
-  constructor(object: SceneObject, private readonly side: number, private readonly depthOffset: number) {
-    this.transform = object.getTransform()
-    this.apply()
-  }
-
-  reset(width: number): void {
-    this.position = this.target(width)
-    this.velocity = 0
-    this.apply()
-  }
-
-  update(width: number, seconds: number): void {
-    const target = this.target(width)
-    const step = Math.min(seconds, 1 / 20)
-    // Slightly under-damped spring: soft start, a small swing at the end.
-    const acceleration = 38 * (target - this.position) - 8.5 * this.velocity
-    this.velocity += acceleration * step
-    this.position += this.velocity * step
-    this.apply()
-  }
-
-  private target(width: number): number {
-    const open = Math.max(0, Math.min(1, (width - 0.22) / 0.78))
-    return this.openScale + (this.closedScale - this.openScale) * open
-  }
-
-  private apply(): void {
-    // Vertices are in metres in the parent frame; the outer edge stays fixed while the curtain scales.
-    const outer = MODEL.curtainOuterX / 100
-    this.transform.setLocalScale(new vec3(this.position, 1, 1))
-    this.transform.setLocalPosition(new vec3(this.side * outer * (1 - this.position), 0, this.depthOffset))
-  }
-}
-
-/** Shows the tie-backs only when the curtains are mostly open (closed curtains hide them). */
-class TiebackSwitch implements Curtain {
-  constructor(private readonly object: SceneObject) {}
-
-  reset(width: number): void {
-    this.update(width, 0)
-  }
-
-  update(width: number, _seconds: number): void {
-    const open = (width - 0.22) / 0.78 < 0.3
-    if (this.object.enabled !== open) this.object.enabled = open
-  }
 }
 
 function find(root: SceneObject, name: string): SceneObject | null {
@@ -143,7 +86,8 @@ export interface ModelTheatre {
  * everything that is behind the wall plane, so the room wall seems to be cut open.
  */
 export function buildModelTheatre(
-  parent: SceneObject, prefab: ObjectPrefab, apertureMaterial: Material, maxWidth: number, maxHeight: number,
+  parent: SceneObject, prefab: ObjectPrefab, apertureMaterial: Material, material: Material,
+  maxWidth: number, maxHeight: number,
 ): ModelTheatre {
   const s = Math.min(maxWidth / MODEL.width, maxHeight / MODEL.height)
   const root = child(parent, "Toone Model Theatre")
@@ -174,15 +118,19 @@ export function buildModelTheatre(
   visual.renderOrder = -10
   mask.render(visual)
 
-  const curtains: Curtain[] = []
-  const left = find(model, "Rideau_G")
-  const right = find(model, "Rideau_D")
-  // A hair of depth between the two curtains so they do not flicker where they overlap when closed.
-  if (left) curtains.push(new ModelCurtain(left, -1, 0))
-  if (right) curtains.push(new ModelCurtain(right, 1, 0.004))
-  const ties = find(model, "Embrasses")
-  if (ties) curtains.push(new TiebackSwitch(ties))
-  if (curtains.length < 2) print("[Toone] theatre_toone: curtain objects not found, curtains will not move.")
+  // The model's own curtain meshes (and the tie-back ropes that belong to them) are hidden; the same
+  // soft cloth curtains as the previous theatre hang in the opening instead.
+  for (const name of ["Rideau_G", "Rideau_D", "Embrasses"]) {
+    const part = find(model, name)
+    if (part) part.enabled = false
+  }
+  const openingHalf = MODEL.stageHalfWidth * s + 2 * s
+  const bottom = (MODEL.floorY + 1 - MODEL.centerY) * s
+  const top = (140 - MODEL.centerY) * s
+  const railZ = (44 - MODEL.frontZ) * s
+  const curtains: Curtain[] = [-1, 1].map((side) => new CurtainPanel(
+    root, material, side, openingHalf, bottom, top, railZ, 0.8,
+  ))
 
   return {
     root,

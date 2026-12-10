@@ -58,7 +58,7 @@ export class TheatreController {
     this.modelMode = model !== null
     if (model) {
       // The theatre_toone model, flush in the wall with an occluder and sliding curtains.
-      const built = buildModelTheatre(anchor, model, this.apertureMaterial, width, height)
+      const built = buildModelTheatre(anchor, model, this.apertureMaterial, material, width, height)
       this.stageMetrics = built.metrics
       this.layouts = [{
         root: built.root, front: 0, clipMin: new vec3(-1e4, -1e4, -1e4), clipMax: new vec3(1e4, 1e4, 1e4),
