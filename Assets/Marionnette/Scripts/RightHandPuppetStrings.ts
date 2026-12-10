@@ -36,6 +36,13 @@ class HandPose {
   n = new vec3(0, 1, 0)
 }
 
+interface Rig {
+  puppet: PantinToone
+  toWorld: (local: vec3) => vec3
+  rot: () => quat
+  restTop: vec3
+}
+
 class StringLine {
   objects: SceneObject[] = []
   transforms: Transform[] = []
@@ -46,6 +53,10 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   @input
   @hint("The puppet (PantinToone component on Marionnette_Toone).")
   puppet: PantinToone
+
+  @input
+  @hint("The second puppet standing on the floor (PantinToone on Marionnette_Toone_Floor). Your hand strings connect to this one; the theatre puppet copies it.")
+  floorPuppet: PantinToone
 
   @input
   @hint("The TooneMilestone component: gives the placed theatre and its size.")
@@ -92,7 +103,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   @ui.separator
   @ui.label("Strings")
   @input
-  @hint("Distance from the eyes down to the floor, in cm. Hand strings end there.")
+  @hint("Distance from the eyes down to the floor, in cm. The floor puppet stands there, below your hand.")
   floorBelowEyesCm: number = 150
 
   @input
@@ -141,6 +152,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private debugStage: SceneObject = null
   private debugPlaced = false
   private puppetObject: SceneObject = null
+  private floorObject: SceneObject = null
+  private floorStage: SceneObject = null
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.start())
@@ -152,6 +165,9 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       return
     }
     this.puppetObject = this.puppet.getSceneObject()
+    if (this.floorPuppet) this.floorObject = this.floorPuppet.getSceneObject()
+    this.floorStage = global.scene.createSceneObject("FloorStage")
+    this.floorStage.setParent(this.getSceneObject())
     this.hands = HandInputData.getInstance()
     this.camera = WorldCameraFinderProvider.getInstance().getComponent().getTransform()
     this.stringMesh = this.createStringMesh()
@@ -186,6 +202,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private setActive(on: boolean) {
     this.active = on
     if (this.puppetObject.enabled !== on) this.puppetObject.enabled = on
+    if (this.floorObject && this.floorObject.enabled !== on) this.floorObject.enabled = on
     for (const s of this.handStrings.concat(this.puppetStrings)) {
       for (const o of s.objects) o.enabled = false
     }
@@ -289,17 +306,33 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
     const stage = this.stageFrame()
     const anchor = theatre.getTransform()
-    const anchorRot = anchor.getWorldRotation()
-    const toWorld = (local: vec3) => anchor.getWorldTransform().multiplyPoint(local)
     const length = (this.puppet.hauteurCm * 110.28) / 85 // puppet height including its bar, in cm
-    const restTop = new vec3(0, stage.floor + length * 0.98, stage.z)
+    if (!hand.tracked) this.placeFloorStage(null)
+    const floorTr = this.floorStage.getTransform()
+    // Two puppets obey the same hand: the theatre one and the one standing on the floor below your hand.
+    const rigs: Rig[] = [
+      {
+        puppet: this.puppet,
+        toWorld: (l: vec3) => anchor.getWorldTransform().multiplyPoint(l),
+        rot: () => anchor.getWorldRotation(),
+        restTop: new vec3(0, stage.floor + length * 0.98, stage.z)
+      }
+    ]
+    if (this.floorPuppet) {
+      rigs.push({
+        puppet: this.floorPuppet,
+        toWorld: (l: vec3) => floorTr.getWorldTransform().multiplyPoint(l),
+        rot: () => floorTr.getWorldRotation(),
+        restTop: new vec3(0, length * 0.98, 0)
+      })
+    }
 
     if (!hand.tracked) {
-      // No hand: the puppet hangs at rest, facing the viewer.
+      // No hand: the puppets hang at rest, facing the viewer.
       this.rest = null
       this.smoothed = false
-      this.puppet.poserTringle(toWorld(restTop), anchorRot)
-      this.capturePuppetAnchors(restTop, toWorld, anchorRot)
+      for (const rig of rigs) rig.puppet.poserTringle(rig.toWorld(rig.restTop), rig.rot())
+      this.capturePuppetAnchors(rigs[0].restTop)
       return
     }
 
@@ -308,11 +341,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.yaw = this.roll = this.pitch = 0
       this.lastPalmY = hand.palm.y
       this.smoothed = false
-      this.nSign = hand.n.y >= 0 ? 1 : -1
       this.restThumbLocal = this.fingerLocal(hand, hand.thumb)
       this.restPinkyLocal = this.fingerLocal(hand, hand.pinky)
       this.thumbLocal = this.restThumbLocal
       this.pinkyLocal = this.restPinkyLocal
+      this.placeFloorStage(hand)
     }
 
     const k = 1 - Math.exp(-dt * this.responsiveness)
@@ -335,7 +368,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
     const s = Math.max(0, this.strength)
 
-    // Hand movement in the viewer's frame (right / up / forward), mapped onto the theatre frame.
+    // Hand movement in the viewer's frame (right / up / forward), mapped onto the puppet frame.
     const look = this.userForward()
     const right = look.cross(vec3.up())
     const toTheatre = (d: vec3) => new vec3(d.dot(right), d.y, -d.dot(look))
@@ -376,11 +409,6 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       .angleAxis(this.yaw, vec3.up())
       .multiply(quat.angleAxis(this.pitch, new vec3(1, 0, 0)))
       .multiply(quat.angleAxis(this.roll, new vec3(0, 0, 1)))
-    const rot = anchorRot.multiply(localRot)
-
-    const topLocal = restTop.add(new vec3(lateral, vertical + hop, depthMove))
-    const top = toWorld(topLocal)
-    this.puppet.poserTringle(top, rot)
 
     // 3. Arms: thumb -> puppet left hand, pinky -> puppet right hand.
     const arm = this.armStrength * s
@@ -391,23 +419,43 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       const out = len > 1e-4 ? d.uniformScale(eff / len) : vec3.zero()
       return new vec3(out.x, out.y, 0) // across = sideways, up/down = up/down; curling moves the tip back and forth, so forward/back is ignored
     }
-    const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal)
-    const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal)
-    this.pullLimb("mainG", top, rot, anchorRot.multiplyVec3(thumbMove.uniformScale(arm)), dt)
-    this.pullLimb("mainD", top, rot, anchorRot.multiplyVec3(pinkyMove.uniformScale(arm)), dt)
+    const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal).uniformScale(arm)
+    const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal).uniformScale(arm)
 
-    this.capturePuppetAnchors(topLocal, toWorld, anchorRot)
+    let theatreTopLocal = rigs[0].restTop
+    for (const rig of rigs) {
+      const topLocal = rig.restTop.add(new vec3(lateral, vertical + hop, depthMove))
+      if (rig === rigs[0]) theatreTopLocal = topLocal
+      const base = rig.rot()
+      const rot = base.multiply(localRot)
+      const top = rig.toWorld(topLocal)
+      rig.puppet.poserTringle(top, rot)
+      this.pullLimb(rig.puppet, "mainG", top, rot, base.multiplyVec3(thumbMove), dt)
+      this.pullLimb(rig.puppet, "mainD", top, rot, base.multiplyVec3(pinkyMove), dt)
+    }
+    this.capturePuppetAnchors(theatreTopLocal)
   }
 
-  private pullLimb(name: string, top: vec3, rot: quat, worldMove: vec3, dt: number) {
-    const a: Attache = this.puppet.attache(name)
+  /** The floor puppet stands on the floor, right below the hand, facing you. */
+  private placeFloorStage(hand: HandPose) {
+    const eye = this.camera.getWorldPosition()
+    const look = this.userForward()
+    const floorY = eye.y - this.floorBelowEyesCm
+    const at = hand ? new vec3(hand.palm.x, floorY, hand.palm.z) : new vec3(eye.x + look.x * 45, floorY, eye.z + look.z * 45)
+    const tr = this.floorStage.getTransform()
+    tr.setWorldPosition(at)
+    tr.setWorldRotation(quat.angleAxis(Math.atan2(-look.x, -look.z), vec3.up()))
+  }
+
+  private pullLimb(puppet: PantinToone, name: string, top: vec3, rot: quat, worldMove: vec3, dt: number) {
+    const a: Attache = puppet.attache(name)
     if (!a) return
     const restPos = top.add(rot.multiplyVec3(a.reposDepuisTringle))
-    this.puppet.tirer(a, restPos.add(worldMove), 0.6, dt)
+    puppet.tirer(a, restPos.add(worldMove), 0.6, dt)
   }
 
   /** Remember the ceiling anchors (theatre space) above the head and both hands. */
-  private capturePuppetAnchors(topLocal: vec3, toWorld: (v: vec3) => vec3, anchorRot: quat) {
+  private capturePuppetAnchors(topLocal: vec3) {
     const stage = this.stageFrame()
     const names = ["head", "mainG", "mainD"]
     this.ceilingLocal = []
@@ -498,12 +546,13 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   private drawStrings() {
     if (!this.active || !this.theatre) return
-    // Hand strings: thumb, pinky and palm down to the floor.
-    if (this.rest && this.smoothed) {
-      // Each string always drops straight down from its fingertip to the floor right below it.
-      const floorY = this.camera.getWorldPosition().y - this.floorBelowEyesCm
+    // Hand strings: thumb, pinky and palm down to the puppet standing on the floor.
+    const fp = this.floorPuppet
+    if (this.rest && this.smoothed && fp) {
+      const head = fp.hautTringle()
+      const targets = [this.attachPosOf(fp, "mainG", head), this.attachPosOf(fp, "mainD", head), head]
       const tips = [this.smoothThumb, this.smoothPinky, this.smoothPalm]
-      for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], new vec3(tips[i].x, floorY, tips[i].z), 0)
+      for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], targets[i], 0)
     } else {
       for (const s of this.handStrings) this.hide(s)
     }
@@ -519,7 +568,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   }
 
   private attachPos(name: string, fallback: vec3): vec3 {
-    const a = this.puppet.attache(name)
-    return a ? this.puppet.positionAttache(a) : fallback
+    return this.attachPosOf(this.puppet, name, fallback)
+  }
+
+  private attachPosOf(puppet: PantinToone, name: string, fallback: vec3): vec3 {
+    const a = puppet.attache(name)
+    return a ? puppet.positionAttache(a) : fallback
   }
 }

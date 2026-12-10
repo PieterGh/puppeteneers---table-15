@@ -2482,6 +2482,7 @@
   Enabled: true
   ScriptAsset: !<reference> c88da8e5-f738-4461-9cd0-72f1d49baf2b
   ScriptInputsDefault:
+    floorPuppet: true
     strength: true
     armStrength: true
     fingerDeadzoneCm: true
@@ -2500,7 +2501,8 @@
   ScriptInputs:
     "":
       puppet: !<MappingBased.AssignableType_1> cbf12dc0-736a-4db5-b9ef-40dd69a919a1
-      toone: !<MappingBased.AssignableType_2> 934a2cf9-54dc-417e-a580-c66597998448
+      floorPuppet: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      toone: !<MappingBased.AssignableType_3> 934a2cf9-54dc-417e-a580-c66597998448
       strength: !<float> 1.000000
       armStrength: !<float> 3.000000
       fingerDeadzoneCm: 0.700000
