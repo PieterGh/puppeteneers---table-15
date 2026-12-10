@@ -1824,9 +1824,6 @@
   Enabled: true
   ScriptAsset: !<reference> 4e89144f-1ffe-41fd-a088-6d81a6082fd3
   ScriptInputsDefault:
-    theatreWidth: true
-    theatreHeight: true
-    theatreDepth: true
     revealDuration: true
     maximumInclination: true
     minimumDistance: true
@@ -1844,9 +1841,9 @@
     {}
   ScriptInputs:
     "":
-      theatreWidth: !<float> 80.000000
-      theatreHeight: !<float> 60.000000
-      theatreDepth: !<float> 40.000000
+      theatreWidth: !<float> 120.000000
+      theatreHeight: !<float> 90.000000
+      theatreDepth: !<float> 60.000000
       revealDuration: !<float> 10.000000
       maximumInclination: !<float> 15.000000
       minimumDistance: !<float> 100.000000
@@ -2660,7 +2657,7 @@
   ScriptInputs:
     "":
       modele: !<reference.SceneObject> b71de2f4-b457-4828-ab16-00c2372f2ab5
-      hauteurCm: !<float> 22.000000
+      hauteurCm: !<float> 33.000000
       gravite: !<float> 980.000000
       frequenceSimulation: !<float> 120.000000
       amortissement: 0.250000
