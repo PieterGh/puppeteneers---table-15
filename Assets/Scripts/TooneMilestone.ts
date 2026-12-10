@@ -126,10 +126,13 @@ export class TooneMilestone extends BaseScriptComponent {
   getFacadeObservation() { return this.facadeHit }
   getFacadeSession(): number { return this.experienceStartedAt }
   getFacadeReservation(): WallFrame | null { return this.lockedFacadeFrame }
-  reportFacadeVisible(count: number): void {
-    if (count < 3 || this.facadeReady) return
+  reportFacadeBreakthroughComplete(): void {
+    if (!this.lockedFacadeFrame || this.facadeReady) return
     this.facadeReady = true
-    if (this.state === "CONFIRMED" && this.tracked) this.visuals.theatre.enabled = true
+    if (this.state === "CONFIRMED" && (this.tracked || this.simulated)) {
+      this.visuals.theatre.enabled = true
+      this.visuals.preview.enabled = false
+    }
   }
 
   onAwake(): void {
@@ -338,6 +341,7 @@ export class TooneMilestone extends BaseScriptComponent {
 
     this.visuals.place(placement)
     this.visuals.theatre.enabled = !this.facadeAttached
+    if (this.facadeAttached) this.visuals.showCandidate(placement, feedback.green, 1)
     this.state = "CONFIRMED"
     this.phase = "PLACEMENT_CONFIRMATION"
     this.placementStartedAt = now
@@ -470,7 +474,7 @@ export class TooneMilestone extends BaseScriptComponent {
       this.state === "INVALID_SURFACE" ? feedback.red :
       this.state === "SEARCHING" ? feedback.neutral : feedback.amber
     const displayedFrame = this.state === "VALID_SURFACE" ? this.scan?.fittedFrame ?? this.candidate : this.candidate
-    if (displayedFrame && this.showSurfaceDebug) this.visuals.showCandidate(displayedFrame, color, deltaTime)
+    if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
     const message = !this.desktopPreview && !ray && this.state === "SEARCHING" ? "Raise your hand\nHold it up in front of you and point at a wall" :
@@ -486,7 +490,7 @@ export class TooneMilestone extends BaseScriptComponent {
   private updatePlacedExperience(deltaTime: number): void {
     if (this.phase === "PLACEMENT_CONFIRMATION") {
       if (this.facadeAttached && !this.facadeReady) {
-        this.visuals.showText("Discover the streets of Brussels\nLook around the wall to reveal the scenery")
+        this.visuals.showText("A theatre behind the scenery\nWatch the cardboard come to life")
         return
       }
       this.visuals.showText(this.desktopPreview ? "Your theatre is here\nLook around to discover Brussels; click to open" :

@@ -30,7 +30,11 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     appearanceSeconds: false
+    breakthroughBurstSeconds: false
+    breakthroughDistance: false
+    breakthroughShakeSeconds: false
     extrapolationDistance: false
+    generationPerFrame: false
     maxTiles: false
     maxWalls: false
     neighborRadius: false
@@ -64,6 +68,10 @@
       extrapolationDistance: !<float> 160.000000
       appearanceSeconds: 0.350000
       staggerSeconds: 0.025000
+      breakthroughShakeSeconds: 0.220000
+      breakthroughBurstSeconds: 0.650000
+      breakthroughDistance: !<float> 35.000000
+      generationPerFrame: !<float> 5.000000
   ScriptTypes:
     -
       {}
@@ -81,3 +89,7 @@
     - '// @input float extrapolationDistance = 160 {"hint":"Maximum extrapolation from a measured point, in centimetres."}'
     - // @input float appearanceSeconds = 0.18
     - // @input float staggerSeconds = 0.025
+    - '// @input float breakthroughShakeSeconds = 0.22 {"hint":"Seconds of playful shaking before the cardboard flies out."}'
+    - '// @input float breakthroughBurstSeconds = 0.65 {"hint":"Seconds for cardboard to fly out, turn and disappear."}'
+    - '// @input float breakthroughDistance = 35 {"hint":"Outward travel in centimetres; no physics bodies are used."}'
+    - '// @input float generationPerFrame = 5 {"hint":"Maximum tile instances created in one frame, including reveal filler."}'

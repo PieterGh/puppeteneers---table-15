@@ -44,7 +44,11 @@ export class SpatialVisuals {
   ) {
     this.preview = child(parent, "Toone Footprint")
     this.outlines = this.preview.createComponent("Component.RenderMeshVisual")
-    this.outlines.mainMaterial = this.material
+    // The validation outline must remain legible over decorative facade tiles.
+    this.outlines.mainMaterial = this.material.clone()
+    this.outlines.mainMaterial.mainPass.depthTest = false
+    this.outlines.mainMaterial.mainPass.depthWrite = false
+    this.outlines.setRenderOrder(200)
     this.preview.enabled = false
 
     this.theatre = child(parent, "Toone Theatre")

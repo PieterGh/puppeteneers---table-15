@@ -428,7 +428,7 @@
   PrefabRemaps:
     []
   Name: LEAF Plugin Bridge
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -1409,6 +1409,10 @@
     neighborRadius: true
     extrapolationDistance: true
     staggerSeconds: true
+    breakthroughShakeSeconds: true
+    breakthroughBurstSeconds: true
+    breakthroughDistance: true
+    generationPerFrame: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1426,6 +1430,10 @@
       extrapolationDistance: !<float> 160.000000
       appearanceSeconds: 0.180000
       staggerSeconds: 0.025000
+      breakthroughShakeSeconds: 0.220000
+      breakthroughBurstSeconds: 0.650000
+      breakthroughDistance: !<float> 35.000000
+      generationPerFrame: !<float> 5.000000
   ScriptTypes:
     "":
       {}
@@ -1720,7 +1728,6 @@
     amortissement: true
     raideurButee: true
     debugPhysique: true
-    habits: true
     tissuMasse: true
   ScriptTypesDefault:
     {}
@@ -1733,7 +1740,7 @@
       amortissement: 0.250000
       raideurButee: !<float> 14.000000
       debugPhysique: false
-      habits: !<float> 0.000000
+      habits: !<float> 2.000000
       graviteTissu: !<float> 400.000000
       tissuRaideurEtirement: !<float> 1.000000
       tissuRaideurFlexion: 0.150000
@@ -2002,7 +2009,7 @@
   PrefabRemaps:
     []
   Name: AiPreviewAgent Handler
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -4577,7 +4584,7 @@
   PrefabRemaps:
     []
   Name: LeafIndex
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
