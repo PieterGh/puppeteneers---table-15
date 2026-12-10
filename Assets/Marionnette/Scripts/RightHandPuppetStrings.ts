@@ -113,7 +113,6 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private lastPalmY = 0
   private time = 0
   private active = false
-  private floorAnchors: vec3[] = []
   private ceilingLocal: vec3[] = []
   private theatre: SceneObject = null
   private puppetObject: SceneObject = null
@@ -252,7 +251,6 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.yaw = this.roll = this.pitch = 0
       this.lastPalmY = hand.palm.y
       this.smoothed = false
-      this.floorAnchors = [hand.thumb, hand.pinky, hand.palm].map((q) => new vec3(q.x, this.camera.getWorldPosition().y - this.floorBelowEyesCm, q.z))
     }
 
     const k = 1 - Math.exp(-dt * this.responsiveness)
@@ -426,9 +424,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private drawStrings() {
     if (!this.active || !this.theatre) return
     // Hand strings: thumb, pinky and palm down to the floor.
-    if (this.rest && this.smoothed && this.floorAnchors.length === 3) {
+    if (this.rest && this.smoothed) {
+      // Each string always drops straight down from its fingertip to the floor right below it.
+      const floorY = this.camera.getWorldPosition().y - this.floorBelowEyesCm
       const tips = [this.smoothThumb, this.smoothPinky, this.smoothPalm]
-      for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], this.floorAnchors[i], 0)
+      for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], new vec3(tips[i].x, floorY, tips[i].z), 0)
     } else {
       for (const s of this.handStrings) this.hide(s)
     }
