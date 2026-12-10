@@ -4,6 +4,10 @@
  * La tringle pend sous la paume d'une main. Quatre ficelles partent du bout des
  * doigts vers les deux mains et les deux genoux de la marionnette. Lever un
  * doigt tend sa ficelle et tire le membre ; une ficelle tire mais ne pousse pas.
+ * Le mouvement du doigt par rapport à la paume est amplifié (réglage « amplification »).
+ *
+ * Réglage des ficelles : quand une main apparaît, on attend qu'elle reste immobile
+ * une demi-seconde, puis chaque ficelle est réglée juste tendue.
  *
  * Deux schémas, au choix dans l'inspecteur :
  *  - « Deux mains » : chaque main tire son côté (index = main, majeur = genou).
@@ -13,8 +17,11 @@
  * apparaît (ses ficelles sont alors juste tendues, où que soit la main). Cacher
  * puis remontrer la main refait le réglage.
  *
- * Dans l'aperçu de Lens Studio il n'y a pas de vraies mains : une démonstration
- * automatique fait bouger des mains virtuelles et lève les doigts à tour de rôle.
+ * Sol : sur les lunettes, la surface réelle sous la main (table ou sol) est cherchée
+ * avec World Query ; le pantin s'y pose. Dans Lens Studio, un plan d'essai la remplace.
+ *
+ * Aucune animation automatique : seules les mains donnent le mouvement. Sans main,
+ * le pantin reste là où il est (posé sur la surface au démarrage).
  */
 import {HandInputData} from "InteractionKit.lspkg/Providers/HandInputData/HandInputData"
 import TrackedHand from "InteractionKit.lspkg/Providers/HandInputData/TrackedHand"
@@ -33,6 +40,10 @@ const SCHEMA_UNE_MAIN = 1
 
 const ORIENTATION_DE_DOS = 0
 const ORIENTATION_FIXE = 2
+
+const SOL_AUTO = 0
+const SOL_ESSAI = 1
+const SOL_AUCUN = 2
 
 const SEGMENTS = 6
 
@@ -54,6 +65,12 @@ class Ficelle {
   objets: SceneObject[] = []
   /** Position lissée du bout du doigt, ou null si le doigt n'est pas suivi. */
   bout: vec3 = null
+  /** Paume de la même main, lissée pareil. */
+  paume: vec3 = null
+  /** Hauteur du doigt au-dessus de la paume au moment du réglage. */
+  hauteurReglee: number = null
+  /** Point qui tire la ficelle : le bout du doigt, avec son mouvement amplifié. */
+  tire: vec3 = null
   /** Décalage du doigt au repos par rapport au haut de la tringle (repère de la marionnette). */
   neutre: vec3
 }
@@ -173,12 +190,37 @@ export class MainsMarionnettiste extends BaseScriptComponent {
   longueurFicelles: number = 0
 
   @input
-  @hint("Longueur fixe et démonstration : écart entre les deux mains quand les ficelles sont juste tendues (cm).")
+  @hint("Longueur fixe : écart entre les deux mains quand les ficelles sont juste tendues (cm).")
   ecartMainsCm: number = 16
 
   @input
   @hint("Mou des ficelles en cm : plus grand = il faut lever le doigt plus haut pour tirer.")
   mouFicelleCm: number = 1
+
+  @input
+  @hint("Amplification des doigts : 1 = le membre monte autant que le doigt ; 2 = deux fois plus. Seul le mouvement du doigt par rapport à la paume est amplifié.")
+  amplificationDoigts: number = 2
+
+  @ui.separator
+  @ui.label("Sol")
+  @input
+  @widget(
+    new ComboBoxWidget([
+      new ComboBoxItem("Auto : surface réelle sur les lunettes, plan d'essai dans Lens Studio", 0),
+      new ComboBoxItem("Plan d'essai (hauteur ci-dessous)", 1),
+      new ComboBoxItem("Pas de sol : le pantin pend librement", 2)
+    ])
+  )
+  @hint("La surface sur laquelle le pantin se pose. Il ne passe jamais dessous.")
+  sol: number = 0
+
+  @input
+  @hint("Plan d'essai : à combien de cm sous tes yeux (au démarrage) se trouve la surface.")
+  planEssaiSousLesYeuxCm: number = 70
+
+  @input
+  @hint("Dessine le plan d'essai (seulement quand il sert).")
+  montrerPlanEssai: boolean = true
 
   @ui.separator
   @ui.label("Ficelles")
@@ -190,30 +232,27 @@ export class MainsMarionnettiste extends BaseScriptComponent {
   @hint("Épaisseur des ficelles en cm.")
   epaisseurFicelleCm: number = 0.12
 
-  @ui.separator
-  @ui.label("Aperçu")
-  @input
-  @widget(
-    new ComboBoxWidget([
-      new ComboBoxItem("Seulement dans Lens Studio", 0),
-      new ComboBoxItem("Toujours quand aucune main n'est vue", 1),
-      new ComboBoxItem("Jamais", 2)
-    ])
-  )
-  @hint("Démonstration automatique quand aucune main n'est suivie.")
-  demo: number = 0
-
   private mains: HandInputData
   private ficelles: Ficelle[] = []
   private maillage: RenderMesh
-  private temps = 0
   private hautLisse: vec3 = null
   private lacet = 0
   private ancre: vec3 = null
-  private mainVue = false
   private vues: {[main: string]: boolean} = {left: false, right: false}
   private attenteReglage: {[main: string]: number} = {left: 0, right: 0}
+  /** Depuis combien de temps chaque main attend son réglage. */
+  private attenteTotale: {[main: string]: number} = {left: 0, right: 0}
+  /** Dernière position de la paume de chaque main (pour savoir si elle est immobile). */
+  private paumePrecedente: {[main: string]: vec3} = {left: null, right: null}
   private camera: Transform
+  /** La main qui porte la tringle en ce moment. */
+  private porteuse: NomMain = null
+  private seance: HitTestSession = null
+  private ySol: number = null
+  /** Dans Lens Studio : ombre ronde sous le pantin, sur le plan d'essai (montre la hauteur des pieds). */
+  private ombre: Transform = null
+  private attenteRayon = 0
+  private surfaceAnnoncee = false
 
   onAwake() {
     this.mains = HandInputData.getInstance()
@@ -233,10 +272,18 @@ export class MainsMarionnettiste extends BaseScriptComponent {
     const f = this.camera.back // la caméra regarde vers son -Z local
     const devant = new vec3(f.x, 0, f.z)
     this.ancre = p.add((devant.length > 1e-3 ? devant.normalize() : new vec3(0, 0, -1)).uniformScale(this.distanceAttenteCm)).add(new vec3(0, -4, 0))
+    this.preparerSol(p)
+    if (this.ySol !== null) {
+      // En attendant une main, le pantin est debout sur la surface.
+      this.ancre = new vec3(this.ancre.x, this.ySol + this.pantin.hauteurDebout() + 0.15, this.ancre.z)
+    }
     this.hautLisse = this.ancre
     this.lacet = this.lacetVoulu()
     this.createEvent("UpdateEvent").bind(() => this.surMiseAJour())
-    this.createEvent("LateUpdateEvent").bind(() => this.dessinerFicelles())
+    this.createEvent("LateUpdateEvent").bind(() => {
+      this.dessinerFicelles()
+      this.placerOmbre()
+    })
   }
 
   /** Refait le réglage des ficelles sur la position actuelle des mains. */
@@ -347,26 +394,25 @@ export class MainsMarionnettiste extends BaseScriptComponent {
   private surMiseAJour() {
     const dt = Math.min(getDeltaTime(), 1 / 30)
     if (dt <= 0) return
-    this.temps += dt
 
     const droite = this.mains.getHand("right")
     const gauche = this.mains.getHand("left")
     const suivie: {[main: string]: boolean} = {right: droite.isTracked(), left: gauche.isTracked()}
-    const nomT: NomMain = this.mainTringle === 0 ? "right" : "left"
-    if (suivie["right"] || suivie["left"]) this.mainVue = true
-
-    const enDemo =
-      !suivie["right"] &&
-      !suivie["left"] &&
-      (this.demo === 1 || (this.demo === 0 && global.deviceInfoSystem.isEditor() && !this.mainVue))
-
-    // 1. Tringle.
-    let cible: vec3 = null
-    if (suivie[nomT]) {
-      cible = this.priseDe(nomT === "right" ? droite : gauche)
-    } else if (enDemo) {
-      cible = this.tringleDemo()
+    let nomT: NomMain = this.mainTringle === 0 ? "right" : "left"
+    const autre: NomMain = nomT === "right" ? "left" : "right"
+    // Deux mains : si une seule main est vue, le pantin pend à celle-là.
+    if (this.schema === SCHEMA_DEUX_MAINS && !suivie[nomT] && suivie[autre]) nomT = autre
+    if (suivie[nomT] && this.porteuse !== nomT) {
+      // La tringle change de main : les ficelles se règlent de nouveau.
+      if (this.porteuse !== null) {
+        this.attenteReglage["left"] = 0.5
+        this.attenteReglage["right"] = 0.5
+      }
+      this.porteuse = nomT
     }
+
+    // 1. Tringle. Sans main, elle ne bouge pas : aucune animation automatique.
+    const cible: vec3 = suivie[nomT] ? this.priseDe(nomT === "right" ? droite : gauche) : null
     if (cible) {
       const a = 1 - Math.exp(-dt * this.reactivite)
       this.hautLisse = this.hautLisse.distance(cible) > 40 ? cible : vec3.lerp(this.hautLisse, cible, a)
@@ -377,45 +423,69 @@ export class MainsMarionnettiste extends BaseScriptComponent {
     this.lacet += ecart * (1 - Math.exp(-dt * 6))
     const rot = quat.angleAxis(this.lacet, vec3.up())
     this.pantin.poserTringle(this.hautLisse, rot)
+    this.chercherSol(dt, suivie[nomT])
 
     // 2. Ficelles.
-    // Quand une main apparaît, on attend une demi-seconde qu'elle se pose, puis on règle
+    // Quand une main apparaît, on attend qu'elle reste immobile une demi-seconde, puis on règle
     // chacune de ses ficelles juste tendue entre le doigt et le membre au repos.
     const reglageAuto = this.longueurFicelles === 0
     const regler: {[main: string]: boolean} = {left: false, right: false}
     const enAttente: {[main: string]: boolean} = {left: false, right: false}
     for (const main of ["left", "right"]) {
-      if (suivie[main] && !this.vues[main]) this.attenteReglage[main] = 0.5
+      if (suivie[main] && !this.vues[main]) {
+        this.attenteReglage[main] = 0.5
+        this.attenteTotale[main] = 0
+        this.paumePrecedente[main] = null
+      }
       this.vues[main] = suivie[main]
       if (suivie[main] && this.attenteReglage[main] > 0) {
-        this.attenteReglage[main] -= dt
+        const m = main === "right" ? droite : gauche
+        const paume = m.getPalmCenter() || m.wrist.position
+        const avant = this.paumePrecedente[main]
+        this.paumePrecedente[main] = paume
+        this.attenteTotale[main] += dt
+        // La main bouge encore (plus de 15 cm/s) : on attend qu'elle se pose, au plus 3 secondes.
+        const bouge = avant !== null && paume.distance(avant) > 15 * dt
+        if (bouge && this.attenteTotale[main] < 3) this.attenteReglage[main] = Math.max(this.attenteReglage[main], 0.4)
+        else this.attenteReglage[main] -= dt
         regler[main] = reglageAuto && this.attenteReglage[main] <= 0
       }
       enAttente[main] = reglageAuto && suivie[main] && this.attenteReglage[main] > 0
     }
     for (const f of this.ficelles) {
-      let bout: vec3 = null
-      if (suivie[f.main]) {
-        bout = this.boutDuDoigt(f.main === "right" ? droite : gauche, f.doigt)
-      } else if (enDemo) {
-        bout = this.doigtDemo(f, rot)
-      }
+      const mainF = f.main === "right" ? droite : gauche
+      const bout: vec3 = suivie[f.main] ? this.boutDuDoigt(mainF, f.doigt) : null
       if (!bout) {
         f.bout = null
+        f.paume = null
+        f.tire = null
+        f.hauteurReglee = null
         continue
       }
-      f.bout = f.bout ? vec3.lerp(f.bout, bout, 1 - Math.exp(-dt * 30)) : bout
+      const lisse = 1 - Math.exp(-dt * 30)
+      const paume = mainF.getPalmCenter() || mainF.wrist.position
+      f.bout = f.bout ? vec3.lerp(f.bout, bout, lisse) : bout
+      f.paume = f.paume ? vec3.lerp(f.paume, paume, lisse) : paume
+      const hauteur = f.bout.y - f.paume.y
+      if (f.hauteurReglee === null) f.hauteurReglee = hauteur
       if (regler[f.main]) {
-        const repos = this.hautLisse.add(rot.multiplyVec3(f.attache.reposDepuisTringle))
+        const repos = this.pantin.hautTringle().add(rot.multiplyVec3(f.attache.reposDepuisTringle))
         f.longueur = f.bout.distance(repos) + this.mouFicelleCm
+        f.hauteurReglee = hauteur
       }
+      // Lever un doigt de 1 cm au-dessus de la paume tire le membre de « amplification » cm.
+      const gain = Math.max(this.amplificationDoigts, 0.1) - 1
+      f.tire = f.bout.add(new vec3(0, gain * (hauteur - f.hauteurReglee), 0))
+      // Une ficelle ne tire jamais un membre sous la surface.
+      if (this.ySol !== null && f.tire.y < this.ySol + 1) f.tire = new vec3(f.tire.x, this.ySol + 1, f.tire.z)
       f.longueurUtile = suivie[f.main] && reglageAuto ? f.longueur : f.longueurFixe
       if (enAttente[f.main]) {
         // Pas encore réglée : on la montre détendue, sans tirer.
+        f.tire = f.bout
         f.longueurUtile = Math.max(f.longueurUtile, f.bout.distance(this.pantin.positionAttache(f.attache)) + this.mouFicelleCm)
         continue
       }
-      this.pantin.tirer(f.attache, f.bout, f.longueurUtile, dt)
+      this.pantin.tirer(f.attache, f.tire, f.longueurUtile, dt)
     }
   }
 
@@ -451,23 +521,137 @@ export class MainsMarionnettiste extends BaseScriptComponent {
     return ajout + Math.atan2(vers.x, vers.z) + (this.orientation === ORIENTATION_DE_DOS ? Math.PI : 0)
   }
 
-  // ---------------------------------------------------------------- Démonstration (aperçu)
+  // ---------------------------------------------------------------- Sol
 
-  private tringleDemo(): vec3 {
-    const t = this.temps
-    return this.ancre.add(
-      new vec3(5 * Math.sin(t * 0.9), 1.6 * Math.sin(t * 2.3) + 2.5 * Math.max(0, Math.sin(t * 0.45)), 2.5 * Math.sin(t * 0.6 + 1))
-    )
+  private preparerSol(yeux: vec3) {
+    if (this.sol === SOL_AUCUN) return
+    const essai = this.sol === SOL_ESSAI || global.deviceInfoSystem.isEditor()
+    if (essai) {
+      this.ySol = yeux.y - this.planEssaiSousLesYeuxCm
+      this.pantin.poserSol(this.ySol)
+      if (this.montrerPlanEssai) this.dessinerPlanEssai()
+      return
+    }
+    try {
+      const module = require("LensStudio:WorldQueryModule") as WorldQueryModule
+      const options = HitTestSessionOptions.create()
+      options.filter = true
+      this.seance = module.createHitTestSessionWithOptions(options)
+      this.seance.start()
+    } catch (e) {
+      print("MainsMarionnettiste : pas de recherche de surface sur cet appareil — " + e)
+      this.seance = null
+    }
   }
 
-  private doigtDemo(f: Ficelle, rot: quat): vec3 {
-    // Chaque doigt se lève à son tour, sur un cycle de 6 secondes.
-    const ordre = ["mainG", "mainD", "genouG", "genouD"].indexOf(f.nom)
-    const phase = (this.temps / 6 + ordre * 0.25) % 1
-    const leve = phase < 0.3 ? Math.pow(Math.sin((Math.PI * phase) / 0.3), 2) : 0
-    const amplitude = f.nom.indexOf("genou") === 0 ? 9 : 12
-    const repos = this.hautLisse.add(rot.multiplyVec3(f.neutre))
-    return repos.add(new vec3(0, -1.5 + leve * amplitude * this.pantin.echelle() * 1.9, 0))
+  /**
+   * Sur les lunettes : un rayon vers le bas, quelques fois par seconde. Il part sous la main qui
+   * porte la tringle ; tant que personne n'a pris le pantin, il part de l'endroit où il attend.
+   */
+  private chercherSol(dt: number, mainPorteuseVue: boolean) {
+    if (!this.seance) return
+    const jamaisPris = this.porteuse === null
+    if (!mainPorteuseVue && !jamaisPris) return
+    this.attenteRayon -= dt
+    if (this.attenteRayon > 0) return
+    this.attenteRayon = 0.12
+    const main = this.hautLisse
+    // Le rayon part sous la main (pour ne pas la toucher) et descend de 2,5 m.
+    let depart = main.y - 12
+    if (this.ySol !== null) depart = Math.max(depart, this.ySol + 4)
+    this.seance.hitTest(new vec3(main.x, depart, main.z), new vec3(main.x, depart - 250, main.z), (touche) => {
+      if (!touche) return
+      // On ne garde que les surfaces à plat, nettement sous la main.
+      if (touche.normal.y < 0.75 || touche.position.y > main.y - 10) return
+      const y = touche.position.y
+      this.ySol = this.ySol === null || Math.abs(y - this.ySol) > 12 ? y : this.ySol + (y - this.ySol) * 0.25
+      this.pantin.poserSol(this.ySol)
+      if (jamaisPris && this.porteuse === null) {
+        // Personne ne le tient encore : il attend debout sur la surface, pas en l'air.
+        const haut = this.ySol + this.pantin.hauteurDebout() + 0.15
+        if (Math.abs(haut - this.hautLisse.y) > 3) this.pantin.placerDUnBloc()
+        this.hautLisse = new vec3(this.hautLisse.x, haut, this.hautLisse.z)
+      }
+      if (!this.surfaceAnnoncee) {
+        this.surfaceAnnoncee = true
+        print("MainsMarionnettiste : surface trouvée, " + Math.round(main.y - y) + " cm sous la main.")
+      }
+    })
+  }
+
+  /** Dans Lens Studio : un plateau discret à la hauteur du plan d'essai. */
+  private dessinerPlanEssai() {
+    const b = new MeshBuilder([
+      {name: "position", components: 3},
+      {name: "normal", components: 3},
+      {name: "texture0", components: 2}
+    ])
+    b.topology = MeshTopology.Triangles
+    b.indexType = MeshIndexType.UInt16
+    b.appendVerticesInterleaved([-0.5, 0, -0.5, 0, 1, 0, 0, 0])
+    b.appendVerticesInterleaved([0.5, 0, -0.5, 0, 1, 0, 1, 0])
+    b.appendVerticesInterleaved([0.5, 0, 0.5, 0, 1, 0, 1, 1])
+    b.appendVerticesInterleaved([-0.5, 0, 0.5, 0, 1, 0, 0, 1])
+    b.appendIndices([0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3]) // les deux faces
+    b.updateMesh()
+    const o = global.scene.createSceneObject("Plan_essai")
+    o.setParent(this.getSceneObject())
+    const rmv = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    rmv.mesh = b.getMesh()
+    if (this.matiereFicelle) {
+      const matiere = this.matiereFicelle.clone()
+      try {
+        ;(matiere.mainPass as any).baseColor = new vec4(0.6, 0.45, 0.3, 1) // bois clair : le sombre ne se voit pas sur les SPECS
+      } catch (e) {}
+      rmv.mainMaterial = matiere
+    }
+    const tr = o.getTransform()
+    tr.setWorldPosition(new vec3(this.ancre.x, this.ySol - 0.05, this.ancre.z))
+    tr.setWorldRotation(quat.quatIdentity())
+    tr.setWorldScale(new vec3(150, 1, 130))
+
+    // Ombre : un disque sombre (invisible sur les SPECS, où le noir est transparent).
+    const d = new MeshBuilder([
+      {name: "position", components: 3},
+      {name: "normal", components: 3},
+      {name: "texture0", components: 2}
+    ])
+    d.topology = MeshTopology.Triangles
+    d.indexType = MeshIndexType.UInt16
+    d.appendVerticesInterleaved([0, 0, 0, 0, 1, 0, 0.5, 0.5])
+    const n = 24
+    for (let i = 0; i < n; i++) {
+      const a = (2 * Math.PI * i) / n
+      d.appendVerticesInterleaved([Math.cos(a), 0, Math.sin(a), 0, 1, 0, 0.5, 0.5])
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n
+      d.appendIndices([0, 1 + i, 1 + j, 0, 1 + j, 1 + i])
+    }
+    d.updateMesh()
+    const ob = global.scene.createSceneObject("Ombre_essai")
+    ob.setParent(this.getSceneObject())
+    const rmvO = ob.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    rmvO.mesh = d.getMesh()
+    if (this.matiereFicelle) {
+      const matiere = this.matiereFicelle.clone()
+      try {
+        ;(matiere.mainPass as any).baseColor = new vec4(0.22, 0.16, 0.1, 1)
+      } catch (e) {}
+      rmvO.mainMaterial = matiere
+    }
+    this.ombre = ob.getTransform()
+  }
+
+  /** L'ombre suit le pantin et rétrécit quand il monte. */
+  private placerOmbre() {
+    if (!this.ombre || this.ySol === null) return
+    const haut = this.pantin.hautTringle()
+    const pieds = haut.y - this.pantin.hauteurDebout() - this.ySol // hauteur des pieds pendus droit
+    const r = 0.12 * this.pantin.hauteurDebout() * (1 - 0.6 * Math.min(Math.max(pieds, 0) / 30, 1))
+    this.ombre.setWorldPosition(new vec3(haut.x, this.ySol + 0.1, haut.z))
+    this.ombre.setWorldRotation(quat.quatIdentity())
+    this.ombre.setWorldScale(new vec3(r, 1, r * 0.8))
   }
 
   // ---------------------------------------------------------------- Dessin
@@ -483,8 +667,9 @@ export class MainsMarionnettiste extends BaseScriptComponent {
       const a = f.bout
       const b = this.pantin.positionAttache(f.attache)
       const d = a.distance(b)
-      // Ficelle détendue : elle pend. Flèche d'une parabole de corde d et de longueur L.
-      const fleche = d < f.longueurUtile ? Math.sqrt((3 * d * (f.longueurUtile - d)) / 8) : 0
+      // Ficelle détendue : elle pend. Flèche d'une parabole de corde d avec ce mou en plus.
+      const mou = f.longueurUtile - (f.tire || a).distance(b)
+      const fleche = mou > 0 ? Math.sqrt((3 * d * mou) / 8) : 0
       const controle = a.add(b).uniformScale(0.5).add(new vec3(0, -2 * fleche, 0))
       let precedent = a
       for (let i = 1; i <= SEGMENTS; i++) {

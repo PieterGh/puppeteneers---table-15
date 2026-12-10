@@ -103,8 +103,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   @ui.separator
   @ui.label("Strings")
   @input
-  @hint("Distance from the eyes down to the floor, in cm. The floor puppet stands there, below your hand.")
-  floorBelowEyesCm: number = 150
+  @hint("How far below your hand the floor puppet stands, in cm. Smaller = closer and easier to see.")
+  floorBelowHandCm: number = 60
+
+  @input
+  @hint("Pushes the floor puppet this far in front of your hand (cm), so you can see it without looking straight down.")
+  floorForwardCm: number = 20
 
   @input
   @hint("Material of the strings (light colour so they are visible on Specs).")
@@ -147,6 +151,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private lastPalmY = 0
   private time = 0
   private active = false
+  private floorActive = false
   private ceilingLocal: vec3[] = []
   private theatre: SceneObject = null
   private debugStage: SceneObject = null
@@ -176,6 +181,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.puppetStrings.push(this.createString("PuppetString_" + i))
     }
     this.setActive(false)
+    this.setFloorActive(false)
     this.createEvent("UpdateEvent").bind(() => this.update())
     this.createEvent("LateUpdateEvent").bind(() => this.drawStrings())
   }
@@ -202,14 +208,15 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private setActive(on: boolean) {
     this.active = on
     if (this.puppetObject.enabled !== on) this.puppetObject.enabled = on
+    for (const st of this.puppetStrings) for (const o of st.objects) o.enabled = false
+    if (!on) this.debugPlaced = false // next debug session is placed in front of you again
+  }
+
+  private setFloorActive(on: boolean) {
+    this.floorActive = on
     if (this.floorObject && this.floorObject.enabled !== on) this.floorObject.enabled = on
-    for (const s of this.handStrings.concat(this.puppetStrings)) {
-      for (const o of s.objects) o.enabled = false
-    }
-    if (!on) {
-      this.rest = null
-      this.debugPlaced = false // next debug session is placed in front of you again
-    }
+    for (const st of this.handStrings) for (const o of st.objects) o.enabled = false
+    if (!on) this.rest = null
   }
 
   private stageFrame() {
@@ -296,29 +303,35 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     // The real theatre wins once it is up; in debug mode a stand-in stage floats in front of you.
     const real = phase === "PERFORMANCE" && placed !== null ? placed : null
     const theatre = real ?? (this.debugMode ? this.getDebugStage() : null)
-    const show = theatre !== null
-    if (show !== this.active) this.setActive(show)
-    if (!show) return
-    this.theatre = theatre
+    const showTheatre = theatre !== null
 
     let hand = this.readHand()
-    if (!hand.tracked && this.demoInEditor && global.deviceInfoSystem.isEditor()) hand = this.demoHand()
+    const realTracked = hand.tracked
+    if (!hand.tracked && showTheatre && this.demoInEditor && global.deviceInfoSystem.isEditor()) hand = this.demoHand()
+
+    // The floor puppet (the one your strings hold) appears as soon as your right hand is seen.
+    const showFloor = !!this.floorPuppet && (showTheatre || realTracked)
+    if (showTheatre !== this.active) this.setActive(showTheatre)
+    if (showFloor !== this.floorActive) this.setFloorActive(showFloor)
+    if (!showTheatre && !showFloor) return
+    this.theatre = theatre
 
     const stage = this.stageFrame()
-    const anchor = theatre.getTransform()
+    const anchor = showTheatre ? theatre.getTransform() : null
     const length = (this.puppet.hauteurCm * 110.28) / 85 // puppet height including its bar, in cm
     if (!hand.tracked) this.placeFloorStage(null)
     const floorTr = this.floorStage.getTransform()
     // Two puppets obey the same hand: the theatre one and the one standing on the floor below your hand.
-    const rigs: Rig[] = [
-      {
+    const rigs: Rig[] = []
+    if (showTheatre) {
+      rigs.push({
         puppet: this.puppet,
         toWorld: (l: vec3) => anchor.getWorldTransform().multiplyPoint(l),
         rot: () => anchor.getWorldRotation(),
         restTop: new vec3(0, stage.floor + length * 0.98, stage.z)
-      }
-    ]
-    if (this.floorPuppet) {
+      })
+    }
+    if (showFloor) {
       rigs.push({
         puppet: this.floorPuppet,
         toWorld: (l: vec3) => floorTr.getWorldTransform().multiplyPoint(l),
@@ -332,7 +345,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.rest = null
       this.smoothed = false
       for (const rig of rigs) rig.puppet.poserTringle(rig.toWorld(rig.restTop), rig.rot())
-      this.capturePuppetAnchors(rigs[0].restTop)
+      if (showTheatre) this.capturePuppetAnchors(rigs[0].restTop)
       return
     }
 
@@ -425,7 +438,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     let theatreTopLocal = rigs[0].restTop
     for (const rig of rigs) {
       const topLocal = rig.restTop.add(new vec3(lateral, vertical + hop, depthMove))
-      if (rig === rigs[0]) theatreTopLocal = topLocal
+      if (showTheatre && rig === rigs[0]) theatreTopLocal = topLocal
       const base = rig.rot()
       const rot = base.multiply(localRot)
       const top = rig.toWorld(topLocal)
@@ -433,15 +446,17 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.pullLimb(rig.puppet, "mainG", top, rot, base.multiplyVec3(thumbMove), dt)
       this.pullLimb(rig.puppet, "mainD", top, rot, base.multiplyVec3(pinkyMove), dt)
     }
-    this.capturePuppetAnchors(theatreTopLocal)
+    if (showTheatre) this.capturePuppetAnchors(theatreTopLocal)
   }
 
-  /** The floor puppet stands on the floor, right below the hand, facing you. */
+  /** The floor puppet stands on the floor below your hand (a little in front of it), facing you. */
   private placeFloorStage(hand: HandPose) {
     const eye = this.camera.getWorldPosition()
     const look = this.userForward()
-    const floorY = eye.y - this.floorBelowEyesCm
-    const at = hand ? new vec3(hand.palm.x, floorY, hand.palm.z) : new vec3(eye.x + look.x * 45, floorY, eye.z + look.z * 45)
+    const fwd = look.uniformScale(this.floorForwardCm)
+    const at = hand
+      ? new vec3(hand.palm.x + fwd.x, hand.palm.y - this.floorBelowHandCm, hand.palm.z + fwd.z)
+      : new vec3(eye.x + look.x * 45 + fwd.x, eye.y - 28 - this.floorBelowHandCm, eye.z + look.z * 45 + fwd.z)
     const tr = this.floorStage.getTransform()
     tr.setWorldPosition(at)
     tr.setWorldRotation(quat.angleAxis(Math.atan2(-look.x, -look.z), vec3.up()))
@@ -545,10 +560,9 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   }
 
   private drawStrings() {
-    if (!this.active || !this.theatre) return
     // Hand strings: thumb, pinky and palm down to the puppet standing on the floor.
     const fp = this.floorPuppet
-    if (this.rest && this.smoothed && fp) {
+    if (this.floorActive && this.rest && this.smoothed && fp) {
       const head = fp.hautTringle()
       const targets = [this.attachPosOf(fp, "mainG", head), this.attachPosOf(fp, "mainD", head), head]
       const tips = [this.smoothThumb, this.smoothPinky, this.smoothPalm]
@@ -557,7 +571,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       for (const s of this.handStrings) this.hide(s)
     }
     // Puppet strings: head and both hands up to the theatre ceiling.
-    if (this.ceilingLocal.length === 3) {
+    if (this.active && this.theatre && this.ceilingLocal.length === 3) {
       const tr = this.theatre.getTransform().getWorldTransform()
       const head = this.puppet.hautTringle()
       const points = [head, this.attachPos("mainG", head), this.attachPos("mainD", head)]

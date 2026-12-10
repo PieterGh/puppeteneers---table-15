@@ -1444,6 +1444,7 @@
     raideurButee: true
     debugPhysique: true
     habits: true
+    tissuMasse: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1456,12 +1457,12 @@
       raideurButee: !<float> 14.000000
       debugPhysique: false
       habits: !<float> 0.000000
-      graviteTissu: !<float> 1500.000000
-      tissuRaideurEtirement: 0.900000
-      tissuRaideurFlexion: 0.200000
-      tissuMasse: !<float> 5.000000
-      tissuFrottement: 0.400000
-      tissuIterations: !<float> 16.000000
+      graviteTissu: !<float> 400.000000
+      tissuRaideurEtirement: !<float> 1.000000
+      tissuRaideurFlexion: 0.150000
+      tissuMasse: !<float> 1.000000
+      tissuFrottement: 0.500000
+      tissuIterations: !<float> 20.000000
   ScriptTypes:
     "":
       {}
@@ -2199,8 +2200,11 @@
     longueurFicelles: true
     ecartMainsCm: true
     mouFicelleCm: true
+    amplificationDoigts: true
+    sol: true
+    planEssaiSousLesYeuxCm: true
+    montrerPlanEssai: true
     epaisseurFicelleCm: true
-    demo: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2220,9 +2224,12 @@
       longueurFicelles: !<float> 0.000000
       ecartMainsCm: !<float> 16.000000
       mouFicelleCm: !<float> 1.000000
+      amplificationDoigts: !<float> 2.000000
+      sol: !<float> 0.000000
+      planEssaiSousLesYeuxCm: !<float> 70.000000
+      montrerPlanEssai: true
       matiereFicelle: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       epaisseurFicelleCm: 0.120000
-      demo: !<float> 0.000000
   ScriptTypes:
     "":
       {}
@@ -2356,8 +2363,11 @@
     longueurFicelles: true
     ecartMainsCm: true
     mouFicelleCm: true
+    amplificationDoigts: true
+    sol: true
+    planEssaiSousLesYeuxCm: true
+    montrerPlanEssai: true
     epaisseurFicelleCm: true
-    demo: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2377,9 +2387,12 @@
       longueurFicelles: !<float> 0.000000
       ecartMainsCm: !<float> 16.000000
       mouFicelleCm: !<float> 1.000000
+      amplificationDoigts: !<float> 2.000000
+      sol: !<float> 0.000000
+      planEssaiSousLesYeuxCm: !<float> 70.000000
+      montrerPlanEssai: true
       matiereFicelle: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       epaisseurFicelleCm: 0.120000
-      demo: !<float> 0.000000
   ScriptTypes:
     "":
       {}
@@ -2491,7 +2504,8 @@
     jumpStrength: true
     jumpSpeedCm: true
     responsiveness: true
-    floorBelowEyesCm: true
+    floorBelowHandCm: true
+    floorForwardCm: true
     stringThicknessCm: true
     debugMode: true
     demoInEditor: true
@@ -2511,7 +2525,8 @@
       jumpStrength: !<float> 1.000000
       jumpSpeedCm: !<float> 45.000000
       responsiveness: !<float> 14.000000
-      floorBelowEyesCm: !<float> 150.000000
+      floorBelowHandCm: !<float> 60.000000
+      floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.120000
       debugMode: false
@@ -3232,6 +3247,7 @@
     raideurButee: true
     debugPhysique: true
     habits: true
+    tissuMasse: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -3244,12 +3260,12 @@
       raideurButee: !<float> 14.000000
       debugPhysique: false
       habits: !<float> 0.000000
-      graviteTissu: !<float> 1500.000000
-      tissuRaideurEtirement: 0.900000
-      tissuRaideurFlexion: 0.200000
-      tissuMasse: !<float> 5.000000
-      tissuFrottement: 0.400000
-      tissuIterations: !<float> 16.000000
+      graviteTissu: !<float> 400.000000
+      tissuRaideurEtirement: !<float> 1.000000
+      tissuRaideurFlexion: 0.150000
+      tissuMasse: !<float> 1.000000
+      tissuFrottement: 0.500000
+      tissuIterations: !<float> 20.000000
   ScriptTypes:
     "":
       {}

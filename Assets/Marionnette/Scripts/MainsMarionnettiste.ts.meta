@@ -29,8 +29,8 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    amplificationDoigts: false
     angleDegres: false
-    demo: false
     distanceAttenteCm: false
     doigtGenouDroit: false
     doigtGenouGauche: false
@@ -41,12 +41,15 @@
     longueurFicelles: false
     mainTringle: false
     matiereFicelle: false
+    montrerPlanEssai: false
     mouFicelleCm: false
     orientation: false
     pantin: false
+    planEssaiSousLesYeuxCm: false
     priseTringle: false
     reactivite: false
     schema: false
+    sol: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -71,9 +74,12 @@
       longueurFicelles: !<float> 0.000000
       ecartMainsCm: !<float> 16.000000
       mouFicelleCm: !<float> 1.000000
+      amplificationDoigts: !<float> 2.000000
+      sol: !<float> 0.000000
+      planEssaiSousLesYeuxCm: !<float> 70.000000
+      montrerPlanEssai: true
       matiereFicelle: !<reference.Material> 00000000-0000-0000-0000-000000000000
       epaisseurFicelleCm: 0.120000
-      demo: !<float> 0.000000
   ScriptTypes:
     -
       {}
@@ -96,12 +102,15 @@
     - '// @input float reactivite = 16 {"hint":"Réactivité du suivi de la main (plus haut = plus nerveux, plus bas = plus doux)."}'
     - "// @input float distanceAttenteCm = 70 {\"hint\":\"Avant qu'une main soit vue, la marionnette attend à cette distance devant toi (cm).\"}"
     - '// @input float longueurFicelles {"hint":"Réglée quand la main apparaît : les ficelles se mettent juste tendues là où est ta main. Cache puis remontre la main pour refaire le réglage.", "widget":"combobox", "values":[{"label":"Réglée quand la main apparaît", "value":0}, {"label":"Fixe (écart ci-dessous)", "value":1}]}'
-    - '// @input float ecartMainsCm = 16 {"hint":"Longueur fixe et démonstration : écart entre les deux mains quand les ficelles sont juste tendues (cm)."}'
+    - '// @input float ecartMainsCm = 16 {"hint":"Longueur fixe : écart entre les deux mains quand les ficelles sont juste tendues (cm)."}'
     - '// @input float mouFicelleCm = 1 {"hint":"Mou des ficelles en cm : plus grand = il faut lever le doigt plus haut pour tirer."}'
+    - '// @input float amplificationDoigts = 2 {"hint":"Amplification des doigts : 1 = le membre monte autant que le doigt ; 2 = deux fois plus. Seul le mouvement du doigt par rapport à la paume est amplifié."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Sol"}'
+    - "// @input float sol {\"hint\":\"La surface sur laquelle le pantin se pose. Il ne passe jamais dessous.\", \"widget\":\"combobox\", \"values\":[{\"label\":\"Auto : surface réelle sur les lunettes, plan d'essai dans Lens Studio\", \"value\":0}, {\"label\":\"Plan d'essai (hauteur ci-dessous)\", \"value\":1}, {\"label\":\"Pas de sol : le pantin pend librement\", \"value\":2}]}"
+    - "// @input float planEssaiSousLesYeuxCm = 70 {\"hint\":\"Plan d'essai : à combien de cm sous tes yeux (au démarrage) se trouve la surface.\"}"
+    - "// @input bool montrerPlanEssai = true {\"hint\":\"Dessine le plan d'essai (seulement quand il sert).\"}"
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Ficelles"}'
     - '// @input Asset.Material matiereFicelle {"hint":"Matériau des ficelles (clair : le noir est invisible sur les SPECS)."}'
     - '// @input float epaisseurFicelleCm = 0.12 {"hint":"Épaisseur des ficelles en cm."}'
-    - '// @ui {"widget":"separator"}'
-    - '// @ui {"widget":"label", "label":"Aperçu"}'
-    - "// @input float demo {\"hint\":\"Démonstration automatique quand aucune main n'est suivie.\", \"widget\":\"combobox\", \"values\":[{\"label\":\"Seulement dans Lens Studio\", \"value\":0}, {\"label\":\"Toujours quand aucune main n'est vue\", \"value\":1}, {\"label\":\"Jamais\", \"value\":2}]}"

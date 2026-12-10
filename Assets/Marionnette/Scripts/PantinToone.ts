@@ -8,8 +8,9 @@
  * contrainte placée sur leur pivot. Les butées des articulations sont celles de
  * la fiche (radians, relatives au parent).
  *
- * Les 4 pièces d'habits sont simulées en tissu (accrochées par la couleur de
- * sommet noire) ou, si le tissu n'est pas disponible, en volets articulés.
+ * Les 4 pièces d'habits sont simulées en tissu (accrochées par les couleurs de
+ * sommet noire et grise : les deux rangs du haut) ou, si le tissu n'est pas
+ * disponible, en volets articulés.
  *
  * Repère du modèle : +X = gauche de la marionnette (_G), +Y = haut, +Z = devant.
  */
@@ -48,10 +49,10 @@ const PIECES: DefPiece[] = [
   {nom: "Bras_G", parent: "Torse", masse: 0.12, liaison: "rotule", avant: [-0.9, 0.9], cote: [-0.06, 1.0], vrille: 0.15, flanc: 1, forme: "capsule"},
   {nom: "AvantBras_D", parent: "Bras_D", masse: 0.1, liaison: "charniere", axe: "x", avant: [-1.3, 0.05], cote: [-0.3, 0.3], vrille: 0.3, flanc: -1, forme: "capsule"},
   {nom: "AvantBras_G", parent: "Bras_G", masse: 0.1, liaison: "charniere", axe: "x", avant: [-1.3, 0.05], cote: [-0.3, 0.3], vrille: 0.3, flanc: 1, forme: "capsule"},
-  {nom: "Cuisse_D", parent: "Torse", masse: 0.25, liaison: "rotule", avant: [-0.8, 0.8], cote: [-0.18, 0.18], vrille: 0.1, flanc: -1, forme: "capsule"},
-  {nom: "Cuisse_G", parent: "Torse", masse: 0.25, liaison: "rotule", avant: [-0.8, 0.8], cote: [-0.18, 0.18], vrille: 0.1, flanc: 1, forme: "capsule"},
-  {nom: "Tibia_D", parent: "Cuisse_D", masse: 0.25, liaison: "charniere", axe: "x", avant: [-0.05, 1.2], cote: [-0.1, 0.1], vrille: 0.3, flanc: -1, forme: "capsule"},
-  {nom: "Tibia_G", parent: "Cuisse_G", masse: 0.25, liaison: "charniere", axe: "x", avant: [-0.05, 1.2], cote: [-0.1, 0.1], vrille: 0.3, flanc: 1, forme: "capsule"}
+  {nom: "Cuisse_D", parent: "Torse", masse: 0.25, liaison: "rotule", avant: [-2.4, 0.8], cote: [-0.18, 0.18], vrille: 0.1, flanc: -1, forme: "capsule"},
+  {nom: "Cuisse_G", parent: "Torse", masse: 0.25, liaison: "rotule", avant: [-2.4, 0.8], cote: [-0.18, 0.18], vrille: 0.1, flanc: 1, forme: "capsule"},
+  {nom: "Tibia_D", parent: "Cuisse_D", masse: 0.25, liaison: "charniere", axe: "x", avant: [-0.05, 2.2], cote: [-0.1, 0.1], vrille: 0.3, flanc: -1, forme: "capsule"},
+  {nom: "Tibia_G", parent: "Cuisse_G", masse: 0.25, liaison: "charniere", axe: "x", avant: [-0.05, 2.2], cote: [-0.1, 0.1], vrille: 0.3, flanc: 1, forme: "capsule"}
 ]
 
 /** Habits : en mode volets, chacun devient une plaque articulée en haut. */
@@ -82,6 +83,33 @@ class Articulation {
   min: vec3
   max: vec3
   contrainte: ConstraintComponent
+}
+
+/** Une jambe, pour le contact avec le sol. */
+class Jambe {
+  cuisse: Piece
+  tibia: Piece
+  /** Le genou, dans le repère local de la cuisse. */
+  genouDansCuisse: vec3
+  /** Direction hanche → genou, repère local de la cuisse. */
+  dirCuisse: vec3
+  l1: number
+  /** Sous le talon et au bout du pied, repère local du tibia. */
+  semelleLocal: vec3
+  pointeLocal: vec3
+  /** Direction genou → semelle, repère local du tibia. */
+  dirTibia: vec3
+  l2: number
+  /** Distance hanche-pied la plus courte (genou plié au maximum). */
+  dMin: number
+  pose = false
+  ancre: vec3 = null
+}
+
+class BoutDeBras {
+  piece: Piece
+  parent: Piece
+  boutLocal: vec3
 }
 
 export class Attache {
@@ -139,23 +167,27 @@ export class PantinToone extends BaseScriptComponent {
   habits: number = 0
 
   @input
-  @hint("Gravité du tissu en cm/s² (980 = réelle ; plus bas = tissu plus léger, plus flottant).")
-  graviteTissu: number = 1500
+  @hint("Gravité du tissu en cm/s². 400 = la cape tombe sans s'allonger ; 980 (réelle) l'étire vers les pieds ; très bas = elle flotte.")
+  graviteTissu: number = 400
 
   @input
-  tissuRaideurEtirement: number = 0.9
+  @hint("0 à 1. À 1 la cape garde sa longueur.")
+  tissuRaideurEtirement: number = 1
 
   @input
-  tissuRaideurFlexion: number = 0.2
+  @hint("0 à 1. Plus haut = tissu plus épais, moins de plis cassés.")
+  tissuRaideurFlexion: number = 0.15
 
   @input
-  tissuMasse: number = 5
+  tissuMasse: number = 1
 
   @input
-  tissuFrottement: number = 0.4
+  @hint("Freinage par l'air (0 à 1). Plus haut = la cape se calme plus vite et ne s'envole pas.")
+  tissuFrottement: number = 0.5
 
   @input
-  tissuIterations: number = 16
+  @hint("Passes de calcul par image. 20 = bon compromis tenue / coût sur les lunettes.")
+  tissuIterations: number = 20
 
   private pieces: {[nom: string]: Piece} = {}
   private articulations: Articulation[] = []
@@ -174,6 +206,15 @@ export class PantinToone extends BaseScriptComponent {
   private descendants: {[nom: string]: Piece[]} = {}
   private jamaisPose = true
   private sauter = false
+  /** Hauteur (y monde) de la surface sous le pantin, ou null s'il n'y en a pas. */
+  private sol: number = null
+  private jambes: Jambe[] = []
+  private boutsDeBras: BoutDeBras[] = []
+  /** Hauteur minimale de l'origine de la tête au-dessus du sol (pantin assis). */
+  private gardeAssise = 0
+  /** Du haut de la tringle aux semelles, pantin pendu droit. */
+  private debout = 0
+  private solTissu: SceneObject = null
 
   onAwake() {
     if (!this.modele) {
@@ -188,7 +229,10 @@ export class PantinToone extends BaseScriptComponent {
       return
     }
     this.createEvent("UpdateEvent").bind(() => this.surMiseAJour())
-    this.createEvent("LateUpdateEvent").bind(() => this.borner())
+    this.createEvent("LateUpdateEvent").bind(() => {
+      this.borner()
+      this.poserAuSol()
+    })
   }
 
   // ---------------------------------------------------------------- API publique
@@ -222,6 +266,42 @@ export class PantinToone extends BaseScriptComponent {
     }
     this.cibleHaut = haut
     this.cibleRot = rot
+  }
+
+  /** La prochaine pose se fait d'un bloc : tout le pantin est déplacé, sans être traîné par la tête. */
+  placerDUnBloc() {
+    this.sauter = true
+  }
+
+  /**
+   * Donne la hauteur (y monde) de la surface sous le pantin : sol ou table. Les pieds s'y posent,
+   * les genoux plient quand la tringle descend, et le pantin ne passe jamais dessous.
+   */
+  poserSol(y: number) {
+    this.sol = y
+  }
+
+  /** Plus de surface : le pantin pend librement. */
+  retirerSol() {
+    this.sol = null
+    for (const j of this.jambes) j.pose = false
+  }
+
+  /** Hauteur de la surface connue, ou null. */
+  hauteurSol(): number {
+    return this.sol
+  }
+
+  /** Distance du haut de la tringle aux semelles quand le pantin pend droit (cm). */
+  hauteurDebout(): number {
+    return this.debout
+  }
+
+  /** Nombre de pieds posés sur la surface (0, 1 ou 2). */
+  piedsPoses(): number {
+    let n = 0
+    for (const j of this.jambes) if (j.pose) n++
+    return n
   }
 
   /** Point d'accroche d'une ficelle : "mainD", "mainG", "genouD" ou "genouG". */
@@ -354,6 +434,9 @@ export class PantinToone extends BaseScriptComponent {
       if (def.liaison === "tenue") continue
       this.creerArticulation(this.pieces[def.nom], this.pieces[def.parent])
     }
+
+    // 3 bis. Mesures pour le contact avec le sol.
+    this.mesurerPourLeSol(mesures)
 
     // 4. Points d'accroche des ficelles.
     this.creerAttache("mainD", "AvantBras_D", new vec3(0, -0.46, 0))
@@ -565,34 +648,44 @@ export class PantinToone extends BaseScriptComponent {
     }
     tissu.mesh = rmv.mesh
     tissu.mainMaterial = rmv.mainMaterial
-    // Le tissu est simulé dans les unités du maillage (des mètres mis à l'échelle) :
-    // on convertit la gravité voulue (cm/s²) dans ces unités.
-    const echelleMonde = Math.max(visuel.getTransform().getWorldScale().y, 1e-3)
-    tissu.gravity = new vec3(0, -this.graviteTissu / echelleMonde, 0)
-    tissu.mass = this.tissuMasse
-    tissu.stretchStiffness = this.tissuRaideurEtirement
-    tissu.bendStiffness = this.tissuRaideurFlexion
-    tissu.friction = this.tissuFrottement
-    tissu.iterationsPerStep = this.tissuIterations
+    this.reglerTissu(tissu)
     tissu.updateNormalsEnabled = true
     tissu.repulsionEnabled = true
     tissu.repulsionOffset = 0.004
     tissu.repulsionStiffness = 1
-    tissu.repulsionFriction = 0.4
+    tissu.repulsionFriction = 0.1
     const corpsCollision = ["Torse", "Cuisse_D", "Cuisse_G", "Bras_D", "Bras_G", "AvantBras_D", "AvantBras_G"]
     tissu.onInitialized = (c: ClothVisual) => {
-      // Sommets noirs = accrochés : ils suivent l'objet (donc le torse).
-      const accroches = c.getPointIndicesByColor(new vec4(0, 0, 0, 1), new vec4b(true, true, true, false))
-      for (const i of accroches) {
-        c.setVertexBinding(i, visuel)
+      // Sommets noirs (1er rang) et gris (2e rang) = accrochés : ils suivent l'objet,
+      // donc le torse. Avec le seul rang noir, le bord du haut pivotait et la cape
+      // se retournait.
+      const masque = new vec4b(true, true, true, false)
+      for (const couleur of [new vec4(0, 0, 0, 1), new vec4(0.65, 0.65, 0.65, 1)]) {
+        for (const i of c.getPointIndicesByColor(couleur, masque)) c.setVertexBinding(i, visuel)
       }
+      this.reglerTissu(c)
       for (const nom of corpsCollision) {
         c.addCollider(this.pieces[nom].corps)
       }
+      if (this.solTissu) c.addCollider(this.solTissu.getComponent("Physics.ColliderComponent") as ColliderComponent)
       c.resetSimulation()
     }
     this.tissus.push(tissu)
     return true
+  }
+
+  /**
+   * Réglages du tissu. Posés avant et après l'initialisation pour être sûrs qu'ils
+   * tiennent. Le tissu est simulé en cm du monde : la gravité se donne telle quelle
+   * (l'ancienne division par l'échelle la rendait 50 fois trop faible : la cape volait).
+   */
+  private reglerTissu(c: ClothVisual) {
+    c.gravity = new vec3(0, -this.graviteTissu, 0)
+    c.mass = this.tissuMasse
+    c.stretchStiffness = this.tissuRaideurEtirement
+    c.bendStiffness = this.tissuRaideurFlexion
+    c.friction = this.tissuFrottement
+    c.iterationsPerStep = Math.max(1, Math.round(this.tissuIterations))
   }
 
   // ---------------------------------------------------------------- Boucle
@@ -607,9 +700,14 @@ export class PantinToone extends BaseScriptComponent {
   private suivreTringle() {
     if (!this.cibleHaut) return
     const trT = this.tete.tr
-    const position = this.cibleHaut.sub(this.cibleRot.multiplyVec3(this.hautTringleLocal))
+    let position = this.cibleHaut.sub(this.cibleRot.multiplyVec3(this.hautTringleLocal))
+    if (this.sol !== null && position.y < this.sol + this.gardeAssise) {
+      // La surface arrête le pantin : il reste assis dessus même si la main descend encore.
+      position = new vec3(position.x, this.sol + this.gardeAssise, position.z)
+    }
     const avant = trT.getWorldPosition()
     if (this.sauter || position.distance(avant) > 40) {
+      for (const j of this.jambes) j.pose = false
       // Première pose, ou saut trop grand (main retrouvée ailleurs) : tout le pantin suit d'un bloc,
       // position et orientation.
       this.sauter = false
@@ -743,5 +841,233 @@ export class PantinToone extends BaseScriptComponent {
     }
     this.descendants[p.def.nom] = liste
     return liste
+  }
+
+  // ---------------------------------------------------------------- Sol
+
+  /**
+   * Mesures faites une fois, pantin au repos : longueurs des jambes, semelles, bouts des bras,
+   * hauteur debout et hauteur assise. Toutes les pièces ont alors la même orientation
+   * (X = gauche, Y = haut, Z = devant) et leur corps est centré sur leur boîte englobante.
+   */
+  private mesurerPourLeSol(mesures: {[nom: string]: {visuel: SceneObject; centre: vec3; taille: vec3; pivot: vec3; rot: quat}}) {
+    const haut = this.getSceneObject().getTransform().up
+    const torse = this.pieces["Torse"]
+    const basTorse = torse.tr.getWorldTransform().multiplyPoint(new vec3(0, -torse.taille.y / 2, 0))
+    let teteHanche = 0
+    let hancheBasTorse = 0
+    let debout = 0
+    for (const c of ["D", "G"]) {
+      const j = new Jambe()
+      j.cuisse = this.pieces["Cuisse_" + c]
+      j.tibia = this.pieces["Tibia_" + c]
+      const hanche = mesures["Cuisse_" + c].pivot
+      j.genouDansCuisse = j.cuisse.tr.getInvertedWorldTransform().multiplyPoint(mesures["Tibia_" + c].pivot)
+      const versGenou = j.genouDansCuisse.sub(j.cuisse.pivotLocal)
+      j.l1 = versGenou.length
+      j.dirCuisse = versGenou.uniformScale(1 / j.l1)
+      const t = j.tibia
+      j.semelleLocal = new vec3(t.pivotLocal.x, -t.taille.y / 2, t.pivotLocal.z)
+      j.pointeLocal = new vec3(t.pivotLocal.x, -t.taille.y / 2, t.taille.z / 2)
+      const versSemelle = j.semelleLocal.sub(t.pivotLocal)
+      j.l2 = versSemelle.length
+      j.dirTibia = versSemelle.uniformScale(1 / j.l2)
+      // Genou plié au plus à 2,1 rad (un peu sous la butée de 2,2).
+      j.dMin = Math.sqrt(j.l1 * j.l1 + j.l2 * j.l2 + 2 * j.l1 * j.l2 * Math.cos(2.1))
+      this.jambes.push(j)
+
+      teteHanche += this.tete.tr.getWorldPosition().sub(hanche).dot(haut) / 2
+      hancheBasTorse = Math.max(hancheBasTorse, hanche.sub(basTorse).dot(haut))
+      debout += this.hautTringle().sub(t.tr.getWorldTransform().multiplyPoint(j.semelleLocal)).dot(haut) / 2
+
+      const b = new BoutDeBras()
+      b.piece = this.pieces["AvantBras_" + c]
+      b.parent = this.pieces["Bras_" + c]
+      b.boutLocal = new vec3(b.piece.pivotLocal.x, -b.piece.taille.y / 2, b.piece.pivotLocal.z)
+      this.boutsDeBras.push(b)
+    }
+    this.debout = debout
+    // Assis : le bas de la culotte (ou le dessous des cuisses) touche la surface.
+    this.gardeAssise = teteHanche + Math.max(0.35 * this.jambes[0].l1, hancheBasTorse + 0.3)
+
+    // Une dalle sous le pantin, pour que les habits en tissu se posent aussi sur la surface.
+    // Elle est dans le calque du pantin : les corps rigides l'ignorent (leur contact est géré ici).
+    this.solTissu = global.scene.createSceneObject("Sol_tissu")
+    this.solTissu.setParent(this.groupe)
+    this.solTissu.layer = this.calque
+    this.solTissu.getTransform().setWorldScale(new vec3(1, 1, 1))
+    this.solTissu.getTransform().setWorldPosition(new vec3(0, -100000, 0))
+    const dalle = this.solTissu.createComponent("Physics.ColliderComponent") as ColliderComponent
+    const forme = Shape.createBoxShape()
+    forme.size = new vec3(300, 20, 300)
+    dalle.shape = forme
+    dalle.fitVisual = false
+    dalle.debugDrawEnabled = this.debugPhysique
+  }
+
+  /**
+   * Contact avec la surface (après la physique et les butées, avant l'affichage).
+   * Un pied qui arrive sur la surface s'y pose et y reste : la jambe plie entre la hanche et le
+   * pied (le genou part vers l'avant). Le pied se décolle quand la ficelle ou la tringle le lève,
+   * et il glisse quand la jambe est trop tendue ou trop pliée.
+   */
+  private poserAuSol() {
+    if (this.sol === null) return
+    const sol = this.sol
+    const rot = this.tete.tr.getWorldRotation()
+    const teteMonde = this.tete.tr.getWorldPosition()
+    this.solTissu.getTransform().setWorldPosition(new vec3(teteMonde.x, sol - 10, teteMonde.z))
+
+    let av = rot.multiplyVec3(new vec3(0, 0, 1))
+    av = new vec3(av.x, 0, av.z)
+    av = av.length > 1e-4 ? av.normalize() : new vec3(0, 0, 1)
+    const cote = new vec3(av.z, 0, -av.x) // la gauche du pantin
+    const torse = this.pieces["Torse"]
+    const decolle = 0.004 * this.hauteurCm
+    const dt = Math.min(getDeltaTime(), 1 / 30)
+
+    for (const j of this.jambes) {
+      const hanche = j.cuisse.tr.getWorldTransform().multiplyPoint(j.cuisse.pivotLocal)
+      const mTibia = j.tibia.tr.getWorldTransform()
+      const pied = mTibia.multiplyPoint(j.semelleLocal)
+      const bas = Math.min(pied.y, mTibia.multiplyPoint(j.pointeLocal).y)
+      const dMax = (j.l1 + j.l2) * 0.998
+      let h = hanche.y - sol
+      if (!j.pose) {
+        if (bas >= sol) continue
+        if (h >= dMax) {
+          // Trop haut pour se poser : le pied frôle la surface, il ne passe pas dessous.
+          this.releverAuDessus(j.tibia, j.cuisse, [j.semelleLocal, j.pointeLocal])
+          continue
+        }
+        j.pose = true
+        j.ancre = new vec3(pied.x, sol, pied.z)
+      } else if (bas > sol + decolle) {
+        j.pose = false
+        continue
+      }
+      if (h >= dMax) {
+        j.pose = false
+        this.releverAuDessus(j.tibia, j.cuisse, [j.semelleLocal, j.pointeLocal])
+        continue
+      }
+      h = Math.max(h, 0.2)
+
+      // Où est le pied par rapport à la hanche : vers l'avant (oz) et vers la gauche (ox).
+      const ecartPied = new vec3(j.ancre.x - hanche.x, 0, j.ancre.z - hanche.z)
+      const large = 0.22 * (j.l1 + j.l2)
+      let ox = Math.min(Math.max(ecartPied.dot(cote), -large), large)
+      let oz = Math.max(ecartPied.dot(av), -0.45 * (j.l1 + j.l2))
+      // Plus la hanche descend, plus les pieds partent vers l'avant : accroupi, puis assis.
+      const dVoulu = h >= j.dMin ? j.dMin : dMax + (j.dMin - dMax) * (h / j.dMin)
+      if (h * h + ox * ox + oz * oz < dVoulu * dVoulu) {
+        oz = Math.sqrt(Math.max(0, dVoulu * dVoulu - h * h - ox * ox))
+      }
+      // Le pied est raide (pas de cheville) : il n'est à plat que si le tibia est d'aplomb.
+      // Il glisse donc vers l'avant quand la hanche descend, comme pour s'asseoir sur une chaise.
+      const dh = h - j.l2
+      const ozPlat = Math.sqrt(Math.max(0, j.l1 * j.l1 - dh * dh - ox * ox))
+      if (oz < ozPlat) oz = Math.min(ozPlat, oz + 1.3 * this.hauteurCm * dt)
+      const r = Math.sqrt(ox * ox + oz * oz)
+      const rMax = Math.sqrt(Math.max(0, dMax * dMax - h * h))
+      if (r > rMax && r > 1e-4) {
+        // Jambe tendue à fond : le pied est traîné.
+        ox *= rMax / r
+        oz *= rMax / r
+      }
+      const cible = new vec3(hanche.x + cote.x * ox + av.x * oz, sol, hanche.z + cote.z * ox + av.z * oz)
+      j.ancre = cible
+      this.plierJambe(j, hanche, cible, av)
+      // Si le bout du pied passe quand même sous la surface (pied qui glisse encore), le talon se lève.
+      const pointe = j.tibia.tr.getWorldTransform().multiplyPoint(j.pointeLocal)
+      if (pointe.y < sol - 0.05) {
+        this.plierJambe(j, hanche, new vec3(cible.x, sol + (sol - pointe.y), cible.z), av)
+      }
+      // La jambe posée suit la hanche, sans vitesse propre : elle ne tombe pas à travers la surface.
+      const vHanche = torse.corps.velocity.add(torse.corps.angularVelocity.cross(hanche.sub(torse.tr.getWorldPosition())))
+      j.cuisse.corps.velocity = vHanche
+      j.cuisse.corps.angularVelocity = vec3.zero()
+      j.tibia.corps.velocity = vHanche
+      j.tibia.corps.angularVelocity = vec3.zero()
+    }
+
+    // Les mains : l'avant-bras plie au coude pour rester au-dessus de la surface.
+    for (const b of this.boutsDeBras) this.releverAuDessus(b.piece, b.parent, [b.boutLocal])
+  }
+
+  /**
+   * Tourne une pièce autour de son pivot (axe X de `axeDe`, l'axe de la charnière) pour que ses
+   * points `bouts` ne passent pas sous la surface. Sa vitesse devient celle de son parent.
+   */
+  private releverAuDessus(p: Piece, axeDe: Piece, bouts: vec3[]) {
+    const sol = this.sol
+    for (let essai = 0; essai < 2; essai++) {
+      const m = p.tr.getWorldTransform()
+      const pivot = m.multiplyPoint(p.pivotLocal)
+      let bas: vec3 = null
+      for (const b of bouts) {
+        const w = m.multiplyPoint(b)
+        if (!bas || w.y < bas.y) bas = w
+      }
+      if (bas.y >= sol) return
+      const axe = axeDe.tr.getWorldRotation().multiplyVec3(new vec3(1, 0, 0))
+      const v = bas.sub(pivot)
+      const lelong = axe.uniformScale(v.dot(axe))
+      const travers = v.sub(lelong)
+      const ca = travers.y
+      const cb = axe.cross(travers).y
+      const amplitude = Math.sqrt(ca * ca + cb * cb)
+      if (amplitude < 1e-4) return
+      const base = Math.atan2(cb, ca)
+      const ouverture = Math.acos(Math.min(1, Math.max(-1, (sol + 0.02 - pivot.y - lelong.y) / amplitude)))
+      const a1 = this.replier(base + ouverture)
+      const a2 = this.replier(base - ouverture)
+      this.tournerAutour(p, pivot, quat.angleAxis(Math.abs(a1) < Math.abs(a2) ? a1 : a2, axe))
+      const parent = axeDe
+      p.corps.velocity = parent.corps.velocity.add(parent.corps.angularVelocity.cross(pivot.sub(parent.tr.getWorldPosition())))
+      p.corps.angularVelocity = parent.corps.angularVelocity
+    }
+  }
+
+  private replier(angle: number): number {
+    while (angle > Math.PI) angle -= 2 * Math.PI
+    while (angle < -Math.PI) angle += 2 * Math.PI
+    return angle
+  }
+
+  /** Place la cuisse et le tibia pour que la semelle soit sur `pied`, genou vers l'avant. */
+  private plierJambe(j: Jambe, hanche: vec3, pied: vec3, av: vec3) {
+    const versPied = pied.sub(hanche)
+    const d = Math.min(Math.max(versPied.length, Math.abs(j.l1 - j.l2) + 0.05), (j.l1 + j.l2) * 0.999)
+    const le = versPied.length > 1e-4 ? versPied.normalize() : new vec3(0, -1, 0)
+    let perp = av.sub(le.uniformScale(av.dot(le)))
+    if (perp.length < 1e-3) perp = new vec3(0, 1, 0).sub(le.uniformScale(le.y)) // jambe à plat vers l'avant : genou vers le haut
+    perp = perp.normalize()
+    const a = (j.l1 * j.l1 - j.l2 * j.l2 + d * d) / (2 * d)
+    const hGenou = Math.sqrt(Math.max(0, j.l1 * j.l1 - a * a))
+    const genou = hanche.add(le.uniformScale(a)).add(perp.uniformScale(hGenou))
+    const u = genou.sub(hanche).normalize()
+    const axe = perp.cross(le).normalize() // axe du genou : la gauche du pantin
+
+    // Cuisse : son axe vers le genou, son X local sur l'axe du genou.
+    const qAvant = j.cuisse.tr.getWorldRotation()
+    let qC = quat.rotationFromTo(qAvant.multiplyVec3(j.dirCuisse), u).multiply(qAvant)
+    let x = qC.multiplyVec3(new vec3(1, 0, 0))
+    x = x.sub(u.uniformScale(x.dot(u)))
+    if (x.length > 1e-4) qC = quat.rotationFromTo(x.normalize(), axe).multiply(qC)
+    qC.normalize()
+    j.cuisse.tr.setWorldRotation(qC)
+    j.cuisse.tr.setWorldPosition(hanche.sub(qC.multiplyVec3(j.cuisse.pivotLocal)))
+
+    // Tibia : même orientation que la cuisse, tourné autour de l'axe du genou.
+    const genou2 = hanche.add(qC.multiplyVec3(j.genouDansCuisse.sub(j.cuisse.pivotLocal)))
+    const droit = qC.multiplyVec3(j.dirTibia)
+    const versSemelle = pied.sub(genou2)
+    const v = versSemelle.length > 1e-4 ? versSemelle.normalize() : droit
+    const pli = Math.min(Math.max(Math.atan2(axe.dot(droit.cross(v)), droit.dot(v)), -0.05), 2.2)
+    const qT = quat.angleAxis(pli, axe).multiply(qC)
+    qT.normalize()
+    j.tibia.tr.setWorldRotation(qT)
+    j.tibia.tr.setWorldPosition(genou2.sub(qT.multiplyVec3(j.tibia.pivotLocal)))
   }
 }

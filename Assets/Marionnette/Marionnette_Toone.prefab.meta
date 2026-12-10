@@ -282,8 +282,11 @@
     longueurFicelles: true
     ecartMainsCm: true
     mouFicelleCm: true
+    amplificationDoigts: true
+    sol: true
+    planEssaiSousLesYeuxCm: true
+    montrerPlanEssai: true
     epaisseurFicelleCm: true
-    demo: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -303,9 +306,12 @@
       longueurFicelles: !<float> 0.000000
       ecartMainsCm: !<float> 16.000000
       mouFicelleCm: !<float> 1.000000
+      amplificationDoigts: !<float> 2.000000
+      sol: !<float> 0.000000
+      planEssaiSousLesYeuxCm: !<float> 70.000000
+      montrerPlanEssai: true
       matiereFicelle: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       epaisseurFicelleCm: 0.120000
-      demo: !<float> 0.000000
   ScriptTypes:
     "":
       {}
