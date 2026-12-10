@@ -34,11 +34,11 @@ export class QuinquetsRealistes extends BaseScriptComponent {
   @input
   @hint("Intensité de base de la lumière")
   @widget(new SliderWidget(0, 3, 0.05))
-  intensiteLumiere: number = 0.8
+  intensiteLumiere: number = 0.35
 
   @input
   @hint("Portée de la lumière en cm")
-  portee: number = 140
+  portee: number = 90
 
   @input
   @hint("Couleur de la lumière (orange de lampe à huile)")
@@ -199,6 +199,10 @@ class Lampe {
       const c = this.matiereHalo.mainPass.baseColor
       this.matiereHalo.mainPass.baseColor = new vec4(c.r, c.g, c.b, Math.min(1, this.alphaHalo * (0.55 + 0.45 * leger)))
     }
-    if (this.lumiere) this.lumiere.intensity = Math.max(0, intensiteLumiere * intensite)
+    // La lumière suit la flamme de loin : elle vacille doucement (±20 %) au lieu de flasher.
+    if (this.lumiere) {
+      const doux = 0.8 + 0.2 * Math.min(1.3, intensite)
+      this.lumiere.intensity = Math.max(0, intensiteLumiere * doux)
+    }
   }
 }
