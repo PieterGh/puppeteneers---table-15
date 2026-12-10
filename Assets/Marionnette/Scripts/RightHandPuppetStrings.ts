@@ -433,10 +433,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const arm = this.armStrength * s
     const fingerMove = (now: vec3, rest: vec3) => {
       const d = now.sub(rest)
-      const len = d.length
+      // Curling brings the fingertip back toward the wrist. Turn that motion
+      // into lift as well, while preserving direct vertical finger movement.
+      const motion = new vec3(d.x, d.y - d.z * 0.5, 0)
+      const len = motion.length
       const eff = Math.max(0, len - this.fingerDeadzoneCm)
-      const out = len > 1e-4 ? d.uniformScale(eff / len) : vec3.zero()
-      return new vec3(out.x, out.y, 0) // across = sideways, up/down = up/down; curling moves the tip back and forth, so forward/back is ignored
+      return len > 1e-4 ? motion.uniformScale(eff / len) : vec3.zero()
     }
     const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal).uniformScale(arm)
     const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal).uniformScale(arm)

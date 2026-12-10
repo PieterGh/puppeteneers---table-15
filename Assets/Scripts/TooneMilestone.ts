@@ -370,7 +370,7 @@ export class TooneMilestone extends BaseScriptComponent {
 
   private aim(): Ray | null {
     if (this.desktopPreview) {
-      return this.previewPointer || this.simulated ? this.previewRay(this.previewPointer) : null
+      return this.previewRay(this.previewPointer)
     }
     // Walls are found automatically from where you look; the hand is only needed to pinch and confirm.
     return this.previewRay(null)
@@ -490,10 +490,9 @@ export class TooneMilestone extends BaseScriptComponent {
     if (this.detector.isBusy()) return
     if (now >= this.nextCenter) {
       this.nextCenter = now + 0.20
-      const hand = this.hand
       const pointer = this.previewPointer
       this.query(ray, (hit) => {
-        if (this.hand !== hand || this.previewPointer !== pointer || !this.aim()) return
+        if (this.state === "CONFIRMED" || this.previewPointer !== pointer || !this.aim()) return
         this.observeCenter(hit, getTime())
       })
       return
