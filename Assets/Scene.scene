@@ -9,6 +9,7 @@
     - !<own> fee5d25b-68ca-4be3-b159-9c03cf4b9500
     - !<own> 6e79562f-e113-4106-9ce7-42333cbf2cac
     - !<own> 0e460472-6f3d-4a2d-87e3-43c2ebe17fea
+    - !<own> 2613991a-d638-4746-9d23-c1493a538106
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -241,6 +242,61 @@
     []
   Components:
     []
+- !<RenderMeshVisual/055f14a2-bbc8-4a1b-97f5-68fb8f19a81b>
+  PrefabRemaps:
+    []
+  Name: Tibia_D.007
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 7da99a99-259c-42f6-a091-a029f50e30c6
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/05b9ae82-264d-418a-9cd5-3596ca33e802>
+  PrefabRemaps:
+    []
+  Name: Pan_avant
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.002400, y: -0.020519, z: 0.062400}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 6a47f22e-b0cb-4e23-8763-6268eb508232
+- !<RenderMeshVisual/05bf6ae9-c434-403f-b8bc-39dd3940c033>
+  PrefabRemaps:
+    []
+  Name: Tibia_G.007
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> b85bff8b-1ffd-4ba0-aedb-30ebf5bd5b32
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<ScriptComponent/0847d2bb-a13f-4c4a-a404-169f67308f6f>
   PrefabRemaps:
     []
@@ -394,6 +450,26 @@
     - !<own> b54dc8b5-dbcf-4fcc-a310-fb436127cc60
   Components:
     []
+- !<RenderMeshVisual/11113c9e-f606-44f4-ac04-7faf82c2853b>
+  PrefabRemaps:
+    []
+  Name: Cuisse_D.007
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> e3b08189-8e28-4537-a038-2884ef9128dd
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/11ac73c9-b802-4eb6-abf5-f73054ca7e20>
   PrefabRemaps:
     []
@@ -451,6 +527,26 @@
     - !<own> a6af4948-9adc-4052-ae22-db902dd2764e
   Components:
     []
+- !<RenderMeshVisual/15f3352b-ae4e-49ff-8b3e-65e7cb0a04c6>
+  PrefabRemaps:
+    []
+  Name: Tete.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 639c82dc-aafa-4e43-b152-c37179bce2ce
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/181c239f-175e-4912-94fc-d37a2599b2d6>
   PrefabRemaps:
     []
@@ -479,7 +575,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> c71dde88-df6c-46a6-8426-d07b956a747e
+    - !<reference> 5d5c762b-f0dd-4c06-b76f-bcb8f8fb525f
   Mesh: !<reference> b65568f8-3141-4fc6-b034-96009f5bfd8f
   Skin: !<reference> ccf4d3bc-d3c2-4580-b9c5-62f164ef7eef
   BlendShapesEnabled: true
@@ -546,6 +642,55 @@
     []
   Components:
     []
+- !<SceneObject/2613991a-d638-4746-9d23-c1493a538106>
+  PrefabRemaps:
+    - 055f14a2-bbc8-4a1b-97f5-68fb8f19a81b: 590d8d05-ce73-4b11-4bb0-48a286be12eb
+    - 05b9ae82-264d-418a-9cd5-3596ca33e802: b0ccbb48-07dd-4e78-4f9f-083b135fae29
+    - 05bf6ae9-c434-403f-b8bc-39dd3940c033: 2ad78b31-0991-49a5-524d-59ebeb9efa8c
+    - 11113c9e-f606-44f4-ac04-7faf82c2853b: b69a163a-906d-476a-533f-1be8e495cc58
+    - 15f3352b-ae4e-49ff-8b3e-65e7cb0a04c6: ea88c91e-0be2-407f-402b-4b43832416b0
+    - 2613991a-d638-4746-9d23-c1493a538106: 82f4ff5a-d9b2-4b35-6245-6be68f9d0983
+    - 2a9a8c6e-7695-498b-b599-8e36ca432ae7: 0ce54182-8a23-4a9c-5c8b-6f17d22ba854
+    - 2aae3af5-5ee3-4d8a-aded-a312ae1e47e2: 921968cc-c85a-4a7b-6d87-ab1c1d237847
+    - 315729fd-006d-4855-b86d-020212efb5d0: f7fe4d9c-c5d5-4a39-60e6-c24a9a45ccc7
+    - 32d7f2e2-9120-4a51-9bb1-27ea49fb5402: 720b0e87-0e97-4b7d-538b-eed426b394f4
+    - 4d42288c-a844-4a79-9777-d7d97c0e1caa: 160181b0-0340-49af-4bf7-920e49ed9c0c
+    - 619285a0-08c4-433e-b338-bffdd563519d: 9ada9d8f-ce1f-4a4e-5f4e-dc99eac6378f
+    - 63c23f59-77f7-45a3-868d-a4b54d77f925: eebd3e32-ad47-4b61-4b66-53e77e65e0c7
+    - 68582d54-13ab-49e9-8d8c-948ec1cbbfe8: 18703d3d-7335-4c43-6645-f228679bebd4
+    - 6a47f22e-b0cb-4e23-8763-6268eb508232: 9ad2506a-d549-4f23-5b89-5d3225f83944
+    - 6cda7b2d-569e-4143-8472-006cf0cd0165: 2cfd3c32-754c-4358-69ba-c432f8f74963
+    - 8ab6f4b5-56fe-48c3-9bb0-03924c66b42b: 2d483557-4289-4291-4b5f-4fec4cae458c
+    - 983fcb1e-ffd4-4337-b3eb-3143b0317a87: 2f423312-a4f3-4ceb-4e96-afa74d914a58
+    - 9dcb5fef-95c8-4973-92cf-ff4c6243c413: 7067e67b-a40d-450c-6ead-87faf1275be5
+    - a2a1f828-2a80-4e18-960c-91ec0963b261: 08cb927a-5933-410f-493c-b670079d57d8
+    - a5449c1e-4441-48d5-9681-32fae58c1353: 2e9948f9-6f3f-4047-7911-4d3c6ba79529
+    - a56571cb-7fe8-4edc-8a2b-3b85ccc4dad4: 04e647eb-45da-4f54-45f0-a75d2f438673
+    - b2675e26-79d4-4c7d-8016-80d71e1b9a87: e617aabf-3ad7-4612-49b2-d13df28b3135
+    - b5fc587b-eda3-447e-bfa5-695bead605ad: e987d375-1356-4a47-4b64-3ed1808969a3
+    - b71de2f4-b457-4828-ab16-00c2372f2ab5: 14b1a37e-1c6b-4bca-567d-fffbffc63d3d
+    - b90e84b6-42f5-40ac-921e-408c6139be50: aa3ff97b-9672-4deb-4aba-513bae58add8
+    - bb80bdfd-ba12-4084-8c14-596754dd8b2a: 7cb2e1b7-6451-43ca-6cc4-670aa8824bd7
+    - cbf12dc0-736a-4db5-b9ef-40dd69a919a1: e55d8543-2e1d-4702-4ce8-2b2fa07344d9
+    - d603cdb6-afd7-4b50-8804-d31307f729f1: 026d715f-c2fd-468a-67c5-a18ad15b81e7
+    - e0686f22-a317-4fa8-8a51-692f62925c9b: f5d63f24-cda6-497b-6d8d-8dc4eb1b1390
+    - eaf504d7-8aea-42af-8a7e-8830c0480de8: 129c78ba-d9d7-43dd-57f2-db53c8d0bd21
+    - ee938783-d393-4a69-83b7-ae2ed3f36cb2: d6637b8f-4dfb-4971-57dc-016390ec1ab3
+    - f709f5df-0f5a-4093-ae94-5ced581ef84c: 733a502e-8faa-4172-675c-f554259345a6
+    - fe96965e-645b-45e7-8457-24d4407029d4: 1bcd2576-f529-45be-5908-51f2c15bcb38
+  Name: Marionnette_Toone
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: -62.000000, z: -65.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b71de2f4-b457-4828-ab16-00c2372f2ab5
+  Components:
+    - !<own> cbf12dc0-736a-4db5-b9ef-40dd69a919a1
+    - !<own> 983fcb1e-ffd4-4337-b3eb-3143b0317a87
 - !<SceneObject/264571d0-f879-411b-8deb-ff6d9921317f>
   PrefabRemaps:
     []
@@ -648,6 +793,36 @@
     ring-3_end_end_end: !<reference> b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf
     thumb-3_end_end_end_end: !<reference> 08e3cc22-f2e1-49fb-9ddc-145fe6547ce3
     pinky-3_end_end: !<reference> d08269e3-acd4-4156-b5b9-477ca259611d
+- !<SceneObject/2a9a8c6e-7695-498b-b599-8e36ca432ae7>
+  PrefabRemaps:
+    []
+  Name: AvantBras_G
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.032400, y: -0.170400, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 619285a0-08c4-433e-b338-bffdd563519d
+- !<SceneObject/2aae3af5-5ee3-4d8a-aded-a312ae1e47e2>
+  PrefabRemaps:
+    []
+  Name: Tete
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 1.612735, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 3.406160, y: 3.406160, z: 3.406160}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b90e84b6-42f5-40ac-921e-408c6139be50
+  Components:
+    - !<own> 15f3352b-ae4e-49ff-8b3e-65e7cb0a04c6
 - !<SceneObject/2dae2a27-8ce6-466a-8bff-622195c1b3a8>
   PrefabRemaps:
     []
@@ -663,6 +838,41 @@
     - !<own> a7da4af4-3d84-4acd-a31e-920a56b4c5c8
   Components:
     []
+- !<RenderMeshVisual/315729fd-006d-4855-b86d-020212efb5d0>
+  PrefabRemaps:
+    []
+  Name: AvantBras_D.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 988c821f-926e-4047-aa34-964ee738fe8b
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<SceneObject/32d7f2e2-9120-4a51-9bb1-27ea49fb5402>
+  PrefabRemaps:
+    []
+  Name: Pan_arriere
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.002400, y: -0.009600, z: -0.074400}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> f709f5df-0f5a-4093-ae94-5ced581ef84c
 - !<RenderMeshVisual/335c5f8b-2917-49e8-8af5-220696e9bc09>
   PrefabRemaps:
     []
@@ -711,7 +921,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> c71dde88-df6c-46a6-8426-d07b956a747e
+    - !<reference> 5d5c762b-f0dd-4c06-b76f-bcb8f8fb525f
   Mesh: !<reference> a46c7bf7-85ad-42c1-a389-bcdbe17a135f
   Skin: !<reference> 28e05826-1521-46fa-a54c-80f2957ec80c
   BlendShapesEnabled: true
@@ -899,6 +1109,26 @@
     []
   Components:
     - !<own> 5f153ad7-2baa-4fd9-a298-0dcfad86da3b
+- !<RenderMeshVisual/4d42288c-a844-4a79-9777-d7d97c0e1caa>
+  PrefabRemaps:
+    []
+  Name: Torse.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 7b8e50d1-9b49-4673-a2ed-a183387c2175
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/52ecefe4-5642-445a-ad16-52ce818076bc>
   PrefabRemaps:
     []
@@ -984,6 +1214,26 @@
   ScriptTypes:
     "":
       {}
+- !<RenderMeshVisual/619285a0-08c4-433e-b338-bffdd563519d>
+  PrefabRemaps:
+    []
+  Name: AvantBras_G.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> fdb6fcf5-f4e4-4776-8d12-18e927ca8cdd
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<ScriptComponent/62967490-d66e-4479-8829-e5c9da5b5b57>
   PrefabRemaps:
     []
@@ -1008,6 +1258,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/63c23f59-77f7-45a3-868d-a4b54d77f925>
+  PrefabRemaps:
+    []
+  Name: AvantBras_D
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.032400, y: -0.170400, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 315729fd-006d-4855-b86d-020212efb5d0
 - !<ScriptComponent/64f27597-c99d-4c59-8a08-05459cc2258d>
   PrefabRemaps:
     []
@@ -1044,6 +1309,46 @@
     - !<own> 80574bd1-697b-4bb5-b9ce-13b340146d82
   Components:
     - !<own> ccf4d3bc-d3c2-4580-b9c5-62f164ef7eef
+- !<RenderMeshVisual/68582d54-13ab-49e9-8d8c-948ec1cbbfe8>
+  PrefabRemaps:
+    []
+  Name: Bras_G.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 8dbf819b-cfa2-4083-b91a-fcae75b36359
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/6a47f22e-b0cb-4e23-8763-6268eb508232>
+  PrefabRemaps:
+    []
+  Name: Pan_avant.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 7b5ac49b-d4a6-49c6-934f-7ea667083ecd
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/6a7a67db-5675-49bb-8f31-ba0588e3cffc>
   PrefabRemaps:
     []
@@ -1104,6 +1409,21 @@
     - !<own> 0e778a10-bd57-4a2a-b20a-b6f4326e8058
   Components:
     []
+- !<SceneObject/6cda7b2d-569e-4143-8472-006cf0cd0165>
+  PrefabRemaps:
+    []
+  Name: Bras_G
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.093600, y: -0.036000, z: -0.009600}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 2a9a8c6e-7695-498b-b599-8e36ca432ae7
+  Components:
+    - !<own> 68582d54-13ab-49e9-8d8c-948ec1cbbfe8
 - !<SceneObject/6dbaab8f-d98a-4f36-b836-1d7c8a0cca87>
   PrefabRemaps:
     []
@@ -1413,6 +1733,21 @@
     - !<own> 1fc7fa3e-6910-4741-b8a7-1b6660a39a9d
   Components:
     - !<own> 28e05826-1521-46fa-a54c-80f2957ec80c
+- !<SceneObject/8ab6f4b5-56fe-48c3-9bb0-03924c66b42b>
+  PrefabRemaps:
+    []
+  Name: Tibia_G
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.001200, y: -0.124800, z: -0.011547}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 05bf6ae9-c434-403f-b8bc-39dd3940c033
 - !<SceneObject/8b877074-7eee-4be1-b669-714f8d5a1da3>
   PrefabRemaps:
     []
@@ -1546,6 +1881,51 @@
     - !<own> e9454e66-5d09-4a8a-bcd7-dea762326a48
   Components:
     []
+- !<ScriptComponent/983fcb1e-ffd4-4337-b3eb-3143b0317a87>
+  PrefabRemaps:
+    []
+  Name: MainsMarionnettiste
+  Enabled: true
+  ScriptAsset: !<reference> 0ac0adb0-ae86-448c-b660-cdbd78d15ae6
+  ScriptInputsDefault:
+    schema: true
+    mainTringle: true
+    priseTringle: true
+    doigtGenouGauche: true
+    orientation: true
+    angleDegres: true
+    reactivite: true
+    distanceAttenteCm: true
+    longueurFicelles: true
+    ecartMainsCm: true
+    mouFicelleCm: true
+    epaisseurFicelleCm: true
+    demo: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      pantin: !<MappingBased.AssignableType_1> cbf12dc0-736a-4db5-b9ef-40dd69a919a1
+      schema: !<float> 0.000000
+      mainTringle: !<float> 0.000000
+      priseTringle: !<float> 0.000000
+      doigtMainDroite: !<float> 2.000000
+      doigtMainGauche: !<float> 5.000000
+      doigtGenouDroit: !<float> 3.000000
+      doigtGenouGauche: !<float> 4.000000
+      orientation: !<float> 0.000000
+      angleDegres: !<float> 0.000000
+      reactivite: !<float> 16.000000
+      distanceAttenteCm: !<float> 70.000000
+      longueurFicelles: !<float> 0.000000
+      ecartMainsCm: !<float> 16.000000
+      mouFicelleCm: !<float> 1.000000
+      matiereFicelle: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
+      epaisseurFicelleCm: 0.120000
+      demo: !<float> 0.000000
+  ScriptTypes:
+    "":
+      {}
 - !<ScriptComponent/985ab674-8062-4f74-9acb-b93374247d47>
   PrefabRemaps:
     []
@@ -1608,6 +1988,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/9dcb5fef-95c8-4973-92cf-ff4c6243c413>
+  PrefabRemaps:
+    []
+  Name: Tibia_D
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.002520, y: -0.124800, z: -0.011547}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 055f14a2-bbc8-4a1b-97f5-68fb8f19a81b
 - !<SceneObject/9e373d68-993f-4c8f-83a0-6644f1d9fefd>
   PrefabRemaps:
     []
@@ -1638,6 +2033,26 @@
     - !<own> 46ea93d6-d161-4453-9064-6ac11e1d6523
   Components:
     []
+- !<RenderMeshVisual/a2a1f828-2a80-4e18-960c-91ec0963b261>
+  PrefabRemaps:
+    []
+  Name: Aileron_G.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> f9b53020-0202-44db-ba88-3547f3bfc93b
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/a4b1ce71-4840-4493-bc52-58f3c13933e1>
   PrefabRemaps:
     []
@@ -1672,6 +2087,36 @@
     - !<own> b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf
   Components:
     []
+- !<SceneObject/a5449c1e-4441-48d5-9681-32fae58c1353>
+  PrefabRemaps:
+    []
+  Name: Cuisse_G
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.056040, y: -0.376800, z: 0.002566}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 8ab6f4b5-56fe-48c3-9bb0-03924c66b42b
+  Components:
+    - !<own> b2675e26-79d4-4c7d-8016-80d71e1b9a87
+- !<SceneObject/a56571cb-7fe8-4edc-8a2b-3b85ccc4dad4>
+  PrefabRemaps:
+    []
+  Name: Bras_D
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.098400, y: -0.036000, z: -0.009600}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 63c23f59-77f7-45a3-868d-a4b54d77f925
+  Components:
+    - !<own> bb80bdfd-ba12-4084-8c14-596754dd8b2a
 - !<SceneObject/a6305e2f-5379-4729-800a-d5ecae615edc>
   PrefabRemaps:
     []
@@ -1808,6 +2253,26 @@
     - !<own> 3de2c7ea-1525-465a-9056-68565a4014a7
   Components:
     []
+- !<RenderMeshVisual/b2675e26-79d4-4c7d-8016-80d71e1b9a87>
+  PrefabRemaps:
+    []
+  Name: Cuisse_G.007
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 1e417cd7-8164-42c8-b4d2-d93854308827
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/b463be13-dddb-4b36-a3dd-c344bd3d8ef5>
   PrefabRemaps:
     []
@@ -1853,6 +2318,66 @@
     - !<own> fcc185fc-4e88-4e9e-9c71-40bd83b1b0ed
   Components:
     []
+- !<SceneObject/b5fc587b-eda3-447e-bfa5-695bead605ad>
+  PrefabRemaps:
+    []
+  Name: Scene
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 2aae3af5-5ee3-4d8a-aded-a312ae1e47e2
+  Components:
+    []
+- !<SceneObject/b71de2f4-b457-4828-ab16-00c2372f2ab5>
+  PrefabRemaps:
+    - 055f14a2-bbc8-4a1b-97f5-68fb8f19a81b: 4d5900d7-5a67-4c0e-5e0b-b413f047c8a9
+    - 05b9ae82-264d-418a-9cd5-3596ca33e802: 6c8b07b9-91cf-4b5b-50da-24b613266496
+    - 05bf6ae9-c434-403f-b8bc-39dd3940c033: 91abe891-0743-41f9-5a12-020e3d12a6c5
+    - 11113c9e-f606-44f4-ac04-7faf82c2853b: 841de656-97da-4c39-7470-5fdbe5d267af
+    - 15f3352b-ae4e-49ff-8b3e-65e7cb0a04c6: 20fafb58-2dab-4bbd-748c-0ec8760f11d7
+    - 2a9a8c6e-7695-498b-b599-8e36ca432ae7: cfd87f9f-7c55-4acc-56cf-6f10e3d8b6e3
+    - 2aae3af5-5ee3-4d8a-aded-a312ae1e47e2: 46306fb6-8a3b-4c58-7092-62b6a5cf9dd2
+    - 315729fd-006d-4855-b86d-020212efb5d0: 9918771b-e403-49c0-42f2-9d542bb2e8fa
+    - 32d7f2e2-9120-4a51-9bb1-27ea49fb5402: f3fcb02f-57fa-4db2-483b-e41f6f118b0a
+    - 4d42288c-a844-4a79-9777-d7d97c0e1caa: 3b0d72bd-9663-409e-7d5b-a88145126020
+    - 619285a0-08c4-433e-b338-bffdd563519d: dd793fac-f920-496d-65d3-eb0b69856768
+    - 63c23f59-77f7-45a3-868d-a4b54d77f925: 948e312c-67ab-48ef-6b67-2c36a4c433e8
+    - 68582d54-13ab-49e9-8d8c-948ec1cbbfe8: 9636b73c-54e3-4b87-7a0c-91a102c8c177
+    - 6a47f22e-b0cb-4e23-8763-6268eb508232: c97bf47c-9c4e-4148-5d42-762bf1b80d8c
+    - 6cda7b2d-569e-4143-8472-006cf0cd0165: b0d853cb-5bf7-4bb5-496f-5aa309dee271
+    - 8ab6f4b5-56fe-48c3-9bb0-03924c66b42b: f280ce40-a2e7-4521-4ec1-e864e3c1837f
+    - 9dcb5fef-95c8-4973-92cf-ff4c6243c413: 9ccd2c41-ec9a-48f7-55ec-bf36f29b20c7
+    - a2a1f828-2a80-4e18-960c-91ec0963b261: 81374006-a03c-4676-661c-7dabaa002765
+    - a5449c1e-4441-48d5-9681-32fae58c1353: e4b81aec-f306-4680-5d2f-a522b239c3ae
+    - a56571cb-7fe8-4edc-8a2b-3b85ccc4dad4: 37274be7-404a-492e-5806-88daef107263
+    - b2675e26-79d4-4c7d-8016-80d71e1b9a87: ba2d525b-bad0-4ddf-6357-79fced089439
+    - b5fc587b-eda3-447e-bfa5-695bead605ad: f89d7b2c-1de2-4bd7-66bd-c760b6427ef8
+    - b71de2f4-b457-4828-ab16-00c2372f2ab5: 7612339a-0f6a-408c-7486-9ac5109484f3
+    - b90e84b6-42f5-40ac-921e-408c6139be50: 2ef8f161-a7c6-43aa-419c-46ec1b7e736c
+    - bb80bdfd-ba12-4084-8c14-596754dd8b2a: fa6aef28-14b8-4d5a-43b9-53dbb017daf3
+    - d603cdb6-afd7-4b50-8804-d31307f729f1: 720bfd71-38f9-4900-4a56-88e2c266ffef
+    - e0686f22-a317-4fa8-8a51-692f62925c9b: 8cc6adb7-16d4-4ead-4891-f487e9b8c0ed
+    - eaf504d7-8aea-42af-8a7e-8830c0480de8: feb307bd-cf12-4ea2-51dd-a2b1600e5b7a
+    - ee938783-d393-4a69-83b7-ae2ed3f36cb2: dd3c4f95-97d4-46aa-433f-feb2d35588b9
+    - f709f5df-0f5a-4093-ae94-5ced581ef84c: 10d13637-2f50-411a-6fd4-fdde4690d84b
+    - fe96965e-645b-45e7-8457-24d4407029d4: 6fdc93ed-4658-4749-52df-5df8385cccca
+  Name: Modele
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 100.000000, y: 100.000000, z: 100.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> ee938783-d393-4a69-83b7-ae2ed3f36cb2
+  Components:
+    []
 - !<SceneObject/b786dabc-29e4-4cfa-8a84-f39604ffcbdd>
   PrefabRemaps:
     []
@@ -1883,6 +2408,28 @@
     - !<own> 44097eaf-01da-45fb-8973-3bd8172618de
   Components:
     []
+- !<SceneObject/b90e84b6-42f5-40ac-921e-408c6139be50>
+  PrefabRemaps:
+    []
+  Name: Torse
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.008400, y: -0.012000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> fe96965e-645b-45e7-8457-24d4407029d4
+    - !<own> eaf504d7-8aea-42af-8a7e-8830c0480de8
+    - !<own> a56571cb-7fe8-4edc-8a2b-3b85ccc4dad4
+    - !<own> 6cda7b2d-569e-4143-8472-006cf0cd0165
+    - !<own> e0686f22-a317-4fa8-8a51-692f62925c9b
+    - !<own> a5449c1e-4441-48d5-9681-32fae58c1353
+    - !<own> 32d7f2e2-9120-4a51-9bb1-27ea49fb5402
+    - !<own> 05b9ae82-264d-418a-9cd5-3596ca33e802
+  Components:
+    - !<own> 4d42288c-a844-4a79-9777-d7d97c0e1caa
 - !<SceneObject/b93dfa60-41bd-4999-ac0f-4b2f1df2bdaf>
   PrefabRemaps:
     []
@@ -1913,6 +2460,26 @@
     - !<own> 0911db7e-7b90-4790-bab3-9ac99e936696
   Components:
     []
+- !<RenderMeshVisual/bb80bdfd-ba12-4084-8c14-596754dd8b2a>
+  PrefabRemaps:
+    []
+  Name: Bras_D.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> c2b6c810-9fe9-4b94-bc1c-9db5589ba72a
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/bb9036be-541f-49e7-9554-c297d354da21>
   PrefabRemaps:
     []
@@ -2016,6 +2583,47 @@
     - !<own> 0a0e1d78-8246-4f5b-ab1a-fdc51837956d
   Components:
     []
+- !<ScriptComponent/cbf12dc0-736a-4db5-b9ef-40dd69a919a1>
+  PrefabRemaps:
+    []
+  Name: PantinToone
+  Enabled: true
+  ScriptAsset: !<reference> 07f5ef1e-24d0-4e12-8f1b-235f8ae73939
+  ScriptInputsDefault:
+    hauteurCm: true
+    gravite: true
+    frequenceSimulation: true
+    amortissement: true
+    raideurButee: true
+    debugPhysique: true
+    habits: true
+    graviteTissu: true
+    tissuRaideurEtirement: true
+    tissuRaideurFlexion: true
+    tissuMasse: true
+    tissuFrottement: true
+    tissuIterations: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      modele: !<reference.SceneObject> b71de2f4-b457-4828-ab16-00c2372f2ab5
+      hauteurCm: !<float> 45.000000
+      gravite: !<float> 980.000000
+      frequenceSimulation: !<float> 120.000000
+      amortissement: 0.250000
+      raideurButee: !<float> 14.000000
+      debugPhysique: false
+      habits: !<float> 0.000000
+      graviteTissu: !<float> 980.000000
+      tissuRaideurEtirement: 0.600000
+      tissuRaideurFlexion: 0.050000
+      tissuMasse: !<float> 1.000000
+      tissuFrottement: 0.100000
+      tissuIterations: !<float> 12.000000
+  ScriptTypes:
+    "":
+      {}
 - !<Skin/ccf4d3bc-d3c2-4580-b9c5-62f164ef7eef>
   PrefabRemaps:
     []
@@ -2166,6 +2774,26 @@
     - !<own> bbcbfc17-8d65-4333-bce1-6f7239f690b8
   Components:
     []
+- !<RenderMeshVisual/d603cdb6-afd7-4b50-8804-d31307f729f1>
+  PrefabRemaps:
+    []
+  Name: Aileron_D.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> ea6fcf30-8c34-499a-968d-da8938bb5803
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/d9071294-12e8-425f-98f1-bf308a02639e>
   PrefabRemaps:
     []
@@ -2256,6 +2884,21 @@
     - !<own> d4a9c5e3-fe96-4824-9b20-59f5ad39eabd
   Components:
     []
+- !<SceneObject/e0686f22-a317-4fa8-8a51-692f62925c9b>
+  PrefabRemaps:
+    []
+  Name: Cuisse_D
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.067560, y: -0.376800, z: 0.002566}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> 9dcb5fef-95c8-4973-92cf-ff4c6243c413
+  Components:
+    - !<own> 11113c9e-f606-44f4-ac04-7faf82c2853b
 - !<RenderMeshVisual/e1031f7e-3474-489f-a529-282f7192f812>
   PrefabRemaps:
     []
@@ -2384,6 +3027,36 @@
     Fingers_length: 0.000000
     Thumb_inflate: 0.000000
     Thumb_length: 0.000000
+- !<SceneObject/eaf504d7-8aea-42af-8a7e-8830c0480de8>
+  PrefabRemaps:
+    []
+  Name: Aileron_G
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.099600, y: -0.026400, z: -0.007200}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> a2a1f828-2a80-4e18-960c-91ec0963b261
+- !<SceneObject/ee938783-d393-4a69-83b7-ae2ed3f36cb2>
+  PrefabRemaps:
+    []
+  Name: Scenes
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> b5fc587b-eda3-447e-bfa5-695bead605ad
+  Components:
+    []
 - !<SceneObject/f0394c5d-4c44-4c65-a77c-e1c7e05ca905>
   PrefabRemaps:
     []
@@ -2495,6 +3168,26 @@
     - !<own> 181c239f-175e-4912-94fc-d37a2599b2d6
   Components:
     []
+- !<RenderMeshVisual/f709f5df-0f5a-4093-ae94-5ced581ef84c>
+  PrefabRemaps:
+    []
+  Name: Pan_arriere.006
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 6b55071c-1563-4acf-b993-d5a9c0925740
+  Mesh: !<reference> 1b1f7204-1922-47ba-a9bc-170ce1ad0c73
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/f74a6bbb-4fba-4d8b-9b4e-64dd1c3e9ac3>
   PrefabRemaps:
     []
@@ -2555,6 +3248,21 @@
     - !<own> bb75b5ea-8baf-4d8d-bcf8-49bd79873881
   Components:
     []
+- !<SceneObject/fe96965e-645b-45e7-8457-24d4407029d4>
+  PrefabRemaps:
+    []
+  Name: Aileron_D
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: -0.104400, y: -0.026400, z: -0.007200}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> d603cdb6-afd7-4b50-8804-d31307f729f1
 - !<SceneObject/fee5d25b-68ca-4be3-b159-9c03cf4b9500>
   PrefabRemaps:
     []
