@@ -31,11 +31,11 @@ interface Scan {
 }
 
 const messages: Record<State, string> = {
-  SEARCHING: "Use your hand\nPoint at a wall to aim the frame",
-  ANALYZING: "Hold your hand still\nKeep pointing at the wall",
-  INSUFFICIENT_DATA: "Keep pointing\nSweep your hand over the whole wall",
-  INVALID_SURFACE: "Not suitable\nPoint your hand at a bigger, flatter wall",
-  VALID_SURFACE: "Pinch to place\nPinch thumb and index finger to open the theater",
+  SEARCHING: "Look at a wall\nThe theater finds a spot by itself",
+  ANALYZING: "Hold still\nChecking the wall...",
+  INSUFFICIENT_DATA: "Keep looking\nSweep your eyes over the whole wall",
+  INVALID_SURFACE: "Try another wall\nLook at a bigger, clearer wall",
+  VALID_SURFACE: "Pinch to place\nPinch thumb and index finger to open the theater here",
   CONFIRMED: "",
 }
 
@@ -352,9 +352,8 @@ export class TooneMilestone extends BaseScriptComponent {
     if (this.desktopPreview) {
       return this.previewPointer || this.simulated ? this.previewRay(this.previewPointer) : null
     }
-    const start = this.hand?.startPoint
-    const direction = this.hand?.direction
-    return start && direction ? { start, end: add(start, scale(direction, Math.max(600, this.settings.maxDistance + 150))) } : null
+    // Walls are found automatically from where you look; the hand is only needed to pinch and confirm.
+    return this.previewRay(null)
   }
 
   private previewRay(position: vec2 | null): Ray {
@@ -388,7 +387,7 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (now < this.introUntil) {
-      this.visuals.showText("Use your hand to start\nPoint at a wall, then pinch to place the theater")
+      this.visuals.showText("A tiny theater hides in your walls\nLook around: it finds a wall by itself")
       return
     }
     if (this.phase === "INTRODUCTION") this.phase = "SURFACE_SEARCH"
@@ -411,13 +410,12 @@ export class TooneMilestone extends BaseScriptComponent {
     if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
-    const message = !this.desktopPreview && !ray && this.state === "SEARCHING" ? "Raise your hand\nHold it up in front of you and point at a wall" :
-      this.desktopPreview && this.state === "SEARCHING" ? "Find a wall\nClick on a wall in the room" :
+    const message = this.desktopPreview && this.state === "SEARCHING" ? "Find a wall\nClick on a wall in the room" :
       this.desktopPreview && this.state === "VALID_SURFACE" ? "Click to place\nClick inside the green frame" :
       this.rejection === "tooNear" ? "Step back\nYou are a bit too close" :
       this.rejection === "tooFar" ? "Move closer\nYou are a bit too far" :
-      this.rejection === "orientation" ? "Pick a wall\nThe surface must be vertical" :
-      this.rejection === "obstacle" ? "Wall not clear\nPick a spot with nothing in front" : messages[this.state]
+      this.rejection === "orientation" ? "Look at a wall\nThe surface must be vertical" :
+      this.rejection === "obstacle" ? "Wall not clear\nLook at a spot with nothing in front" : messages[this.state]
     this.visuals.showText(message + (this.simulated ? " (simulation)" : ""))
   }
 

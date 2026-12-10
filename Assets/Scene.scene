@@ -2271,14 +2271,9 @@
   ScriptAsset: !<reference> 4e89144f-1ffe-41fd-a088-6d81a6082fd3
   ScriptInputsDefault:
     revealDuration: true
-    maximumInclination: true
-    minimumDistance: true
     maximumDistance: true
     samplingResolution: true
-    planarityDeviation: true
     previewMeshDeviation: true
-    minimumValidRatio: true
-    stabilityDuration: true
     presentation: true
     useSemanticClassification: true
     diagnostics: true
@@ -2291,14 +2286,14 @@
       theatreHeight: !<float> 90.000000
       theatreDepth: !<float> 60.000000
       revealDuration: !<float> 10.000000
-      maximumInclination: !<float> 15.000000
-      minimumDistance: !<float> 100.000000
+      maximumInclination: !<float> 22.000000
+      minimumDistance: !<float> 60.000000
       maximumDistance: !<float> 300.000000
       samplingResolution: !<float> 5.000000
-      planarityDeviation: !<float> 3.000000
+      planarityDeviation: !<float> 6.000000
       previewMeshDeviation: !<float> 6.000000
-      minimumValidRatio: 0.900000
-      stabilityDuration: !<float> 1.000000
+      minimumValidRatio: 0.700000
+      stabilityDuration: 0.600000
       presentation: !<float> 0.000000
       useSemanticClassification: false
       diagnostics: false
