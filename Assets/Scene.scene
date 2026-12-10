@@ -2655,12 +2655,6 @@
     raideurButee: true
     debugPhysique: true
     habits: true
-    graviteTissu: true
-    tissuRaideurEtirement: true
-    tissuRaideurFlexion: true
-    tissuMasse: true
-    tissuFrottement: true
-    tissuIterations: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2673,12 +2667,12 @@
       raideurButee: !<float> 14.000000
       debugPhysique: false
       habits: !<float> 0.000000
-      graviteTissu: !<float> 980.000000
-      tissuRaideurEtirement: 0.600000
-      tissuRaideurFlexion: 0.050000
-      tissuMasse: !<float> 1.000000
-      tissuFrottement: 0.100000
-      tissuIterations: !<float> 12.000000
+      graviteTissu: !<float> 1500.000000
+      tissuRaideurEtirement: 0.900000
+      tissuRaideurFlexion: 0.200000
+      tissuMasse: !<float> 5.000000
+      tissuFrottement: 0.400000
+      tissuIterations: !<float> 16.000000
   ScriptTypes:
     "":
       {}

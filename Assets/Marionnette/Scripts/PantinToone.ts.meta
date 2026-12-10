@@ -82,9 +82,9 @@
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Habits"}'
     - '// @input float habits {"widget":"combobox", "values":[{"label":"Auto (tissu, sinon volets)", "value":0}, {"label":"Tissu", "value":1}, {"label":"Volets articulés", "value":2}, {"label":"Figés", "value":3}]}'
-    - '// @input float graviteTissu = 980 {"hint":"Gravité du tissu en cm/s² (980 = réelle ; plus bas = tissu plus léger, plus flottant)."}'
-    - // @input float tissuRaideurEtirement = 0.6
-    - // @input float tissuRaideurFlexion = 0.05
-    - // @input float tissuMasse = 1
-    - // @input float tissuFrottement = 0.1
-    - // @input float tissuIterations = 12
+    - '// @input float graviteTissu = 1500 {"hint":"Gravité du tissu en cm/s² (980 = réelle ; plus bas = tissu plus léger, plus flottant)."}'
+    - // @input float tissuRaideurEtirement = 0.9
+    - // @input float tissuRaideurFlexion = 0.2
+    - // @input float tissuMasse = 5
+    - // @input float tissuFrottement = 0.4
+    - // @input float tissuIterations = 16

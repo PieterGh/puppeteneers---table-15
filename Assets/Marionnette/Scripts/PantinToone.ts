@@ -140,22 +140,22 @@ export class PantinToone extends BaseScriptComponent {
 
   @input
   @hint("Gravité du tissu en cm/s² (980 = réelle ; plus bas = tissu plus léger, plus flottant).")
-  graviteTissu: number = 980
+  graviteTissu: number = 1500
 
   @input
-  tissuRaideurEtirement: number = 0.6
+  tissuRaideurEtirement: number = 0.9
 
   @input
-  tissuRaideurFlexion: number = 0.05
+  tissuRaideurFlexion: number = 0.2
 
   @input
-  tissuMasse: number = 1
+  tissuMasse: number = 5
 
   @input
-  tissuFrottement: number = 0.1
+  tissuFrottement: number = 0.4
 
   @input
-  tissuIterations: number = 12
+  tissuIterations: number = 16
 
   private pieces: {[nom: string]: Piece} = {}
   private articulations: Articulation[] = []
@@ -578,7 +578,7 @@ export class PantinToone extends BaseScriptComponent {
     tissu.repulsionEnabled = true
     tissu.repulsionOffset = 0.004
     tissu.repulsionStiffness = 1
-    tissu.repulsionFriction = 0.1
+    tissu.repulsionFriction = 0.4
     const corpsCollision = ["Torse", "Cuisse_D", "Cuisse_G", "Bras_D", "Bras_G", "AvantBras_D", "AvantBras_G"]
     tissu.onInitialized = (c: ClothVisual) => {
       // Sommets noirs = accrochés : ils suivent l'objet (donc le torse).
