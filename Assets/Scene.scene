@@ -608,7 +608,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> 06ab9778-991e-4a7b-b608-ac2ee0675b18
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -889,7 +889,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> a6c92a21-0778-46db-9099-e597baa88f40
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -1205,7 +1205,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> f4de65a8-10f8-4931-9ca3-70f6366a110a
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -1300,7 +1300,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> abfd4fec-c6a3-4130-ae1d-606e58f0da6b
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -1320,7 +1320,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> 2b245d7f-9011-482c-9049-9fa63a8d2fb3
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -1500,7 +1500,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> ca1fada5-ee06-4e7b-8e85-0a6f30159a23
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> c9f3dc6b-fa21-4ee7-bed9-aaaa6b0c0064
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -2750,7 +2750,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> 52f7f64e-f997-4dd2-9a5d-133b8e11fade
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -2785,7 +2785,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> b2586153-fecb-499b-97db-dc62a01113e7
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -3236,34 +3236,7 @@
     []
 - !<SceneObject/b5be34db-d9d4-41a5-a2b8-3a547b53017b>
   PrefabRemaps:
-    - 0711ce15-1757-42c1-b5e4-b4aaddb8c1e9: 5315bc5c-bb85-434f-6547-c1b52fc0b1b5
-    - 10ab4fa9-99fe-40f1-bba6-9310cc0b2258: 4662f5e6-9967-4a3d-4468-69eb32c99c68
-    - 16545163-261a-4621-a0be-281160349c47: 9f721ac9-3fb8-4e48-719b-811980347f96
-    - 165ed5e2-aaa2-41b9-afef-a13ac79cdac2: 0bcfb687-f1f2-4daf-72cd-61d9a9cd6a6d
-    - 1e639d45-8dbb-42e3-a1fa-5c6e5d3b4839: 665825e9-a21c-44f4-53aa-a1d30f31fbdd
-    - 28a5858f-a182-4de8-8ab4-f3fe13c0002d: 5da2a7bb-9fbd-4509-5fc4-636219042c4e
-    - 393f2a00-a728-49d2-a599-522f98498172: 9144fa00-1da6-4a15-49a4-fd7b5483c557
-    - 40618b68-f475-4623-ac2a-9259520675c2: a8958e00-7198-49b3-47c0-17e697f5df8f
-    - 40db4a1f-1814-4707-95b6-fcd7ae58efb3: df634b7b-27fa-410c-7090-3093ea6cd666
-    - 45e3b74b-0b65-4a3a-9fa8-6064a4c8628a: 94e4818f-d1fe-42fe-54ae-34773a5fa13d
-    - 4ecc12b4-6553-438c-8181-215b3654b9ba: beb9314d-0598-427b-4345-a8e6e29f9770
-    - 4ef04247-c98c-475e-9305-67ab71808351: b1ba1154-59de-4b86-4cba-9101a758254b
-    - 53baabe1-76a4-4cf6-86b8-23d836013b30: cd9e3901-f05e-452e-7b68-4e39d0a01c4c
-    - 6a1801c9-4762-44fb-b139-5c660d169f82: 80da4be5-daca-471b-6853-229f11570119
-    - 722cc871-169f-4a46-8634-98e2b0a6de47: 408e0e7f-6bd9-4563-4b98-70b942fa8c49
-    - 7be8b7a6-d157-4ced-8b52-bd0277348108: 1870192f-b73d-43c2-5495-4a1fe85d7864
-    - 8a56dfbc-b6eb-48d5-8c77-e4b4d806bee8: bdd8ed8b-0c73-4308-408e-d98f7e3c694c
-    - 90740869-94fb-4a2b-a774-c04c502d880c: f1faddba-5f64-4519-5abd-37a7adfd5ca3
-    - 98e0aa37-a9ae-45b0-be2a-a53ec01b5dc7: 4b6a6424-8d64-4b1c-41a6-62c209207516
-    - 99d5ac82-1109-4eb1-aa0a-95b19ad713ac: 5b932e37-6adf-4ba3-4913-9fe06b187ef8
-    - 9c0de5a6-268c-4427-9295-ec6288eb2b2e: 4bb94be1-e20a-418f-4f8b-316d3128f45b
-    - b5be34db-d9d4-41a5-a2b8-3a547b53017b: bfcb138d-bf8c-4ba4-6c2a-20b746bcbf8c
-    - b5ea654b-37b9-43a3-9e5a-fcc2bb603ade: d74c2f6a-2ebc-4f77-698d-bebcd4063be5
-    - ca9d4667-fedb-47e4-99a7-e1c78bfb675c: 076a643f-ca50-4726-63f4-c1bc9075330d
-    - dd33c657-8768-4f71-a756-2c81342a194f: c2573a77-0cc3-408b-679c-aa6b4e8df590
-    - e0903d7b-f78b-4af7-9dc5-f1e31f0be3c6: b3926998-8851-41c6-504b-fdd95f932945
-    - f9d68e15-1866-4915-babc-20b694298874: f6e9e755-e34e-464d-42c9-32d3991ca6a7
-    - fb5cc001-2b94-4e34-9a99-0238efaffa8c: 3388562e-6b30-4ce9-6e1e-ea4be2f37851
+    []
   Name: theatre_toone
   Enabled: false
   Layers: 1
@@ -3669,7 +3642,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> 2fcc99b6-9e35-4ffd-a0d5-a8a2166a8996
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -4091,7 +4064,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> 535229bf-8e22-463d-b2e0-ac5737f3ea5d
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -4475,7 +4448,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> ca1fada5-ee06-4e7b-8e85-0a6f30159a23
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> a0d933a0-5a50-4166-abc0-fb5ffcd621d3
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
@@ -4495,7 +4468,7 @@
   ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
   ShadowDensity: 1.000000
   Materials:
-    - !<reference> ca1fada5-ee06-4e7b-8e85-0a6f30159a23
+    - !<reference> 00000000-0000-0000-0000-000000000000
   Mesh: !<reference> b921dd7c-873c-4be9-b7c3-5945780daa39
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true

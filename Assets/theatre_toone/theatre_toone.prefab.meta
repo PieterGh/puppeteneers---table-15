@@ -1,88 +1,19 @@
-- !<AssetImportMetadata/be819a26-207d-4ca1-a303-f42fb0777be3>
+- !<AssetImportMetadata/31a0036b-0425-4c7f-afbc-7ecb2e777faa>
   ImportedAssetIds:
-    .hidden/Theatre_bois: !<reference> 858b4eb9-5d76-4d87-ad9e-1b8f7f664e53
-    0b0281a1b2dc76bd: !<reference> b3926998-8851-41c6-afb4-0226a06cd6ba
-    259c30ab23da5600: !<reference> 4bb94be1-e20a-418f-b074-ce92ced70ba4
-    26ba073d67b9d0dd: !<reference> bfcb138d-bf8c-4ba4-93d5-df48b9434073
-    317a22edc88a483a: !<reference> 80da4be5-daca-471b-97ac-dd60eea8fee6
-    4f1846aa3e4ff1f8: !<reference> f6e9e755-e34e-464d-bd36-cd2c66e35958
-    522034d08b556c5c: !<reference> bdd8ed8b-0c73-4308-bf71-267081c396b3
-    5e7d32a54ffb58cc: !<reference> beb9314d-0598-427b-bcba-57191d60688f
-    61eb106deb260d5a: !<reference> 665825e9-a21c-44f4-ac55-5e2cf0ce0422
-    657c264db4d38ac9: !<reference> 94e4818f-d1fe-42fe-ab51-cb88c5a05ec2
-    70ad336e873cbe7f: !<reference> 5b932e37-6adf-4ba3-b6ec-601f94e78107
-    72fb4eb7c49ae8e9: !<reference> 4662f5e6-9967-4a3d-bb97-9614cd366397
-    76d2e017da4dc195: !<reference> d74c2f6a-2ebc-4f77-9672-41432bf9c41a
-    797ecfe4843b317a: !<reference> 076a643f-ca50-4726-9c0b-3e436f8accf2
-    88ab437fd121cc69: !<reference> f1faddba-5f64-4519-a542-c8585202a35c
-    8cc400b14822d6c0: !<reference> 5315bc5c-bb85-434f-9ab8-3e4ad03f4e4a
-    8cc63bea18a6b3a3: !<reference> a8958e00-7198-49b3-b83f-e819680a2070
-    9bd57451cd740133: !<reference> b1ba1154-59de-4b86-b345-6efe58a7dab4
-    9cf0e64d5be3010f: !<reference> 408e0e7f-6bd9-4563-b467-8f46bd0573b6
-    Materials/Theatre_bois: !<reference> 1df0fc14-4105-4aea-ac20-9bd555a2e9a5
-    Materials/Theatre_bois|Theatre_bois|GraphPassInfo: !<reference> 9e92dbfa-46a6-4005-bf6c-30f04deb520a
-    Materials/Theatre_velours: !<reference> ca1fada5-ee06-4e7b-8e85-0a6f30159a23
-    Materials/Theatre_velours|Theatre_velours|GraphPassInfo: !<reference> 04d87bfe-2b9b-44b5-8845-8cc879e55795
-    Meshes/Embrasses: !<reference> 52f7f64e-f997-4dd2-9a5d-133b8e11fade
-    Meshes/Facade: !<reference> 06ab9778-991e-4a7b-b608-ac2ee0675b18
-    Meshes/Lambrequin: !<reference> b921dd7c-873c-4be9-b7c3-5945780daa39
-    Meshes/Mur_D: !<reference> f4de65a8-10f8-4931-9ca3-70f6366a110a
-    Meshes/Mur_G: !<reference> abfd4fec-c6a3-4130-ae1d-606e58f0da6b
-    Meshes/Mur_arriere: !<reference> 2fcc99b6-9e35-4ffd-a0d5-a8a2166a8996
-    Meshes/Plancher: !<reference> b2586153-fecb-499b-97db-dc62a01113e7
-    Meshes/Rideau_D: !<reference> c9f3dc6b-fa21-4ee7-bed9-aaaa6b0c0064
-    Meshes/Rideau_G: !<reference> a0d933a0-5a50-4166-abc0-fb5ffcd621d3
-    Meshes/Socle: !<reference> 2b245d7f-9011-482c-9049-9fa63a8d2fb3
-    Meshes/Toile_de_fond: !<reference> a6c92a21-0778-46db-9099-e597baa88f40
-    Meshes/Toit: !<reference> 535229bf-8e22-463d-b2e0-ac5737f3ea5d
-    Scene: !<reference> 91552ce3-e87d-4d7b-9644-bb660022c2b9
-    Textures/theatre_atlas: !<reference> bbc3a683-ff76-47eb-8d9e-fdfa0148fa19
-    Textures/theatre_velours: !<reference> bb8f6b7e-8b30-44a6-9eb3-208d59297c2d
-    a3910b74a7f1afc8: !<reference> 3388562e-6b30-4ce9-91e1-15b41d0c87ae
-    a67763829cfead83: !<reference> 5da2a7bb-9fbd-4509-a03b-9c9de6fbd3b1
-    ab8123a349054070: !<reference> cd9e3901-f05e-452e-8497-b1c62f5fe3b3
-    b8db068e93fea9a7: !<reference> 0bcfb687-f1f2-4daf-8d32-9e2656329592
-    cb2967837aad7357: !<reference> 1870192f-b73d-43c2-ab6a-b5e017a2879b
-    d233b5293e387ffd: !<reference> df634b7b-27fa-410c-8f6f-cf6c15932999
-    ec43342262da8934: !<reference> 9f721ac9-3fb8-4e48-8e64-7ee67fcb8069
-    eec49d0f00741397: !<reference> 9144fa00-1da6-4a15-b65b-0284ab7c3aa8
-    f6854ef9d396babe: !<reference> 4b6a6424-8d64-4b1c-be59-9d3df6df8ae9
-    f8e69538b8a2b33b: !<reference> c2573a77-0cc3-408b-9863-5594b1720a6f
-  ImporterName: GltfImporter
+    ObjectPrefab: !<reference> 91552ce3-e87d-4d7b-9644-bb660022c2b9
+  ImporterName: ObjectPrefabImporter
   PrimaryAsset: !<reference> 91552ce3-e87d-4d7b-9644-bb660022c2b9
-  PackageType: LegacyPackage
-  LegacyPackagePolicy: CanBeUnpackedTransparent
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
   ExtraData:
     {}
   AssetDataMap:
-    Scene: !<own> 43693a8f-8b27-4bb7-a38a-2557519d21a4
+    ObjectPrefab: !<own> 9f4872c9-7a6a-4400-b6c3-161db0235891
   DependentFiles:
     []
-  ImporterSettings: !<GltfImporterSettings>
-    UseLegacyImporter: false
-    WithMaterials: true
-    NamingConvention: ByCategorySanitizeV2
-    PersistentIdGenerationAlgorithm: DescriptorBasedV2
-    AnimationCurveOptimization: true
-    CustomAnimationSamplingRate: 30.000000
-    ImportVertexColor: true
-    ImportTangents: true
-    ImportMorphTargetAnimation: true
-    ConvertMetersToCentimeters: true
-    RegenerateTangents: false
-    OptimizeMesh: true
-  CompressionSettings: !<ComplexCompressionSettings>
-    Presets:
-      None Compression: !<FileCompressionSettings>
-        {}
-      Performance Compression: !<PerformanceCompressionSettings>
-        Level: Medium
-        Mipmap: false
-    ExtensionMappings:
-      mesh: None Compression
-      jpg: Performance Compression
-    Overrides:
-      {}
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
 - !<RenderMeshVisual/076a643f-ca50-4726-63f4-c1bc9075330d>
   PrefabRemaps:
     []
@@ -179,11 +110,6 @@
     []
   Components:
     - !<own> f6e9e755-e34e-464d-42c9-32d3991ca6a7
-- !<ObjectPrefabAssetData/43693a8f-8b27-4bb7-a38a-2557519d21a4>
-  Prototype: !<ObjectOwner/453fd502-958a-4759-a60e-27c3444e0d4d>
-    PackagePath: ""
-    objects:
-      - !<own> bfcb138d-bf8c-4ba4-6c2a-20b746bcbf8c
 - !<SceneObject/4662f5e6-9967-4a3d-4468-69eb32c99c68>
   PrefabRemaps:
     []
@@ -354,6 +280,11 @@
     - !<own> 1870192f-b73d-43c2-5495-4a1fe85d7864
   Components:
     []
+- !<ObjectPrefabAssetData/9f4872c9-7a6a-4400-b6c3-161db0235891>
+  Prototype: !<ObjectOwner/02e14ca6-4d21-4c3d-b1c5-8c11095416a8>
+    PackagePath: ""
+    objects:
+      - !<own> bfcb138d-bf8c-4ba4-6c2a-20b746bcbf8c
 - !<RenderMeshVisual/9f721ac9-3fb8-4e48-719b-811980347f96>
   PrefabRemaps:
     []
