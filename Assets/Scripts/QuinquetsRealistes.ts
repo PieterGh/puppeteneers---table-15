@@ -93,6 +93,8 @@ class Lampe {
   private lumiere: LightSource | null = null
   private matiereHalo: Material | null = null
   private alphaHalo = 1
+  private matiereFlamme: Material | null = null
+  private couleurFlamme = new vec4(1, 1, 1, 1)
   private readonly graine: number
 
   constructor(
@@ -115,6 +117,15 @@ class Lampe {
       this.lumiere.color = new vec3(couleur.r, couleur.g, couleur.b)
       this.lumiere.falloffType = FalloffType.Quadratic
       this.lumiere.falloffRange = portee
+    }
+    const rmvFlamme = flamme ? (flamme.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+    if (rmvFlamme && rmvFlamme.mainMaterial) {
+      const copie = rmvFlamme.mainMaterial.clone()
+      rmvFlamme.mainMaterial = copie
+      if (copie.mainPass && copie.mainPass.baseColor) {
+        this.matiereFlamme = copie
+        this.couleurFlamme = copie.mainPass.baseColor
+      }
     }
     // Le halo respire aussi en transparence, sur sa propre copie de matière (l'original reste intact).
     const rmv = halo ? (halo.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
@@ -141,7 +152,7 @@ class Lampe {
     this.prochaine -= dt
     if (this.prochaine <= 0) {
       this.prochaine = 0.03 + this.hasard(1) * 0.11
-      this.cible = 0.7 + this.hasard(2) * 0.6
+      this.cible = 0.35 + this.hasard(2) * 1.3
     }
     this.vif += (this.cible - this.vif) * Math.min(1, dt * 18)
 
@@ -160,24 +171,29 @@ class Lampe {
     this.penche += (this.pencheCible - this.penche) * Math.min(1, dt * 6)
 
     // Intensité finale entre ~0.2 et ~1.3, toujours un peu vivante.
-    let intensite = 1 + (this.vif - 1) * 0.9 * force + souffle * 0.12 * force - this.rafale * force
+    let intensite = 1 + (this.vif - 1) * 0.9 * force + souffle * 0.2 * force - this.rafale * force
     intensite = Math.max(0.15, intensite)
     const leger = 1 + (intensite - 1) * 0.5 // pour les halos, un peu moins fort
 
     if (this.flamme) {
       const b = this.baseFlamme
       // Plus la flamme est forte, plus elle s'étire et s'amincit ; quand elle faiblit, elle se tasse et s'élargit.
-      const haut = Math.max(0.35, 0.55 + intensite * 0.45)
+      const haut = Math.min(1.9, Math.max(0.35, 1 + (intensite - 1) * 1.8))
       const large = 1 / Math.sqrt(haut)
       const flamme = this.flamme.getTransform()
       flamme.setLocalScale(new vec3(b.x * large, b.y * haut, b.z * large))
       // Inclinaison du vent + petit balancement.
-      const angle = (this.penche * 0.25 + Math.sin(this.t * 5.3 + this.graine) * 0.03) * force
-      const angle2 = Math.sin(this.t * 4.1 + this.graine * 1.3) * 0.04 * force
+      const angle = (this.penche * 0.5 + Math.sin(this.t * 8.3 + this.graine) * 0.12 + Math.sin(this.t * 13.7 + this.graine) * 0.06) * force
+      const angle2 = Math.sin(this.t * 6.1 + this.graine * 1.3) * 0.1 * force
       flamme.setLocalRotation(this.baseRotation.multiply(quat.fromEulerAngles(angle2, 0, angle)))
     }
     if (this.halo) {
       this.halo.getTransform().setLocalScale(this.baseHalo.uniformScale(Math.max(0.5, 0.9 + leger * 0.1 + (leger - 1) * 0.25)))
+    }
+    if (this.matiereFlamme) {
+      const k = Math.min(1.3, 0.55 + 0.45 * intensite)
+      const c = this.couleurFlamme
+      this.matiereFlamme.mainPass.baseColor = new vec4(c.r * k, c.g * k, c.b * k, c.a)
     }
     if (this.matiereHalo) {
       const c = this.matiereHalo.mainPass.baseColor
