@@ -21,7 +21,7 @@ export class QuinquetsFlamme extends BaseScriptComponent {
   @input
   @hint("Force du vacillement (0 = immobile, 1 = fort)")
   @widget(new SliderWidget(0, 1, 0.05))
-  force: number = 0.35
+  force: number = 0.8
 
   @input
   @hint("Vitesse du vacillement")
@@ -39,6 +39,13 @@ export class QuinquetsFlamme extends BaseScriptComponent {
   }
 
   // Somme de sinus décalés : un vacillement irrégulier, différent pour chaque lampe.
+  private logged = false
+  private logOnce(msg: string) {
+    if (this.logged) return
+    this.logged = true
+    print("[QuinquetsFlamme] actif: " + msg)
+  }
+
   private bruit(t: number, graine: number): number {
     return (
       Math.sin(t * 7.3 + graine * 1.7) * 0.5 +
@@ -61,17 +68,18 @@ export class QuinquetsFlamme extends BaseScriptComponent {
       const n = this.bruit(this.t, i * 2.0)
       const b = this.baseFlammes[i]
       // La flamme s'étire en hauteur et s'amincit un peu quand elle monte.
-      const haut = 1 + n * 0.25 * f
-      const large = 1 - n * 0.08 * f
+      const haut = 1 + n * 0.6 * f
+      const large = 1 - n * 0.2 * f
       // Dans Lens Studio, le haut du GLB est l'axe Y.
       o.getTransform().setLocalScale(new vec3(b.x * large, b.y * haut, b.z * large))
+      this.logOnce("flamme " + i + " " + haut.toFixed(2))
     }
     for (let i = 0; i < this.halos.length; i++) {
       const o = this.halos[i]
       if (!o) continue
       const n = this.bruit(this.t * 0.8, i * 2.0 + 0.5)
       const b = this.baseHalos[i]
-      o.getTransform().setLocalScale(b.uniformScale(1 + n * 0.12 * f))
+      o.getTransform().setLocalScale(b.uniformScale(1 + n * 0.3 * f))
     }
   }
 }

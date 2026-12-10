@@ -125,12 +125,17 @@ function attachFlames(model: SceneObject): void {
   const flames = ["Quinquet_G_flamme", "Quinquet_D_flamme"].map((name) => find(model, name)).filter((o) => o)
   const halos = ["Quinquet_G_halo", "Quinquet_D_halo"].map((name) => find(model, name)).filter((o) => o)
   if (flames.length + halos.length === 0) return
-  const asset = requireAsset("../QuinquetsFlamme") as ScriptAsset
-  const flicker = model.createComponent("Component.ScriptComponent") as ScriptComponent
-  flicker.scriptAsset = asset
-  const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[] }
-  inputs.flammes = flames
-  inputs.halos = halos
+  try {
+    const asset = requireAsset("../QuinquetsFlamme") as ScriptAsset
+    const flicker = model.createComponent("Component.ScriptComponent") as ScriptComponent
+    flicker.scriptAsset = asset
+    const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[] }
+    inputs.flammes = flames
+    inputs.halos = halos
+    print("[Toone] QuinquetsFlamme attached: " + flames.length + " flames, " + halos.length + " halos")
+  } catch (e) {
+    print("[Toone] QuinquetsFlamme could not be attached: " + e)
+  }
 }
 
 export interface ModelTheatre {

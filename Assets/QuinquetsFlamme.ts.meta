@@ -54,5 +54,5 @@
   InputLines:
     - '// @input SceneObject[] flammes = {} {"hint":"Quinquet_G_flamme, Quinquet_D_flamme"}'
     - '// @input SceneObject[] halos = {} {"hint":"Quinquet_G_halo, Quinquet_D_halo"}'
-    - '// @input float force = 0.35 {"hint":"Force du vacillement (0 = immobile, 1 = fort)", "widget":"slider", "min":0, "max":1, "step":0.05}'
+    - '// @input float force = 0.8 {"hint":"Force du vacillement (0 = immobile, 1 = fort)", "widget":"slider", "min":0, "max":1, "step":0.05}'
     - '// @input float vitesse = 1 {"hint":"Vitesse du vacillement", "widget":"slider", "min":0.2, "max":3, "step":0.1}'
