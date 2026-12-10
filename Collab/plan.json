@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "rev": 2,
+  "ideas": [],
+  "talk": [
+    {
+      "id": "40ceb8f7",
+      "ts": 1796902325814,
+      "role": "system",
+      "by": null,
+      "text": "Pieter plans now."
+    }
+  ],
+  "manager": {
+    "peerId": "eb93437d14fb",
+    "name": "Pieter",
+    "color": "#9EC5FF"
+  },
+  "status": "ideas",
+  "tasks": [],
+  "notes": [],
+  "source": null,
+  "draftedAt": 0,
+  "sentAt": 0,
+  "ratings": null,
+  "guide": null,
+  "ask": null
+}
