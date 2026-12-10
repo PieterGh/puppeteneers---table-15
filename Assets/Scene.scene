@@ -255,7 +255,7 @@
     "":
       handType: right
       _meshType: Full
-      _fullHandMaterial: !<reference.Material> c71dde88-df6c-46a6-8426-d07b956a747e
+      _fullHandMaterial: !<reference.Material> 5d5c762b-f0dd-4c06-b76f-bcb8f8fb525f
   ScriptTypes:
     "":
       {}
@@ -1022,7 +1022,7 @@
     "":
       handType: left
       _meshType: Full
-      _fullHandMaterial: !<reference.Material> c71dde88-df6c-46a6-8426-d07b956a747e
+      _fullHandMaterial: !<reference.Material> 5d5c762b-f0dd-4c06-b76f-bcb8f8fb525f
   ScriptTypes:
     "":
       {}
