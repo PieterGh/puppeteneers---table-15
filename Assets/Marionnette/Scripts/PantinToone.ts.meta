@@ -38,6 +38,7 @@
     hauteurCm: false
     modele: false
     raideurButee: false
+    tissuAccelMax: false
     tissuFrottement: false
     tissuIterations: false
     tissuMasse: false
@@ -66,6 +67,7 @@
       tissuMasse: !<float> 1.000000
       tissuFrottement: 0.100000
       tissuIterations: !<float> 12.000000
+      tissuAccelMax: !<float> 1500.000000
   ScriptTypes:
     -
       {}
@@ -81,10 +83,11 @@
     - '// @input bool debugPhysique {"hint":"Affiche les corps et les contraintes en fil de fer."}'
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Habits"}'
-    - '// @input float habits {"widget":"combobox", "values":[{"label":"Auto (tissu, sinon volets)", "value":0}, {"label":"Tissu", "value":1}, {"label":"Volets articulés", "value":2}, {"label":"Figés", "value":3}]}'
+    - '// @input float habits {"widget":"combobox", "values":[{"label":"Auto (tissu, sinon volets)", "value":0}, {"label":"Tissu", "value":1}, {"label":"Volets articulés", "value":2}, {"label":"Figés", "value":3}, {"label":"Guidés par le corps", "value":4}]}'
     - "// @input float graviteTissu = 400 {\"hint\":\"Gravité du tissu en cm/s². 400 = la cape tombe sans s'allonger ; 980 (réelle) l'étire vers les pieds ; très bas = elle flotte.\"}"
     - '// @input float tissuRaideurEtirement = 1 {"hint":"0 à 1. À 1 la cape garde sa longueur."}'
     - '// @input float tissuRaideurFlexion = 0.15 {"hint":"0 à 1. Plus haut = tissu plus épais, moins de plis cassés."}'
     - // @input float tissuMasse = 1
     - "// @input float tissuFrottement = 0.5 {\"hint\":\"Freinage par l'air (0 à 1). Plus haut = la cape se calme plus vite et ne s'envole pas.\"}"
     - '// @input float tissuIterations = 20 {"hint":"Passes de calcul par image. 20 = bon compromis tenue / coût sur les lunettes."}'
+    - "// @input float tissuAccelMax = 1500 {\"hint\":\"Accélération maximale du tissu en cm/s². Bas = la cape suit le corps sans être projetée ni s'étirer quand il saute.\"}"

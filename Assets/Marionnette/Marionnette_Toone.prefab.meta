@@ -568,6 +568,7 @@
     tissuMasse: true
     tissuFrottement: true
     tissuIterations: true
+    tissuAccelMax: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -586,6 +587,7 @@
       tissuMasse: !<float> 1.000000
       tissuFrottement: 0.100000
       tissuIterations: !<float> 12.000000
+      tissuAccelMax: !<float> 1500.000000
   ScriptTypes:
     "":
       {}

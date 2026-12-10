@@ -12,6 +12,15 @@
  * Utilisation : le script est ajouté par code sur le modèle du théâtre (ModelTheatre.ts), ou à la main
  * sur n'importe quel objet : remplir « Flammes » et « Halos » (même ordre : gauche, droite).
  */
+/**
+ * Lumière des lampes fixée ICI (10 déc. 20h). Ajouté par code (ModelTheatre.ts), ce script reçoit
+ * encore les ANCIENNES valeurs par défaut de ses réglages (vu dans le journal : intensiteLumiere=0.8,
+ * portee=140) : les baisses faites dans les @input n'ont jamais été appliquées, et cette lumière
+ * blanchissait le haut des piliers et tout le théâtre. Pour régler la lumière, changer ces deux chiffres.
+ */
+const LUMIERE_INTENSITE = 0.04 // 0.8 = piliers blancs ; 0.12 = bois jaune très clair ; 0.04 = lueur chaude légère
+const LUMIERE_PORTEE = 40 // cm
+
 @component
 export class QuinquetsRealistes extends BaseScriptComponent {
   @input
@@ -34,11 +43,11 @@ export class QuinquetsRealistes extends BaseScriptComponent {
   @input
   @hint("Intensité de base de la lumière")
   @widget(new SliderWidget(0, 3, 0.05))
-  intensiteLumiere: number = 0.35
+  intensiteLumiere: number = 0.012
 
   @input
   @hint("Portée de la lumière en cm")
-  portee: number = 90
+  portee: number = 45
 
   @input
   @hint("Couleur de la lumière (orange de lampe à huile)")
@@ -51,7 +60,7 @@ export class QuinquetsRealistes extends BaseScriptComponent {
   matiere: Material
 
   @input
-  @hint("Rend le globe de verre transparent pour qu'il ne cache plus la flamme")
+  @hint("Rend le globe de verre invisible pour qu'il ne voile plus la flamme")
   verreClair: boolean = true
 
   private lampes: Lampe[] = []
@@ -69,7 +78,7 @@ export class QuinquetsRealistes extends BaseScriptComponent {
       const flamme = this.flammes[i] || null
       const halo = this.halos[i] || null
       if (!flamme && !halo) continue
-      this.lampes.push(new Lampe(i, flamme, halo, this.lumieres, this.couleur, this.portee, this.matiere || null))
+      this.lampes.push(new Lampe(i, flamme, halo, true, this.couleur, LUMIERE_PORTEE, this.matiere || null))
     }
     const premiere = this.flammes[0] || this.halos[0]
     if (this.verreClair && premiere) eclaircirVerre(premiere.getParent())
@@ -85,7 +94,7 @@ export class QuinquetsRealistes extends BaseScriptComponent {
     }
     const dt = Math.min(getDeltaTime(), 0.05)
     const oeil = this.camera ? this.camera.getWorldPosition() : null
-    for (const lampe of this.lampes) lampe.avancer(dt, this.force, this.intensiteLumiere, oeil)
+    for (const lampe of this.lampes) lampe.avancer(dt, this.force, LUMIERE_INTENSITE, oeil)
   }
 }
 
@@ -113,7 +122,6 @@ class Lampe {
   private readonly graine: number
   // Flamme lumineuse dessinée par code (additive, tournée vers le spectateur) et sa lueur.
   private sprite: Transform | null = null
-  private diagFait = false
   private lueur: Transform | null = null
 
   constructor(
@@ -146,12 +154,13 @@ class Lampe {
         this.couleurFlamme = copie.mainPass.baseColor
       }
     }
-    print("[Toone][diag] lampe " + index + " flamme=" + (flamme ? flamme.name : "-") + " rmv=" + !!rmvFlamme + " matiere=" + !!matiere + " parent=" + (flamme && flamme.getParent() ? flamme.getParent().name : "-"))
     if (flamme && rmvFlamme && matiere) {
       try {
         this.creerFlammeLumineuse(flamme, rmvFlamme, matiere)
         rmvFlamme.enabled = false // l'ancienne flamme pleine laisse la place à la flamme lumineuse
-        print("[Toone][diag] flamme lumineuse créée sur " + flamme.name + " H=" + (rmvFlamme.mesh ? (rmvFlamme.mesh.aabbMax.y - rmvFlamme.mesh.aabbMin.y).toFixed(4) : "?") + " échelle=" + flamme.getTransform().getWorldScale().toString())
+        // Le halo peint (carré posé sur le pilier) blanchissait le bois : la lueur de la flamme le remplace.
+        const rmvHalo = halo ? (halo.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+        if (rmvHalo) rmvHalo.enabled = false
       } catch (e) {
         print("[Toone] flamme lumineuse impossible : " + e)
       }
@@ -163,7 +172,8 @@ class Lampe {
       rmv.mainMaterial = copie
       if (copie.mainPass && copie.mainPass.baseColor) {
         this.matiereHalo = copie
-        this.alphaHalo = copie.mainPass.baseColor.a
+        // Halo peint très atténué : à pleine force il blanchissait tout le pilier.
+        this.alphaHalo = copie.mainPass.baseColor.a * 0.3
       }
     }
   }
@@ -175,7 +185,9 @@ class Lampe {
    */
   private creerFlammeLumineuse(flamme: SceneObject, rmvFlamme: RenderMeshVisual, matiere: Material) {
     const mat = matiere.clone()
-    mat.mainPass.blendMode = BlendMode.Add
+    // Transparence normale (le mode additif ne s'affiche pas avec cette matière) : couleur pleine,
+    // l'opacité porte l'éclat et s'éteint vers les bords.
+    mat.mainPass.blendMode = BlendMode.Normal
     mat.mainPass.depthWrite = false
     mat.mainPass.twoSided = true
 
@@ -201,7 +213,7 @@ class Lampe {
       const mi = [c[0] * 0.7, c[1] * 0.42, c[2] * 0.3]
       const xs = [-r, -0.5 * r, 0, 0.5 * r, r]
       const cs = [[0, 0, 0], mi, c, mi, [0, 0, 0]]
-      for (let j = 0; j < 5; j++) v.push(xs[j], y, 0, cs[j][0], cs[j][1], cs[j][2], 1)
+      for (let j = 0; j < 5; j++) v.push(xs[j], y, 0, ...enAlpha(cs[j], mi))
       if (k > 0) {
         for (let j = 0; j < 4; j++) {
           const a = (k - 1) * 5 + j, b = a + 1, c2 = k * 5 + j + 1, d = k * 5 + j
@@ -209,26 +221,27 @@ class Lampe {
         }
       }
     }
-    this.sprite = this.objetMaille(flamme, "Flamme lumineuse", mat, v, ind, pied)
+    this.sprite = this.objetMaille(flamme, "Flamme lumineuse", mat, v, ind, pied, 101)
 
-    // 2. La lueur : disque ovale très doux autour de la flamme.
-    const g: number[] = [0, 0, 0, 0.5, 0.27, 0.08, 1]
+    // 2. La lueur : petit disque ovale à peine visible autour de la flamme
+    // (plus grande et plus forte, elle faisait une tache de lumière pâle autour de la flamme).
+    const g: number[] = [0, 0, 0, ...enAlpha([0.1, 0.053, 0.017], [1, 0.5, 0.15])]
     const gi: number[] = []
     const n = 20
-    const rx = 1.0 * H, ry = 1.25 * H
+    const rx = 0.6 * H, ry = 0.8 * H
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2
-      g.push(Math.cos(a) * rx * 0.3, Math.sin(a) * ry * 0.3, 0, 0.2, 0.09, 0.025, 1)
-      g.push(Math.cos(a) * rx, Math.sin(a) * ry, 0, 0, 0, 0, 1)
+      g.push(Math.cos(a) * rx * 0.3, Math.sin(a) * ry * 0.3, 0, ...enAlpha([0.04, 0.018, 0.005], [1, 0.5, 0.15]))
+      g.push(Math.cos(a) * rx, Math.sin(a) * ry, 0, ...enAlpha([0, 0, 0], [1, 0.5, 0.15]))
     }
     for (let i = 0; i < n; i++) {
       const p1 = 1 + 2 * i, q1 = 1 + 2 * ((i + 1) % n)
       gi.push(0, p1, q1, p1, p1 + 1, q1 + 1, p1, q1 + 1, q1)
     }
-    this.lueur = this.objetMaille(flamme, "Lueur flamme", mat, g, gi, pied.add(new vec3(0, 0.5 * H, 0)))
+    this.lueur = this.objetMaille(flamme, "Lueur flamme", mat, g, gi, pied.add(new vec3(0, 0.45 * H, 0)), 100)
   }
 
-  private objetMaille(parent: SceneObject, nom: string, mat: Material, v: number[], ind: number[], pos: vec3): Transform {
+  private objetMaille(parent: SceneObject, nom: string, mat: Material, v: number[], ind: number[], pos: vec3, ordre: number): Transform {
     const builder = new MeshBuilder([{ name: "position", components: 3 }, { name: "color", components: 4 }])
     builder.topology = MeshTopology.Triangles
     builder.indexType = MeshIndexType.UInt16
@@ -241,6 +254,7 @@ class Lampe {
     const visuel = objet.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     visuel.mainMaterial = mat
     visuel.mesh = builder.getMesh()
+    visuel.renderOrder = ordre // après le verre et le réflecteur transparents, sinon ils la recouvrent
     const t = objet.getTransform()
     t.setLocalPosition(pos)
     return t
@@ -255,14 +269,6 @@ class Lampe {
     vers = vers.sub(axe.uniformScale(vers.dot(axe)))
     if (vers.length < 1e-5 || haut.length < 1e-5) return
     t.setWorldRotation(quat.lookAt(vers.normalize(), axe))
-    if (!this.diagFait) {
-      this.diagFait = true
-      const vis = t.getSceneObject().getComponent("Component.RenderMeshVisual") as RenderMeshVisual
-      print("[Toone][diag] " + t.getSceneObject().name + " pos=" + t.getWorldPosition().toString() + " oeil=" + oeil.toString()
-        + " echelle=" + t.getWorldScale().toString() + " visible=" + t.getSceneObject().isEnabledInHierarchy
-        + " aabb=" + (vis && vis.mesh ? vis.mesh.aabbMin.toString() + "/" + vis.mesh.aabbMax.toString() : "?")
-        + " blend=" + (vis ? vis.mainMaterial.mainPass.blendMode : "?"))
-    }
   }
 
   // Petit hasard reproductible (par lampe), sans état partagé.
@@ -342,6 +348,19 @@ class Lampe {
   }
 }
 
+/**
+ * Couleur « additive » (noir = rien) vers couleur + opacité : la teinte est ramenée à pleine force,
+ * l'opacité porte l'éclat. Un sommet noir prend la teinte voisine avec une opacité nulle (pas de liseré sombre).
+ */
+function enAlpha(c: number[], voisine: number[]): number[] {
+  const m = Math.max(c[0], c[1], c[2])
+  if (m < 1e-3) {
+    const n = Math.max(1e-3, voisine[0], voisine[1], voisine[2])
+    return [voisine[0] / n, voisine[1] / n, voisine[2] / n, 0]
+  }
+  return [c[0] / m, c[1] / m, c[2] / m, Math.min(1, m)]
+}
+
 /** Couleur du centre de la flamme selon la hauteur u (0 = pied, 1 = pointe), pré-multipliée. */
 function couleurFlamme(u: number): number[] {
   const arrets: [number, number[]][] = [
@@ -376,16 +395,28 @@ function eclaircirVerre(racine: SceneObject | null) {
       const mats = rmv.materials
       let change = false
       for (let i = 0; i < mats.length; i++) {
-        if (!mats[i] || mats[i].name.toLowerCase().indexOf("verre") < 0) continue
+        if (!mats[i]) continue
+        const nom = mats[i].name.toLowerCase()
+        if (nom.indexOf("reflet") >= 0) {
+          // Réflecteur : clair et lumineux, il faisait une tache de lumière autour de la flamme.
+          // Laiton plus sombre, plus transparent et sans lueur propre (sur les lunettes, sombre = discret).
+          const r = mats[i].clone()
+          const passe = r.mainPass as any
+          if (passe.baseColorFactor !== undefined) passe.baseColorFactor = new vec4(0.5, 0.36, 0.18, 0.3)
+          if (passe.emissiveFactor !== undefined) passe.emissiveFactor = new vec3(0, 0, 0)
+          mats[i] = r
+          change = true
+          continue
+        }
+        if (nom.indexOf("verre") < 0) continue
         const m = mats[i].clone()
-        m.mainPass.blendMode = BlendMode.Add
+        // Verre parfaitement clair : on voit la flamme et le réflecteur à travers, sans voile.
+        m.mainPass.colorMask = new vec4b(false, false, false, false)
         m.mainPass.depthWrite = false
-        if (m.mainPass.baseColor) m.mainPass.baseColor = new vec4(0.1, 0.085, 0.07, 1)
         mats[i] = m
         change = true
       }
       if (change) rmv.materials = mats
-      print("[Toone][diag] " + o.name + " : " + mats.map((m) => (m ? m.name : "-")).join(", ") + (change ? " -> verre éclairci" : ""))
     }
   }
 }

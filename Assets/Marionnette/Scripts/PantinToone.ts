@@ -22,6 +22,33 @@ const HABITS_AUTO = 0
 const HABITS_TISSU = 1
 const HABITS_VOLETS = 2
 const HABITS_FIGES = 3
+const HABITS_GUIDES = 4
+
+/**
+ * Un pan d'habit guidé par le corps (sans simulation de tissu) : il pend de son bord du haut,
+ * a du poids et un peu d'inertie, suit le haut du bras (ailerons) ou s'écarte des cuisses
+ * (pans avant / arrière). Il ne peut ni s'envoler, ni s'étirer, ni se déchirer.
+ */
+class PanGuide {
+  tr: Transform
+  /** Rotation locale du pivot, au repos, dans le repère du torse. */
+  reposLocal: quat
+  /** Direction pivot → centre du pan, au repos, dans le repère du torse (unitaire). */
+  basLocal: vec3
+  /** Direction actuelle du pan, en monde (lissée par un ressort). */
+  dir: vec3 = null
+  vit: vec3 = vec3.zero()
+  /** Ailerons : le haut du bras qu'ils enveloppent, et sa direction au repos (épaule → coude). */
+  bras: Piece = null
+  avantBras: Piece = null
+  brasReposLocal: vec3 = null
+  /** Pans avant / arrière : les cuisses à laisser passer. +1 devant, -1 derrière. */
+  cuisses: {cuisse: Piece; tibia: Piece; repos: vec3}[] = []
+  /** Vers l'extérieur du corps, du côté de ce pan (repère du torse, unitaire). */
+  dehors: vec3 = null
+  sens = 0
+  angleMax = 1.2
+}
 
 type DefPiece = {
   nom: string
@@ -45,8 +72,10 @@ type DefPiece = {
 const PIECES: DefPiece[] = [
   {nom: "Tete", parent: null, masse: 0, liaison: "tenue", avant: [0, 0], cote: [0, 0], vrille: 0, flanc: 0, forme: "sphere"},
   {nom: "Torse", parent: "Tete", masse: 1.0, liaison: "rotule", avant: [-0.2, 0.2], cote: [-0.2, 0.2], vrille: 0.08, flanc: 0, forme: "boite"},
-  {nom: "Bras_D", parent: "Torse", masse: 0.12, liaison: "rotule", avant: [-0.9, 0.9], cote: [-0.06, 1.0], vrille: 0.15, flanc: -1, forme: "capsule"},
-  {nom: "Bras_G", parent: "Torse", masse: 0.12, liaison: "rotule", avant: [-0.9, 0.9], cote: [-0.06, 1.0], vrille: 0.15, flanc: 1, forme: "capsule"},
+  // Coude près du corps (25° d'écart au plus) : la ficelle de la main ramène le bras devant lui,
+  // pas en aile sur le côté, et le haut du bras reste dans son pan de cape.
+  {nom: "Bras_D", parent: "Torse", masse: 0.12, liaison: "rotule", avant: [-0.9, 0.9], cote: [-0.06, 0.45], vrille: 0.15, flanc: -1, forme: "capsule"},
+  {nom: "Bras_G", parent: "Torse", masse: 0.12, liaison: "rotule", avant: [-0.9, 0.9], cote: [-0.06, 0.45], vrille: 0.15, flanc: 1, forme: "capsule"},
   {nom: "AvantBras_D", parent: "Bras_D", masse: 0.1, liaison: "charniere", axe: "x", avant: [-1.3, 0.05], cote: [-0.3, 0.3], vrille: 0.3, flanc: -1, forme: "capsule"},
   {nom: "AvantBras_G", parent: "Bras_G", masse: 0.1, liaison: "charniere", axe: "x", avant: [-1.3, 0.05], cote: [-0.3, 0.3], vrille: 0.3, flanc: 1, forme: "capsule"},
   {nom: "Cuisse_D", parent: "Torse", masse: 0.25, liaison: "rotule", avant: [-2.4, 0.8], cote: [-0.18, 0.18], vrille: 0.1, flanc: -1, forme: "capsule"},
@@ -83,6 +112,8 @@ class Articulation {
   min: vec3
   max: vec3
   contrainte: ConstraintComponent
+  /** Le pivot de l'enfant, dans le repère du parent (mesuré au repos). */
+  pivotDansParent: vec3
 }
 
 /** Une jambe, pour le contact avec le sol. */
@@ -97,6 +128,8 @@ class Jambe {
   /** Sous le talon et au bout du pied, repère local du tibia. */
   semelleLocal: vec3
   pointeLocal: vec3
+  /** Tout le dessous de la botte (semelle, pointe, talon, coins), repère local du tibia. */
+  dessousLocal: vec3[]
   /** Direction genou → semelle, repère local du tibia. */
   dirTibia: vec3
   l2: number
@@ -161,7 +194,8 @@ export class PantinToone extends BaseScriptComponent {
       new ComboBoxItem("Auto (tissu, sinon volets)", 0),
       new ComboBoxItem("Tissu", 1),
       new ComboBoxItem("Volets articulés", 2),
-      new ComboBoxItem("Figés", 3)
+      new ComboBoxItem("Figés", 3),
+      new ComboBoxItem("Guidés par le corps", 4)
     ])
   )
   habits: number = 0
@@ -189,6 +223,10 @@ export class PantinToone extends BaseScriptComponent {
   @hint("Passes de calcul par image. 20 = bon compromis tenue / coût sur les lunettes.")
   tissuIterations: number = 20
 
+  @input
+  @hint("Accélération maximale du tissu en cm/s². Bas = la cape suit le corps sans être projetée ni s'étirer quand il saute.")
+  tissuAccelMax: number = 1500
+
   private pieces: {[nom: string]: Piece} = {}
   private articulations: Articulation[] = []
   private attaches: {[nom: string]: Attache} = {}
@@ -203,6 +241,9 @@ export class PantinToone extends BaseScriptComponent {
   private pret = false
   private modeHabits = HABITS_FIGES
   private tissus: ClothVisual[] = []
+  private pansGuides: PanGuide[] = []
+  /** Devant du pantin, dans le repère du torse (unitaire, horizontal). */
+  private devantLocal = new vec3(0, 0, 1)
   private descendants: {[nom: string]: Piece[]} = {}
   private jamaisPose = true
   private sauter = false
@@ -232,6 +273,7 @@ export class PantinToone extends BaseScriptComponent {
     this.createEvent("LateUpdateEvent").bind(() => {
       this.borner()
       this.poserAuSol()
+      this.guiderHabits()
     })
   }
 
@@ -342,6 +384,7 @@ export class PantinToone extends BaseScriptComponent {
 
   /** Mode d'habits réellement utilisé : "tissu", "volets" ou "figés". */
   habitsUtilises(): string {
+    if (this.modeHabits === HABITS_GUIDES) return "guidés"
     return this.modeHabits === HABITS_TISSU ? "tissu" : this.modeHabits === HABITS_VOLETS ? "volets" : "figés"
   }
 
@@ -566,6 +609,7 @@ export class PantinToone extends BaseScriptComponent {
     a.enfant = enfant
     a.parent = parent
     a.contrainte = cc
+    a.pivotDansParent = parent.tr.getInvertedWorldTransform().multiplyPoint(enfant.tr.getWorldTransform().multiplyPoint(enfant.pivotLocal))
     // Côté : positif = vers l'extérieur. Autour de +Z, le bas de la pièce part vers +X (la gauche).
     let zMin = def.cote[0]
     let zMax = def.cote[1]
@@ -629,11 +673,137 @@ export class PantinToone extends BaseScriptComponent {
       this.modeHabits = HABITS_VOLETS
       return
     }
+    if (mode === HABITS_GUIDES) {
+      this.monterHabitsGuides(mesures)
+      this.modeHabits = HABITS_GUIDES
+      return
+    }
     // Figés : les habits suivent le torse sans bouger.
     for (const def of HABITS) {
       this.copier(mesures[def.nom].visuel, this.pieces["Torse"].objet, true)
     }
     this.modeHabits = HABITS_FIGES
+  }
+
+  /** Point d'articulation d'une pièce, en monde. */
+  private pivotMonde(p: Piece): vec3 {
+    return p.tr.getWorldTransform().multiplyPoint(p.pivotLocal)
+  }
+
+  /** Direction a → b dans le repère du torse (unitaire). */
+  private dirDansTorse(a: vec3, b: vec3): vec3 {
+    const inv = this.pieces["Torse"].tr.getWorldRotation().invert()
+    const d = inv.multiplyVec3(b.sub(a))
+    return d.length > 1e-6 ? d.normalize() : new vec3(0, -1, 0)
+  }
+
+  private monterHabitsGuides(mesures: {[nom: string]: {visuel: SceneObject; centre: vec3; taille: vec3; pivot: vec3; rot: quat}}) {
+    const torse = this.pieces["Torse"]
+    const invTorse = torse.tr.getInvertedWorldTransform()
+    // Le devant : du pan arrière vers le pan avant, à plat.
+    const versAvant = invTorse.multiplyPoint(mesures["Pan_avant"].centre).sub(invTorse.multiplyPoint(mesures["Pan_arriere"].centre))
+    const plat = new vec3(versAvant.x, 0, versAvant.z)
+    if (plat.length > 1e-4) this.devantLocal = plat.normalize()
+
+    for (const def of HABITS) {
+      const m = mesures[def.nom]
+      const pivot = global.scene.createSceneObject("Guide_" + def.nom)
+      pivot.setParent(torse.objet)
+      const tr = pivot.getTransform()
+      tr.setWorldPosition(m.pivot)
+      tr.setWorldRotation(m.rot)
+      tr.setWorldScale(new vec3(1, 1, 1))
+      this.copier(m.visuel, pivot, true)
+
+      const pan = new PanGuide()
+      pan.tr = tr
+      pan.reposLocal = tr.getLocalRotation()
+      pan.basLocal = this.dirDansTorse(m.pivot, m.centre)
+      if (def.nom === "Aileron_D" || def.nom === "Aileron_G") {
+        const cote = def.nom === "Aileron_D" ? "_D" : "_G"
+        pan.bras = this.pieces["Bras" + cote]
+        pan.avantBras = this.pieces["AvantBras" + cote]
+        pan.brasReposLocal = this.dirDansTorse(this.pivotMonde(pan.bras), this.pivotMonde(pan.avantBras))
+        // L'extérieur : de l'axe du torse vers l'épaule, à plat, sans la composante avant.
+        const epaule = invTorse.multiplyPoint(m.pivot)
+        let dehors = new vec3(epaule.x, 0, epaule.z)
+        dehors = dehors.sub(this.devantLocal.uniformScale(dehors.dot(this.devantLocal)))
+        pan.dehors = dehors.length > 1e-4 ? dehors.normalize() : new vec3(def.flanc, 0, 0)
+        pan.angleMax = 1.0
+      } else {
+        pan.sens = def.nom === "Pan_avant" ? 1 : -1
+        for (const c of ["_D", "_G"]) {
+          const cuisse = this.pieces["Cuisse" + c]
+          const tibia = this.pieces["Tibia" + c]
+          pan.cuisses.push({cuisse: cuisse, tibia: tibia, repos: this.dirDansTorse(this.pivotMonde(cuisse), this.pivotMonde(tibia))})
+        }
+        pan.angleMax = 1.0
+      }
+      this.pansGuides.push(pan)
+    }
+  }
+
+  /**
+   * Pose des pans guidés, après la physique et les butées. Chaque pan vise une direction
+   * (repos + poids + bras ou cuisses), puis la rejoint par un ressort amorti : il balance un peu
+   * quand le pantin bouge, sans jamais dépasser ses limites.
+   */
+  private guiderHabits() {
+    if (this.pansGuides.length === 0) return
+    const dt = Math.min(Math.max(getDeltaTime(), 1 / 240), 1 / 20)
+    const rotT = this.pieces["Torse"].tr.getWorldRotation()
+    const invT = rotT.invert()
+    const basMonde = invT.multiplyVec3(new vec3(0, -1, 0))
+    const melange = (a: vec3, b: vec3, t: number) => a.uniformScale(1 - t).add(b.uniformScale(t)).normalize()
+    const borne = (repos: vec3, d: vec3, max: number) => {
+      const angle = Math.acos(Math.max(-1, Math.min(1, repos.dot(d))))
+      if (angle <= max) return d
+      return melange(repos, d, max / angle)
+    }
+
+    for (const pan of this.pansGuides) {
+      let cible = pan.basLocal
+      if (pan.bras) {
+        // L'aileron enveloppe le haut du bras : il suit son mouvement, avec un peu de retard
+        // et de poids, pour que le bras ne sorte jamais de sa manche au-dessus du coude.
+        const maintenant = this.dirDansTorse(this.pivotMonde(pan.bras), this.pivotMonde(pan.avantBras))
+        const suivi = quat.rotationFromTo(pan.brasReposLocal, maintenant).multiplyVec3(pan.basLocal)
+        cible = melange(cible, suivi, 0.85)
+        cible = melange(cible, basMonde, 0.2)
+        // Pas d'ailes : vers l'extérieur, le pan ne s'écarte jamais plus de ~15° de sa position de repos
+        // (le tissu retombe sur le bras au lieu de se tendre à l'horizontale).
+        const exces = cible.dot(pan.dehors) - (pan.basLocal.dot(pan.dehors) + 0.25)
+        if (exces > 0) cible = cible.sub(pan.dehors.uniformScale(exces)).normalize()
+      } else {
+        cible = melange(cible, basMonde, 0.5)
+        // Les cuisses poussent le pan seulement quand elles bougent vers lui : un genou qui monte
+        // soulève le pan avant, une jambe tendue vers l'arrière soulève le pan arrière. Au repos : rien.
+        let poussee = 0
+        for (const j of pan.cuisses) {
+          const cuisse = this.dirDansTorse(this.pivotMonde(j.cuisse), this.pivotMonde(j.tibia))
+          poussee = Math.max(poussee, (cuisse.dot(this.devantLocal) - j.repos.dot(this.devantLocal)) * pan.sens)
+        }
+        if (poussee > 0) cible = cible.add(this.devantLocal.uniformScale(pan.sens * poussee)).normalize()
+      }
+      cible = borne(pan.basLocal, cible, pan.angleMax)
+
+      // Ressort en monde : le pan traîne un peu derrière le corps qui bouge, puis se recale.
+      const cibleMonde = rotT.multiplyVec3(cible)
+      if (pan.dir === null || this.sauter) {
+        pan.dir = cibleMonde
+        pan.vit = vec3.zero()
+      } else {
+        const raideur = 160
+        const freinage = 2 * Math.sqrt(raideur) * 0.7
+        const acc = cibleMonde.sub(pan.dir).uniformScale(raideur).sub(pan.vit.uniformScale(freinage))
+        pan.vit = pan.vit.add(acc.uniformScale(dt))
+        pan.dir = pan.dir.add(pan.vit.uniformScale(dt)).normalize()
+        // Jamais plus de 25° de retard sur la cible : même un geste brusque ne l'envoie pas en l'air.
+        pan.dir = borne(cibleMonde, pan.dir, 0.45)
+      }
+      const local = borne(pan.basLocal, invT.multiplyVec3(pan.dir).normalize(), pan.angleMax)
+      pan.tr.setLocalRotation(quat.rotationFromTo(pan.basLocal, local).multiply(pan.reposLocal))
+    }
   }
 
   private monterTissu(source: SceneObject): boolean {
@@ -653,7 +823,7 @@ export class PantinToone extends BaseScriptComponent {
     tissu.repulsionEnabled = true
     tissu.repulsionOffset = 0.004
     tissu.repulsionStiffness = 1
-    tissu.repulsionFriction = 0.1
+    tissu.repulsionFriction = 0.6
     const corpsCollision = ["Torse", "Cuisse_D", "Cuisse_G", "Bras_D", "Bras_G", "AvantBras_D", "AvantBras_G"]
     tissu.onInitialized = (c: ClothVisual) => {
       // Sommets noirs (1er rang) et gris (2e rang) = accrochés : ils suivent l'objet,
@@ -685,7 +855,13 @@ export class PantinToone extends BaseScriptComponent {
     c.stretchStiffness = this.tissuRaideurEtirement
     c.bendStiffness = this.tissuRaideurFlexion
     c.friction = this.tissuFrottement
-    c.iterationsPerStep = Math.max(1, Math.round(this.tissuIterations))
+    // Au moins 20 passes : en dessous, la cape s'allonge dès que le pantin saute.
+    c.iterationsPerStep = Math.max(20, Math.round(this.tissuIterations))
+    // Plafond d'accélération : la cape suit le corps et se déforme quand les bras la poussent,
+    // mais ne peut plus être projetée en l'air par un choc ou un saut.
+    c.maxAcceleration = Math.max(100, this.tissuAccelMax)
+    // Le contact avec les bras freine le tissu au lieu de le faire rebondir.
+    c.repulsionFriction = 0.6
   }
 
   // ---------------------------------------------------------------- Boucle
@@ -778,6 +954,18 @@ export class PantinToone extends BaseScriptComponent {
    * Ce qui s'affiche ne dépasse donc jamais les angles de la fiche, quelle que soit la cadence.
    */
   private borner() {
+    // Jointures : une pièce tirée fort par une ficelle peut s'écarter de son parent (la
+    // contrainte cède). On la remet sur son pivot, avec les pièces qu'elle porte : l'avant-bras
+    // reste au coude, le bras à l'épaule. Parents d'abord (ordre de la fiche).
+    for (const a of this.articulations) {
+      const cible = a.parent.tr.getWorldTransform().multiplyPoint(a.pivotDansParent)
+      const ici = a.enfant.tr.getWorldTransform().multiplyPoint(a.enfant.pivotLocal)
+      const ecart = cible.sub(ici)
+      if (ecart.length < 0.05) continue
+      a.enfant.tr.setWorldPosition(a.enfant.tr.getWorldPosition().add(ecart))
+      for (const d of this.descendantsDe(a.enfant)) d.tr.setWorldPosition(d.tr.getWorldPosition().add(ecart))
+    }
+
     const marge = 0.02
     for (const a of this.articulations) {
       const qP = a.parent.tr.getWorldRotation()
@@ -869,6 +1057,19 @@ export class PantinToone extends BaseScriptComponent {
       const t = j.tibia
       j.semelleLocal = new vec3(t.pivotLocal.x, -t.taille.y / 2, t.pivotLocal.z)
       j.pointeLocal = new vec3(t.pivotLocal.x, -t.taille.y / 2, t.taille.z / 2)
+      // Le talon et les coins de la botte, pour qu'aucun bout ne passe sous la surface.
+      const bx = t.taille.x / 2
+      const by = -t.taille.y / 2
+      const bz = t.taille.z / 2
+      j.dessousLocal = [
+        j.semelleLocal,
+        j.pointeLocal,
+        new vec3(t.pivotLocal.x, by, -bz),
+        new vec3(bx, by, bz),
+        new vec3(-bx, by, bz),
+        new vec3(bx, by, -bz),
+        new vec3(-bx, by, -bz)
+      ]
       const versSemelle = j.semelleLocal.sub(t.pivotLocal)
       j.l2 = versSemelle.length
       j.dirTibia = versSemelle.uniformScale(1 / j.l2)
@@ -930,14 +1131,14 @@ export class PantinToone extends BaseScriptComponent {
       const hanche = j.cuisse.tr.getWorldTransform().multiplyPoint(j.cuisse.pivotLocal)
       const mTibia = j.tibia.tr.getWorldTransform()
       const pied = mTibia.multiplyPoint(j.semelleLocal)
-      const bas = Math.min(pied.y, mTibia.multiplyPoint(j.pointeLocal).y)
+      const bas = this.plusBas(mTibia, j.dessousLocal)
       const dMax = (j.l1 + j.l2) * 0.998
       let h = hanche.y - sol
       if (!j.pose) {
         if (bas >= sol) continue
         if (h >= dMax) {
           // Trop haut pour se poser : le pied frôle la surface, il ne passe pas dessous.
-          this.releverAuDessus(j.tibia, j.cuisse, [j.semelleLocal, j.pointeLocal])
+          this.releverAuDessus(j.tibia, j.cuisse, j.dessousLocal)
           continue
         }
         j.pose = true
@@ -948,7 +1149,7 @@ export class PantinToone extends BaseScriptComponent {
       }
       if (h >= dMax) {
         j.pose = false
-        this.releverAuDessus(j.tibia, j.cuisse, [j.semelleLocal, j.pointeLocal])
+        this.releverAuDessus(j.tibia, j.cuisse, j.dessousLocal)
         continue
       }
       h = Math.max(h, 0.2)
@@ -978,10 +1179,14 @@ export class PantinToone extends BaseScriptComponent {
       const cible = new vec3(hanche.x + cote.x * ox + av.x * oz, sol, hanche.z + cote.z * ox + av.z * oz)
       j.ancre = cible
       this.plierJambe(j, hanche, cible, av)
-      // Si le bout du pied passe quand même sous la surface (pied qui glisse encore), le talon se lève.
-      const pointe = j.tibia.tr.getWorldTransform().multiplyPoint(j.pointeLocal)
-      if (pointe.y < sol - 0.05) {
-        this.plierJambe(j, hanche, new vec3(cible.x, sol + (sol - pointe.y), cible.z), av)
+      // Si un bout de la botte (pointe, talon, coin) passe quand même sous la surface, le pied se
+      // soulève d'autant : la surface reste dure, même accroupi.
+      let leve = 0
+      for (let essai = 0; essai < 3; essai++) {
+        const dessous = this.plusBas(j.tibia.tr.getWorldTransform(), j.dessousLocal)
+        if (dessous >= sol - 0.05) break
+        leve += sol - dessous
+        this.plierJambe(j, hanche, new vec3(cible.x, sol + leve, cible.z), av)
       }
       // La jambe posée suit la hanche, sans vitesse propre : elle ne tombe pas à travers la surface.
       const vHanche = torse.corps.velocity.add(torse.corps.angularVelocity.cross(hanche.sub(torse.tr.getWorldPosition())))
@@ -1027,6 +1232,13 @@ export class PantinToone extends BaseScriptComponent {
       p.corps.velocity = parent.corps.velocity.add(parent.corps.angularVelocity.cross(pivot.sub(parent.tr.getWorldPosition())))
       p.corps.angularVelocity = parent.corps.angularVelocity
     }
+  }
+
+  /** Hauteur (y monde) du plus bas des points `locaux` d'une pièce. */
+  private plusBas(m: mat4, locaux: vec3[]): number {
+    let y = Infinity
+    for (const p of locaux) y = Math.min(y, m.multiplyPoint(p).y)
+    return y
   }
 
   private replier(angle: number): number {

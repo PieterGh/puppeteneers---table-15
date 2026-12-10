@@ -16,6 +16,7 @@ metaInfo:
   lensName: Puppet Theater
   lensDescriptors:
     - AI_MUTATED
+    - EXPERIMENTAL_API
     - GEN_AI_ICON
   lensApplicableContext:
     - live_camera

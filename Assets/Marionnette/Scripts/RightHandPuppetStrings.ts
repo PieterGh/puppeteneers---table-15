@@ -19,6 +19,12 @@ import {TooneMilestone} from "../../Scripts/TooneMilestone"
 // These strings are drawn straight (zero sag), so one segment gives the same
 // shape with one renderable per string instead of five.
 const RECESS_FRONT = [-1.5, 4, 0] // theatre "front" per presentation mode (mode 2 adds depth + 2)
+// Lowering the hand by less than this (cm) keeps the theatre puppet standing straight: the hand can
+// settle and shake when you take the puppet without its knees bending. Lower than that, it crouches
+// and then sits on the stage.
+const STAND_DEADZONE_CM = 4
+// How far the bar can go down, as a share of the puppet length (the stage floor stops it seated).
+const MAX_DROP = 0.45
 
 /** Hand state, expressed relative to the pose the hand had when it appeared (the rest pose). */
 class HandPose {
@@ -140,6 +146,17 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   @hint("Show a demo hand wave when no hand is tracked inside Lens Studio.")
   demoInEditor: boolean = true
 
+  /**
+   * Freestyle (default): lowering the hand makes the theatre puppet crouch and sit. Turn it off
+   * with setFreestyle(false) for a guided start (the puppet then always stays standing), and back
+   * on when the player is free.
+   */
+  private freestyle = true
+
+  setFreestyle(on: boolean) {
+    this.freestyle = on
+  }
+
   private hands: HandInputData
   private camera: Transform
   private batch: MeshBuilder
@@ -236,6 +253,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     if (this.puppetObject.enabled !== on) this.puppetObject.enabled = on
     for (const st of this.puppetStrings) this.hide(st)
     if (!on) this.debugPlaced = false // next debug session is placed in front of you again
+    if (!on) this.demoBase = null // the editor demo hand starts calm again next time
   }
 
   private setFloorActive(on: boolean) {
@@ -289,24 +307,37 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     return p
   }
 
-  /** A gentle fake hand used in Lens Studio, where no real hand is tracked. */
-  private demoHand(): HandPose {
-    const t = this.time
+  /**
+   * A gentle fake hand used in Lens Studio, where no real hand is tracked. It holds still while the
+   * curtains open (the puppet stands straight, facing you), then starts to play once the show begins.
+   * Its place is frozen when it appears, so moving the preview camera does not move the puppet.
+   */
+  private demoHand(showStarted: boolean): HandPose {
     const p = new HandPose()
     p.tracked = true
-    const eye = this.camera.getWorldPosition()
-    const look = this.userForward()
-    const right = look.cross(vec3.up())
-    const base = eye.add(look.uniformScale(45)).add(new vec3(0, -28, 0))
+    if (!this.demoBase) {
+      const look = this.userForward()
+      this.demoBase = this.camera.getWorldPosition().add(look.uniformScale(45)).add(new vec3(0, -28, 0))
+      this.demoRight = look.cross(vec3.up())
+      this.demoStart = -1
+    }
+    if (showStarted && this.demoStart < 0) this.demoStart = this.time
+    const t = this.demoStart < 0 ? 0 : this.time - this.demoStart
+    const a = this.demoStart < 0 ? 0 : Math.min(1, t / 2) // eases in over 2 s
+    const right = this.demoRight
     const hop = Math.max(0, Math.sin(t * 0.7 - 1.2)) > 0.97 ? 14 : 0
-    p.palm = base.add(right.uniformScale(7 * Math.sin(t * 0.5))).add(new vec3(0, 3 * Math.sin(t * 1.3) + hop, 0))
-    p.thumb = p.palm.add(right.uniformScale(-4)).add(new vec3(0, 6 * Math.max(0, Math.sin(t * 1.1)), 2))
-    p.pinky = p.palm.add(right.uniformScale(4)).add(new vec3(0, 6 * Math.max(0, Math.sin(t * 0.9 + 2)), 2))
-    p.yaw = 0.7 * Math.sin(t * 0.4)
-    p.roll = 0.25 * Math.sin(t * 0.8)
-    p.pitch = 0.1 * Math.sin(t * 0.6)
+    p.palm = this.demoBase.add(right.uniformScale(7 * a * Math.sin(t * 0.5))).add(new vec3(0, a * (3 * Math.sin(t * 1.3) + hop), 0))
+    p.thumb = p.palm.add(right.uniformScale(-4)).add(new vec3(0, 6 * a * Math.max(0, Math.sin(t * 1.1)), 2))
+    p.pinky = p.palm.add(right.uniformScale(4)).add(new vec3(0, 6 * a * Math.max(0, Math.sin(t * 0.9 + 2)), 2))
+    p.yaw = 0.7 * a * Math.sin(t * 0.4)
+    p.roll = 0.25 * a * Math.sin(t * 0.8)
+    p.pitch = 0.1 * a * Math.sin(t * 0.6)
     return p
   }
+
+  private demoBase: vec3 = null
+  private demoRight = new vec3(1, 0, 0)
+  private demoStart = -1
 
   /** Fingertip offset from the palm: x across the hand, y straight up/down in the world, z along the fingers. */
   private fingerLocal(h: HandPose, tip: vec3): vec3 {
@@ -336,7 +367,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const showTheatre = theatre !== null
 
     let hand = this.readHand()
-    if (!hand.tracked && showTheatre && this.demoInEditor && global.deviceInfoSystem.isEditor()) hand = this.demoHand()
+    if (!hand.tracked && showTheatre && this.demoInEditor && global.deviceInfoSystem.isEditor()) hand = this.demoHand(phase === "PERFORMANCE" || this.debugMode)
     this.visualHand = hand.tracked ? hand : null
 
     // The floor puppet waits until the reveal is complete. Debug mode is an
@@ -359,8 +390,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
         puppet: this.puppet,
         toWorld: (l: vec3) => anchor.getWorldTransform().multiplyPoint(l),
         rot: () => anchor.getWorldRotation(),
-        restTop: new vec3(0, stage.floor + length * 0.98, stage.z)
+        // At rest the soles sit exactly on the stage: the puppet stands straight when you take it.
+        restTop: new vec3(0, stage.floor + (this.puppet.hauteurDebout() > 1 ? this.puppet.hauteurDebout() : length * 0.98), stage.z)
       })
+      // The stage floor is a real floor: PantinToone keeps feet and hands on top of it and the
+      // puppet sits down instead of sinking when the hand goes lower (height in world space).
+      this.puppet.poserSol(anchor.getWorldTransform().multiplyPoint(new vec3(0, stage.floor, stage.z)).y)
     }
     if (showFloor) {
       rigs.push({
@@ -423,7 +458,10 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const palmMove = toTheatre(this.smoothPalm.sub(this.rest.palm)).uniformScale(this.moveStrength * s)
     const halfRange = stage.width / 2 - length * 0.3
     const lateral = Math.max(-halfRange, Math.min(halfRange, palmMove.x))
-    const vertical = Math.max(-length * 0.15, Math.min(length * 0.35, palmMove.y))
+    // Going down: nothing within the dead zone (the puppet stays straight), then it crouches and sits.
+    // While freestyle is off (e.g. during a guided demo) it never goes down.
+    const down = this.freestyle ? Math.min(0, palmMove.y + STAND_DEADZONE_CM) : 0
+    const vertical = Math.max(-length * MAX_DROP, Math.min(length * 0.35, palmMove.y >= 0 ? palmMove.y : down))
     const depthMove = Math.max(-6, Math.min(6, palmMove.z))
 
     // Jump: a quick upward flick of the hand throws the puppet up in a short hop.
