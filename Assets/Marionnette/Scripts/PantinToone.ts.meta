@@ -1,0 +1,90 @@
+- !<AssetImportMetadata/1227e65d-6f92-4518-aa03-30d31d26c71d>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 07f5ef1e-24d0-4e12-8f1b-235f8ae73939
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 07f5ef1e-24d0-4e12-8f1b-235f8ae73939
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 756a09e7-48d9-402e-a512-a4000cf3946c
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/756a09e7-48d9-402e-a512-a4000cf3946c>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 6e103dea-692d-426b-9061-f9b13331d380
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    amortissement: false
+    debugPhysique: false
+    frequenceSimulation: false
+    gravite: false
+    graviteTissu: false
+    habits: false
+    hauteurCm: false
+    modele: false
+    raideurButee: false
+    tissuFrottement: false
+    tissuIterations: false
+    tissuMasse: false
+    tissuRaideurEtirement: false
+    tissuRaideurFlexion: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - modele: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      hauteurCm: !<float> 45.000000
+      gravite: !<float> 980.000000
+      frequenceSimulation: !<float> 120.000000
+      amortissement: 0.250000
+      raideurButee: !<float> 14.000000
+      debugPhysique: false
+      habits: !<float> 0.000000
+      graviteTissu: !<float> 980.000000
+      tissuRaideurEtirement: 0.600000
+      tissuRaideurFlexion: 0.050000
+      tissuMasse: !<float> 1.000000
+      tissuFrottement: 0.100000
+      tissuIterations: !<float> 12.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - "// @input SceneObject modele {\"hint\":\"L'objet du modèle importé (celui qui contient Tete, Torse, etc.).\"}"
+    - "// @input float hauteurCm = 45 {\"hint\":\"Hauteur de la marionnette en cm, des pieds au chapeau (85 = taille d'origine).\"}"
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Physique"}'
+    - '// @input float gravite = 980 {"hint":"Gravité en cm/s² (980 = gravité terrestre)."}'
+    - '// @input float frequenceSimulation = 120 {"hint":"Fréquence de simulation (60, 120, 180 ou 240). Plus haut = petites pièces plus stables."}'
+    - '// @input float amortissement = 0.25 {"hint":"Frein sur le balancement des membres (0 = aucun, 1 = maximum)."}'
+    - '// @input float raideurButee = 14 {"hint":"Vitesse de retour quand une articulation dépasse sa butée (1/s)."}'
+    - '// @input bool debugPhysique {"hint":"Affiche les corps et les contraintes en fil de fer."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Habits"}'
+    - '// @input float habits {"widget":"combobox", "values":[{"label":"Auto (tissu, sinon volets)", "value":0}, {"label":"Tissu", "value":1}, {"label":"Volets articulés", "value":2}, {"label":"Figés", "value":3}]}'
+    - '// @input float graviteTissu = 980 {"hint":"Gravité du tissu en cm/s² (980 = réelle ; plus bas = tissu plus léger, plus flottant)."}'
+    - // @input float tissuRaideurEtirement = 0.6
+    - // @input float tissuRaideurFlexion = 0.05
+    - // @input float tissuMasse = 1
+    - // @input float tissuFrottement = 0.1
+    - // @input float tissuIterations = 12

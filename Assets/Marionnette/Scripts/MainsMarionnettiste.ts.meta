@@ -1,0 +1,107 @@
+- !<AssetImportMetadata/fb8877bb-4250-49cd-a5ae-bee33445efd1>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 0ac0adb0-ae86-448c-b660-cdbd78d15ae6
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 0ac0adb0-ae86-448c-b660-cdbd78d15ae6
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> fa9e55d9-ec59-4db9-9d11-fbb1fb5c1681
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/fa9e55d9-ec59-4db9-9d11-fbb1fb5c1681>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: f9eb382d-7979-445c-aa6f-2998c728b54b
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    angleDegres: false
+    demo: false
+    distanceAttenteCm: false
+    doigtGenouDroit: false
+    doigtGenouGauche: false
+    doigtMainDroite: false
+    doigtMainGauche: false
+    ecartMainsCm: false
+    epaisseurFicelleCm: false
+    longueurFicelles: false
+    mainTringle: false
+    matiereFicelle: false
+    mouFicelleCm: false
+    orientation: false
+    pantin: false
+    priseTringle: false
+    reactivite: false
+    schema: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - pantin: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      schema: !<float> 0.000000
+      mainTringle: !<float> 0.000000
+      priseTringle: !<float> 0.000000
+      doigtMainDroite: !<float> 3.000000
+      doigtMainGauche: !<float> 2.000000
+      doigtGenouDroit: !<float> 5.000000
+      doigtGenouGauche: !<float> 4.000000
+      orientation: !<float> 0.000000
+      angleDegres: !<float> 0.000000
+      reactivite: !<float> 16.000000
+      distanceAttenteCm: !<float> 70.000000
+      longueurFicelles: !<float> 0.000000
+      ecartMainsCm: !<float> 16.000000
+      mouFicelleCm: !<float> 1.000000
+      matiereFicelle: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      epaisseurFicelleCm: 0.120000
+      demo: !<float> 0.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input AssignableType_1 pantin
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Schéma de contrôle"}'
+    - "// @input float schema {\"hint\":\"Deux mains : chaque main tire le côté de la marionnette qui est devant elle. Une main : un doigt par membre (choisis les doigts plus bas).\", \"widget\":\"combobox\", \"values\":[{\"label\":\"Deux mains : index = main, majeur = genou, même côté\", \"value\":0}, {\"label\":\"Tringle d'une main, 4 ficelles de l'autre\", \"value\":1}]}"
+    - '// @input float mainTringle {"hint":"La main qui porte la tringle (le corps pend dessous).", "widget":"combobox", "values":[{"label":"Main droite", "value":0}, {"label":"Main gauche", "value":1}]}'
+    - "// @input float priseTringle {\"hint\":\"Où le haut de la tringle se place dans la main. La pince ne va qu'avec le schéma à une main.\", \"widget\":\"combobox\", \"values\":[{\"label\":\"Sous la paume\", \"value\":0}, {\"label\":\"Pince pouce-index\", \"value\":1}]}"
+    - "// @ui {\"widget\":\"label\", \"label\":\"Doigts du schéma « 4 ficelles de l'autre main »\"}"
+    - '// @input float doigtMainDroite = 2 {"hint":"Doigt qui tire la main droite de la marionnette.", "widget":"combobox", "values":[{"label":"Aucun", "value":0}, {"label":"Pouce", "value":1}, {"label":"Index", "value":2}, {"label":"Majeur", "value":3}, {"label":"Annulaire", "value":4}, {"label":"Auriculaire", "value":5}]}'
+    - '// @input float doigtMainGauche = 5 {"hint":"Doigt qui tire la main gauche de la marionnette.", "widget":"combobox", "values":[{"label":"Aucun", "value":0}, {"label":"Pouce", "value":1}, {"label":"Index", "value":2}, {"label":"Majeur", "value":3}, {"label":"Annulaire", "value":4}, {"label":"Auriculaire", "value":5}]}'
+    - '// @input float doigtGenouDroit = 3 {"hint":"Doigt qui tire le genou droit de la marionnette.", "widget":"combobox", "values":[{"label":"Aucun", "value":0}, {"label":"Pouce", "value":1}, {"label":"Index", "value":2}, {"label":"Majeur", "value":3}, {"label":"Annulaire", "value":4}, {"label":"Auriculaire", "value":5}]}'
+    - '// @input float doigtGenouGauche = 4 {"hint":"Doigt qui tire le genou gauche de la marionnette.", "widget":"combobox", "values":[{"label":"Aucun", "value":0}, {"label":"Pouce", "value":1}, {"label":"Index", "value":2}, {"label":"Majeur", "value":3}, {"label":"Annulaire", "value":4}, {"label":"Auriculaire", "value":5}]}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Réglages"}'
+    - '// @input float orientation {"hint":"De dos : tu vois le dos de la marionnette, sa gauche est à ta gauche.", "widget":"combobox", "values":[{"label":"De dos (tu es le marionnettiste)", "value":0}, {"label":"Face à toi", "value":1}, {"label":"Fixe", "value":2}]}'
+    - '// @input float angleDegres {"hint":"Angle ajouté autour de la verticale, en degrés."}'
+    - '// @input float reactivite = 16 {"hint":"Réactivité du suivi de la main (plus haut = plus nerveux, plus bas = plus doux)."}'
+    - "// @input float distanceAttenteCm = 70 {\"hint\":\"Avant qu'une main soit vue, la marionnette attend à cette distance devant toi (cm).\"}"
+    - '// @input float longueurFicelles {"hint":"Réglée quand la main apparaît : les ficelles se mettent juste tendues là où est ta main. Cache puis remontre la main pour refaire le réglage.", "widget":"combobox", "values":[{"label":"Réglée quand la main apparaît", "value":0}, {"label":"Fixe (écart ci-dessous)", "value":1}]}'
+    - '// @input float ecartMainsCm = 16 {"hint":"Longueur fixe et démonstration : écart entre les deux mains quand les ficelles sont juste tendues (cm)."}'
+    - '// @input float mouFicelleCm = 1 {"hint":"Mou des ficelles en cm : plus grand = il faut lever le doigt plus haut pour tirer."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Ficelles"}'
+    - '// @input Asset.Material matiereFicelle {"hint":"Matériau des ficelles (clair : le noir est invisible sur les SPECS)."}'
+    - '// @input float epaisseurFicelleCm = 0.12 {"hint":"Épaisseur des ficelles en cm."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Aperçu"}'
+    - "// @input float demo {\"hint\":\"Démonstration automatique quand aucune main n'est suivie.\", \"widget\":\"combobox\", \"values\":[{\"label\":\"Seulement dans Lens Studio\", \"value\":0}, {\"label\":\"Toujours quand aucune main n'est vue\", \"value\":1}, {\"label\":\"Jamais\", \"value\":2}]}"
