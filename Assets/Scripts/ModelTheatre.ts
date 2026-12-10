@@ -1,6 +1,7 @@
 import { CurtainPanel } from "./CurtainPanel"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { point } from "./SurfaceValidator"
+import { QuinquetsRealistes } from "./QuinquetsRealistes"
 
 const MASK: Color = [0, 0, 0, 0]
 
@@ -126,13 +127,11 @@ function attachFlames(model: SceneObject, material: Material): void {
   const halos = ["Quinquet_G_halo", "Quinquet_D_halo"].map((name) => find(model, name)).filter((o) => o)
   if (flames.length + halos.length === 0) return
   try {
-    const asset = requireAsset("./QuinquetsRealistes") as ScriptAsset
-    const flicker = model.createComponent("Component.ScriptComponent") as ScriptComponent
-    flicker.scriptAsset = asset
-    const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[]; matiere: Material }
-    inputs.matiere = material // couleurs par sommet : la flamme lumineuse est dessinée avec
-    inputs.flammes = flames
-    inputs.halos = halos
+    // Added by type (not as a generic ScriptComponent): the inputs set below then reach the TypeScript instance.
+    const flicker = model.createComponent(QuinquetsRealistes.getTypeName()) as QuinquetsRealistes
+    flicker.flammes = flames
+    flicker.halos = halos
+    flicker.matiere = material // vertex-colour material: the glowing flame is drawn with it
     print("[Toone] QuinquetsRealistes attached: " + flames.length + " flames, " + halos.length + " halos")
   } catch (e) {
     print("[Toone] QuinquetsRealistes could not be attached: " + e)

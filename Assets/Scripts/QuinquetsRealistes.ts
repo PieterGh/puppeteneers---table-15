@@ -113,6 +113,7 @@ class Lampe {
   private readonly graine: number
   // Flamme lumineuse dessinée par code (additive, tournée vers le spectateur) et sa lueur.
   private sprite: Transform | null = null
+  private diagFait = false
   private lueur: Transform | null = null
 
   constructor(
@@ -145,10 +146,12 @@ class Lampe {
         this.couleurFlamme = copie.mainPass.baseColor
       }
     }
+    print("[Toone][diag] lampe " + index + " flamme=" + (flamme ? flamme.name : "-") + " rmv=" + !!rmvFlamme + " matiere=" + !!matiere + " parent=" + (flamme && flamme.getParent() ? flamme.getParent().name : "-"))
     if (flamme && rmvFlamme && matiere) {
       try {
         this.creerFlammeLumineuse(flamme, rmvFlamme, matiere)
         rmvFlamme.enabled = false // l'ancienne flamme pleine laisse la place à la flamme lumineuse
+        print("[Toone][diag] flamme lumineuse créée sur " + flamme.name + " H=" + (rmvFlamme.mesh ? (rmvFlamme.mesh.aabbMax.y - rmvFlamme.mesh.aabbMin.y).toFixed(4) : "?") + " échelle=" + flamme.getTransform().getWorldScale().toString())
       } catch (e) {
         print("[Toone] flamme lumineuse impossible : " + e)
       }
@@ -252,6 +255,14 @@ class Lampe {
     vers = vers.sub(axe.uniformScale(vers.dot(axe)))
     if (vers.length < 1e-5 || haut.length < 1e-5) return
     t.setWorldRotation(quat.lookAt(vers.normalize(), axe))
+    if (!this.diagFait) {
+      this.diagFait = true
+      const vis = t.getSceneObject().getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      print("[Toone][diag] " + t.getSceneObject().name + " pos=" + t.getWorldPosition().toString() + " oeil=" + oeil.toString()
+        + " echelle=" + t.getWorldScale().toString() + " visible=" + t.getSceneObject().isEnabledInHierarchy
+        + " aabb=" + (vis && vis.mesh ? vis.mesh.aabbMin.toString() + "/" + vis.mesh.aabbMax.toString() : "?")
+        + " blend=" + (vis ? vis.mainMaterial.mainPass.blendMode : "?"))
+    }
   }
 
   // Petit hasard reproductible (par lampe), sans état partagé.
@@ -374,6 +385,7 @@ function eclaircirVerre(racine: SceneObject | null) {
         change = true
       }
       if (change) rmv.materials = mats
+      print("[Toone][diag] " + o.name + " : " + mats.map((m) => (m ? m.name : "-")).join(", ") + (change ? " -> verre éclairci" : ""))
     }
   }
 }
