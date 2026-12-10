@@ -1,3 +1,4 @@
+import { CurtainPanel } from "./CurtainPanel"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { point } from "./SurfaceValidator"
 
@@ -11,8 +12,6 @@ const MODEL = {
   centerY: 87,
   floorY: 26, // top of the stage floor
   ceilingY: 150, // under the roof
-  curtainOuterX: 78.5, // outer edge of each curtain: it stays hooked there while the curtain slides
-  curtainWidth: 60,
   stageZ: -5, // where the puppets stand, between back wall and curtains
   stageHalfWidth: 78,
 }
@@ -29,72 +28,6 @@ export interface StageMetrics {
 export interface Curtain {
   reset(width: number): void
   update(width: number, seconds: number): void
-}
-
-/**
- * A curtain of the model slides along its rail on a soft spring. It is just a transform change on the
- * model's own mesh, so it costs nothing, and it stops updating once it has settled.
- */
-class ModelCurtain implements Curtain {
-  private readonly transform: Transform
-  private position = 1
-  private velocity = 0
-  private settled = false
-  // The curtains are modelled tied back (only about 20-30 cm wide low down), so to meet in the
-  // middle when closed they have to stretch a lot. Both overshoot the centre a little.
-  private readonly closedScale = 4.3
-  private readonly openScale = 0.62
-
-  constructor(object: SceneObject, private readonly side: number, private readonly depthOffset: number) {
-    this.transform = object.getTransform()
-    this.apply()
-  }
-
-  reset(width: number): void {
-    this.position = this.target(width)
-    this.velocity = 0
-    this.settled = false
-    this.apply()
-  }
-
-  update(width: number, seconds: number): void {
-    const target = this.target(width)
-    if (this.settled && Math.abs(target - this.position) < 1e-4) return
-    const step = Math.min(seconds, 1 / 20)
-    // Slightly under-damped spring: soft start, a small swing at the end.
-    const acceleration = 38 * (target - this.position) - 8.5 * this.velocity
-    this.velocity += acceleration * step
-    this.position += this.velocity * step
-    this.settled = Math.abs(target - this.position) < 1e-3 && Math.abs(this.velocity) < 1e-3
-    if (this.settled) this.position = target
-    this.apply()
-  }
-
-  private target(width: number): number {
-    const open = Math.max(0, Math.min(1, (width - 0.22) / 0.78))
-    return this.openScale + (this.closedScale - this.openScale) * open
-  }
-
-  private apply(): void {
-    // Vertices are in metres in the parent frame; the outer edge stays fixed while the curtain scales.
-    const outer = MODEL.curtainOuterX / 100
-    this.transform.setLocalScale(new vec3(this.position, 1, 1))
-    this.transform.setLocalPosition(new vec3(this.side * outer * (1 - this.position), 0, this.depthOffset))
-  }
-}
-
-/** Shows the tie-back ropes only when the curtains are mostly open (closed curtains hide them). */
-class TiebackSwitch implements Curtain {
-  constructor(private readonly object: SceneObject) {}
-
-  reset(width: number): void {
-    this.update(width, 0)
-  }
-
-  update(width: number, _seconds: number): void {
-    const open = (width - 0.22) / 0.78 < 0.3
-    if (this.object.enabled !== open) this.object.enabled = open
-  }
 }
 
 /**
@@ -237,16 +170,19 @@ export function buildModelTheatre(
   // One draw call for everything that never moves.
   mergeStaticParts(model, ["Facade", "Mur_arriere", "Mur_D", "Mur_G", "Plancher", "Socle", "Toile_de_fond", "Toit"])
 
-  // The model's own curtains slide along the rail; the tie-back ropes show only when they are open.
-  const curtains: Curtain[] = []
-  const left = find(model, "Rideau_G")
-  const right = find(model, "Rideau_D")
-  // A hair of depth between the two curtains so they do not flicker where they overlap when closed.
-  if (left) curtains.push(new ModelCurtain(left, -1, 0))
-  if (right) curtains.push(new ModelCurtain(right, 1, 0.004))
-  const ties = find(model, "Embrasses")
-  if (ties) curtains.push(new TiebackSwitch(ties))
-  if (!left || !right) print("[Toone] theatre_toone: curtain objects not found, curtains will not move.")
+  // The model's own (stretchy) curtain meshes and tie-back ropes are hidden; the soft cloth curtains from the
+  // previous theatre hang in the opening instead. They only recompute while they are moving.
+  for (const name of ["Rideau_G", "Rideau_D", "Embrasses"]) {
+    const part = find(model, name)
+    if (part) part.enabled = false
+  }
+  const openingHalf = MODEL.stageHalfWidth * s + 2 * s
+  const bottom = (MODEL.floorY + 1 - MODEL.centerY) * s
+  const top = (140 - MODEL.centerY) * s
+  const railZ = (44 - MODEL.frontZ) * s
+  const curtains: Curtain[] = [-1, 1].map((side) => new CurtainPanel(
+    root, material, side, openingHalf, bottom, top, railZ, 0.8,
+  ))
 
   return {
     root,
