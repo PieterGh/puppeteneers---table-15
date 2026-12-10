@@ -1536,15 +1536,7 @@
   ScriptAsset: !<reference> bcb0adbc-cba3-45eb-877a-37d34492feb9
   ScriptInputsDefault:
     tileSize: true
-    maxWalls: true
-    requiredSurfaceSamples: true
-    surfaceTolerance: true
-    neighborRadius: true
-    extrapolationDistance: true
     staggerSeconds: true
-    breakthroughShakeSeconds: true
-    breakthroughBurstSeconds: true
-    breakthroughDistance: true
     generationPerFrame: true
   ScriptTypesDefault:
     {}
@@ -1554,18 +1546,9 @@
       tilePrefab: !<reference.ObjectPrefab> f90124b3-b710-4084-b34e-609bf9af0119
       tileSize: !<float> 40.000000
       maxTiles: !<float> 40.000000
-      maxWalls: !<float> 6.000000
-      queryInterval: 0.200000
       revealInterval: 0.080000
-      requiredSurfaceSamples: !<float> 1.000000
-      surfaceTolerance: !<float> 25.000000
-      neighborRadius: !<float> 1.000000
-      extrapolationDistance: !<float> 160.000000
       appearanceSeconds: 0.180000
       staggerSeconds: 0.025000
-      breakthroughShakeSeconds: 0.220000
-      breakthroughBurstSeconds: 0.650000
-      breakthroughDistance: !<float> 35.000000
       generationPerFrame: !<float> 5.000000
   ScriptTypes:
     "":

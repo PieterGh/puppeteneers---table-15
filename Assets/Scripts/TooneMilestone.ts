@@ -351,7 +351,11 @@ export class TooneMilestone extends BaseScriptComponent {
 
     const placement = this.scan.fittedFrame ?? this.scan.frame
     this.lockedFacadeFrame = {
-      center: {...placement.center}, normal: {...placement.normal}, right: {...placement.right}, up: {...placement.up},
+      // Explicit x/y/z copy: object spread drops the fields of native vec3 values.
+      center: {x: placement.center.x, y: placement.center.y, z: placement.center.z},
+      normal: {x: placement.normal.x, y: placement.normal.y, z: placement.normal.z},
+      right: {x: placement.right.x, y: placement.right.y, z: placement.right.z},
+      up: {x: placement.up.x, y: placement.up.y, z: placement.up.z},
     }
     // Re-evaluate the surrounding visible tiles after reserving the final strict footprint.
     if (this.facadeAttached) this.facadeReady = false
