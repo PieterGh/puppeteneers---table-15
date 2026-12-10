@@ -1,0 +1,101 @@
+- !<AssetImportMetadata/82e1df3b-20a9-47b8-9e44-170a3ef493c9>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 4e89144f-1ffe-41fd-a088-6d81a6082fd3
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 4e89144f-1ffe-41fd-a088-6d81a6082fd3
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 4b893906-f97d-44eb-b2f7-ce3d0e23b4ac
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/4b893906-f97d-44eb-b2f7-ce3d0e23b4ac>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: e0951125-1bd9-4a43-8f47-7affc42c9b6e
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    diagnostics: false
+    material: false
+    maximumDistance: false
+    maximumInclination: false
+    minimumDistance: false
+    minimumValidRatio: false
+    performanceAudio: false
+    planarityDeviation: false
+    presentation: false
+    previewMeshDeviation: false
+    revealDuration: false
+    samplingResolution: false
+    simulateWallInEditor: false
+    stabilityDuration: false
+    theatreDepth: false
+    theatreHeight: false
+    theatreWidth: false
+    tracking: false
+    useSemanticClassification: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - theatreWidth: !<float> 80.000000
+      theatreHeight: !<float> 60.000000
+      theatreDepth: !<float> 40.000000
+      revealDuration: !<float> 10.000000
+      maximumInclination: !<float> 15.000000
+      minimumDistance: !<float> 100.000000
+      maximumDistance: !<float> 300.000000
+      samplingResolution: !<float> 5.000000
+      planarityDeviation: !<float> 3.000000
+      previewMeshDeviation: !<float> 6.000000
+      minimumValidRatio: 0.900000
+      stabilityDuration: !<float> 1.000000
+      presentation: !<float> 0.000000
+      useSemanticClassification: false
+      diagnostics: false
+      simulateWallInEditor: false
+      tracking: !<reference.DeviceTracking> 00000000-0000-0000-0000-000000000000
+      material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      performanceAudio: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input float theatreWidth = 80
+    - // @input float theatreHeight = 60
+    - // @input float theatreDepth = 40
+    - '// @input float revealDuration = 10 {"hint":"Duration of the frame reveal and curtain opening, in seconds."}'
+    - // @input float maximumInclination = 15
+    - // @input float minimumDistance = 100
+    - // @input float maximumDistance = 300
+    - // @input float samplingResolution = 5
+    - // @input float planarityDeviation = 3
+    - '// @input float previewMeshDeviation = 6 {"hint":"Desktop room mesh only. Maximum sample deviation from the fitted wall in centimetres."}'
+    - // @input float minimumValidRatio = 0.9
+    - // @input float stabilityDuration = 1
+    - '// @input float presentation {"hint":"0 = recessed, 1 = semi-recessed, 2 = wall-mounted"}'
+    - '// @input bool useSemanticClassification {"hint":"Experimental World Query classifications. Geometry is used by default."}'
+    - // @input bool diagnostics
+    - '// @input bool simulateWallInEditor {"hint":"Development fixture only. Leave off to use the walls of the Interactive Preview room."}'
+    - // @input Component.DeviceTracking tracking
+    - // @input Asset.Material material
+    - // @input Asset.AudioTrackAsset performanceAudio
