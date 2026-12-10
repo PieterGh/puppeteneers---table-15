@@ -39,7 +39,7 @@ export class SpatialVisuals {
   constructor(
     private readonly parent: SceneObject, private readonly camera: SceneObject, private readonly material: Material,
     private readonly width: number, private readonly height: number, depth: number, revealDuration: number,
-    performanceAudio: AudioTrackAsset | null,
+    performanceAudio: AudioTrackAsset | null, theatreModel: ObjectPrefab | null = null,
   ) {
     this.preview = child(parent, "Toone Footprint")
     this.outlines = this.preview.createComponent("Component.RenderMeshVisual")
@@ -48,7 +48,7 @@ export class SpatialVisuals {
 
     this.theatre = child(parent, "Toone Theatre")
     this.theatre.enabled = false
-    this.stage = new TheatreController(this.theatre, camera, material, width, height, depth, revealDuration, performanceAudio)
+    this.stage = new TheatreController(this.theatre, camera, material, width, height, depth, revealDuration, performanceAudio, theatreModel)
 
     this.credits = child(this.theatre, "Toone Cultural Ending")
     this.credits.getTransform().setLocalPosition(new vec3(0, 0, 2))
@@ -99,6 +99,11 @@ export class SpatialVisuals {
     this.hint.depthTest = false
     this.hint.renderOrder = 101
     this.hint.textFill.color = new vec4(0.93, 0.90, 0.82, 1)
+  }
+
+  /** Stage measurements of the theatre_toone model (null with the procedural theatre). */
+  get stageMetrics() {
+    return this.stage.stageMetrics
   }
 
   destroy(): void {

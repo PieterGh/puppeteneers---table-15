@@ -75,6 +75,9 @@ export class TooneMilestone extends BaseScriptComponent {
   @input tracking: DeviceTracking
   @input material: Material
   @input performanceAudio: AudioTrackAsset
+  @input
+  @hint("The theatre_toone model prefab. When set it replaces the procedural theatre: flush in the wall, with an occluder and moving curtains.")
+  theatreModel: ObjectPrefab
 
   private settings: SurfaceSettings
   private previewSettings: SurfaceSettings
@@ -148,7 +151,7 @@ export class TooneMilestone extends BaseScriptComponent {
       this.sceneObject, cameraObject, this.material,
       this.settings.width, this.settings.height, Math.max(2, this.theatreDepth),
       Math.max(0.5, this.revealDuration),
-      this.performanceAudio,
+      this.performanceAudio, this.theatreModel ?? null,
     )
     this.setPresentation(this.presentation)
     this.detector = new SurfaceDetector(this.useSemanticClassification)
@@ -259,6 +262,11 @@ export class TooneMilestone extends BaseScriptComponent {
 
   getExperiencePhase(): ExperiencePhase {
     return this.phase
+  }
+
+  /** Stage measurements of the theatre model (anchor-local cm), or null with the procedural theatre. */
+  getStageMetrics() {
+    return this.visuals ? this.visuals.stageMetrics : null
   }
 
   getPlacedObject(): SceneObject | null {

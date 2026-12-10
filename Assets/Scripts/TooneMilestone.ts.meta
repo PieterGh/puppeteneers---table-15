@@ -45,6 +45,7 @@
     stabilityDuration: false
     theatreDepth: false
     theatreHeight: false
+    theatreModel: false
     theatreWidth: false
     tracking: false
     useSemanticClassification: false
@@ -76,6 +77,7 @@
       tracking: !<reference.DeviceTracking> 00000000-0000-0000-0000-000000000000
       material: !<reference.Material> 00000000-0000-0000-0000-000000000000
       performanceAudio: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      theatreModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -99,3 +101,4 @@
     - // @input Component.DeviceTracking tracking
     - // @input Asset.Material material
     - // @input Asset.AudioTrackAsset performanceAudio
+    - '// @input Asset.ObjectPrefab theatreModel {"hint":"The theatre_toone model prefab. When set it replaces the procedural theatre: flush in the wall, with an occluder and moving curtains."}'

@@ -1,5 +1,6 @@
 import { PerformanceDirector } from "./PerformanceDirector"
 import { CurtainPanel } from "./CurtainPanel"
+import { buildModelTheatre, Curtain, StageMetrics } from "./ModelTheatre"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { point } from "./SurfaceValidator"
 
@@ -17,7 +18,7 @@ interface StageLayout {
   front: number
   clipMin: vec3
   clipMax: vec3
-  curtains: CurtainPanel[]
+  curtains: Curtain[]
   windows: SceneObject[]
 }
 
@@ -31,6 +32,9 @@ export class TheatreController {
   static readonly retractSeconds = 4
 
   private readonly layouts: StageLayout[]
+  /** Stage measurements (anchor-local cm) when the theatre_toone model is used, so puppets can be placed in it. */
+  readonly stageMetrics: StageMetrics | null = null
+  private readonly modelMode: boolean
   private readonly apertureMaterial: Material
   private readonly puppetMaterial: Material
   private readonly performance: PerformanceDirector
@@ -42,6 +46,7 @@ export class TheatreController {
     private readonly anchor: SceneObject, camera: SceneObject, private readonly material: Material,
     private readonly width: number, private readonly height: number,
     depth: number, private readonly duration: number, track: AudioTrackAsset | null,
+    model: ObjectPrefab | null = null,
   ) {
     this.camera = camera.getTransform()
     this.apertureMaterial = material.clone()
@@ -50,11 +55,22 @@ export class TheatreController {
     this.apertureMaterial.mainPass.depthTest = true
     this.puppetMaterial = (requireAsset("Puppet Stage Clip Material.mat") as Material).clone()
     this.puppetMaterial.mainPass.alphaTestThreshold = .5
-    this.layouts = [
-      this.makeLayout(anchor, "Toone Recessed", -1.5, -1.5 - depth),
-      this.makeLayout(anchor, "Toone Semi-recessed", 4, 4 - depth),
-      this.makeLayout(anchor, "Toone Wall-mounted", depth + 2, 2),
-    ]
+    this.modelMode = model !== null
+    if (model) {
+      // The theatre_toone model, flush in the wall with an occluder and sliding curtains.
+      const built = buildModelTheatre(anchor, model, this.apertureMaterial, width, height)
+      this.stageMetrics = built.metrics
+      this.layouts = [{
+        root: built.root, front: 0, clipMin: new vec3(-1e4, -1e4, -1e4), clipMax: new vec3(1e4, 1e4, 1e4),
+        curtains: built.curtains, windows: [],
+      }]
+    } else {
+      this.layouts = [
+        this.makeLayout(anchor, "Toone Recessed", -1.5, -1.5 - depth),
+        this.makeLayout(anchor, "Toone Semi-recessed", 4, 4 - depth),
+        this.makeLayout(anchor, "Toone Wall-mounted", depth + 2, 2),
+      ]
+    }
     const rail = Math.min(width, height) * 0.075
     this.performance = new PerformanceDirector(anchor, camera, this.puppetMaterial, track,
       width - 2 * rail, -height / 2 + rail, height / 2 - rail * 2.25, depth)
@@ -64,7 +80,7 @@ export class TheatreController {
   private readonly camera: Transform
 
   setPresentation(mode: number): void {
-    this.mode = mode
+    this.mode = Math.max(0, Math.min(mode, this.layouts.length - 1))
     this.layouts.forEach(({ root }, index) => { root.enabled = index === mode })
     this.performance.mount(this.layouts[mode].root, this.layouts[mode].front)
     if (this.anchor.enabled) this.updateVisibility()
@@ -158,6 +174,11 @@ export class TheatreController {
     const time = this.elapsed / this.duration
     const reveal = smooth(time / 0.28)
     const { root, curtains } = this.layouts[this.mode]
+    if (this.modelMode) {
+      // The model keeps its size; only the curtains move.
+      for (const curtain of curtains) curtain.update(this.curtainWidth, deltaTime)
+      return
+    }
     const transform = root.getTransform()
     const size = transform.getLocalScale()
     const widthScale = 0.78 + 0.22 * reveal

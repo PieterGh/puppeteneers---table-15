@@ -222,6 +222,9 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   }
 
   private stageFrame() {
+    // With the theatre_toone model the stage measures come from the model itself.
+    const metrics = this.toone.getStageMetrics()
+    if (metrics) return { width: metrics.width, floor: metrics.floor, ceiling: metrics.ceiling, z: metrics.z }
     const w = this.toone.theatreWidth
     const h = this.toone.theatreHeight
     const d = this.toone.theatreDepth
