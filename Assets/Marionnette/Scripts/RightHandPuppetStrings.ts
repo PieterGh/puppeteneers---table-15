@@ -16,7 +16,9 @@ import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProv
 import {Attache, PantinToone} from "./PantinToone"
 import {TooneMilestone} from "../../Scripts/TooneMilestone"
 
-const SEGMENTS = 5
+// These strings are drawn straight (zero sag), so one segment gives the same
+// shape with one renderable per string instead of five.
+const SEGMENTS = 1
 const RECESS_FRONT = [-1.5, 4, 0] // theatre "front" per presentation mode (mode 2 adds depth + 2)
 
 /** Hand state, expressed relative to the pose the hand had when it appeared (the rest pose). */

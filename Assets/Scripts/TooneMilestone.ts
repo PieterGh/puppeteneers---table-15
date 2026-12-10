@@ -68,6 +68,8 @@ export class TooneMilestone extends BaseScriptComponent {
 
   @input diagnostics: boolean = false
 
+  @input showSurfaceDebug: boolean = false
+
   @input
   @hint("Development fixture only. Leave off to use the walls of the Interactive Preview room.")
   simulateWallInEditor: boolean = false
@@ -169,7 +171,7 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   private startQueries(): void {
-    if (this.desktopPreview || this.simulated || !this.tracked || this.state === "CONFIRMED") return
+    if (this.desktopPreview || this.simulated || !this.tracked) return
     try {
       this.detector.start()
       this.failed = false
@@ -220,7 +222,8 @@ export class TooneMilestone extends BaseScriptComponent {
     if (!this.desktopPreview || !this.visuals || (!this.tracked && !this.simulated) ||
         now - this.lastPreviewClick < 0.22) return
     this.lastPreviewClick = now
-    if (this.restartExperience() || this.state === "CONFIRMED") return
+    if (this.restartExperience()) return
+    if (this.state === "CONFIRMED") { this.confirm(); return }
     if (!this.simulated && !this.tracking.worldOptions.enableWorldMeshesTracking) {
       this.tracking.worldOptions.enableWorldMeshesTracking = true
     }
@@ -278,24 +281,43 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   confirm(): boolean {
+    if ((!this.tracked && !this.simulated) || this.state !== "CONFIRMED" ||
+        this.phase !== "PLACEMENT_CONFIRMATION") return false
+    this.phase = "THEATRE_REVEAL"
+    this.placementStartedAt = getTime()
+    this.visuals.showText("")
+    return true
+  }
+
+  /** Shared query service: placement owns it until locked; discovery owns its idle time thereafter. */
+  queryFacadeSurface(ray: Ray, reply: (hit: SurfaceHit | null) => void): boolean {
+    if (!this.detector || this.state !== "CONFIRMED" || (!this.tracked && !this.simulated)) return false
+    if (this.detector.hasTimedOut(getTime())) { this.detector.stop(); this.startQueries() }
+    if (this.detector.isBusy() || this.failed) return false
+    this.query(ray, reply)
+    return true
+  }
+
+  getDiscoverySettings(): SurfaceSettings | null {
+    return this.settings ? { ...(this.desktopPreview && !this.simulated ? this.previewSettings : this.settings) } : null
+  }
+
+  isDiscoveryTracked(): boolean { return this.tracked || this.simulated }
+
+  private lockValidatedSurface(): boolean {
     const now = getTime()
     if ((!this.tracked && !this.simulated) || this.state !== "VALID_SURFACE" || !this.scan ||
         now - this.lastCenter > 0.45 || now - this.scan.evaluatedAt > this.scanValidity() ||
         this.scan.samples.some((sample) => sample.kind === "obstacle")) return false
 
-    const ray = this.aim()
-    const direction = ray && unit(subtract(ray.end, ray.start))
-    if (!ray || !direction) return false
     const placement = this.scan.fittedFrame ?? this.scan.frame
-    const target = subtract(placement.center, ray.start)
-    const forwardDistance = dot(target, direction)
-    if (forwardDistance < 0 || length(subtract(target, scale(direction, forwardDistance))) > 16) return false
 
     this.visuals.place(placement)
     this.state = "CONFIRMED"
-    this.phase = "THEATRE_REVEAL"
+    this.phase = "PLACEMENT_CONFIRMATION"
     this.placementStartedAt = now
     this.detector.stop()
+    this.startQueries()
     this.visuals.showText("")
     print("[Toone] Placement frozen. Source: " + this.sourceName())
     return true
@@ -312,6 +334,8 @@ export class TooneMilestone extends BaseScriptComponent {
       this.phase = this.phaseBeforeTrackingLoss
     }
     if (this.state === "CONFIRMED") {
+      if (tracked) this.startQueries()
+      else this.detector.stop()
       if (!tracked) this.visuals.setPerformancePaused(true)
       this.visuals.theatre.enabled = tracked
       if (tracked) this.visuals.setPerformancePaused(false)
@@ -361,12 +385,7 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   private aim(): Ray | null {
-    if (this.desktopPreview) {
-      return this.previewPointer || this.simulated ? this.previewRay(this.previewPointer) : null
-    }
-    const start = this.hand?.startPoint
-    const direction = this.hand?.direction
-    return start && direction ? { start, end: add(start, scale(direction, Math.max(600, this.settings.maxDistance + 150))) } : null
+    return this.previewRay(this.desktopPreview ? this.previewPointer : null)
   }
 
   private previewRay(position: vec2 | null): Ray {
@@ -400,7 +419,7 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (now < this.introUntil) {
-      this.visuals.showText("Use your hand to start\nPoint at a wall, then pinch to place the theater")
+      this.visuals.showText("A little theatre hides in your walls\nLook slowly around to discover it")
       return
     }
     if (this.phase === "INTRODUCTION") this.phase = "SURFACE_SEARCH"
@@ -413,6 +432,7 @@ export class TooneMilestone extends BaseScriptComponent {
       if (this.pinchStarted() && this.confirm()) return
       this.stepQueries(ray, now)
     }
+    if (this.getValidationState() === "CONFIRMED") return
     this.phase = this.state === "VALID_SURFACE" ? "PLACEMENT_CONFIRMATION" :
       this.state === "ANALYZING" ? "SURFACE_VALIDATION" : "SURFACE_SEARCH"
 
@@ -420,7 +440,7 @@ export class TooneMilestone extends BaseScriptComponent {
       this.state === "INVALID_SURFACE" ? feedback.red :
       this.state === "SEARCHING" ? feedback.neutral : feedback.amber
     const displayedFrame = this.state === "VALID_SURFACE" ? this.scan?.fittedFrame ?? this.candidate : this.candidate
-    if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
+    if (displayedFrame && this.showSurfaceDebug) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
     const message = !this.desktopPreview && !ray && this.state === "SEARCHING" ? "Raise your hand\nHold it up in front of you and point at a wall" :
@@ -434,6 +454,15 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   private updatePlacedExperience(deltaTime: number): void {
+    if (this.phase === "PLACEMENT_CONFIRMATION") {
+      this.visuals.showText(this.desktopPreview ? "Your theatre is here\nLook around to discover Brussels; click to open" :
+        "Your theatre is here\nLook around to discover Brussels; pinch to open")
+      if (!this.desktopPreview) {
+        this.updateHand()
+        if (this.pinchStarted()) this.confirm()
+      }
+      return
+    }
     this.visuals.showText("")
     if (this.phase === "THEATRE_REVEAL" || this.phase === "PERFORMANCE") {
       this.visuals.updateTheatre(deltaTime)
@@ -474,10 +503,9 @@ export class TooneMilestone extends BaseScriptComponent {
     if (this.detector.isBusy()) return
     if (now >= this.nextCenter) {
       this.nextCenter = now + 0.20
-      const hand = this.hand
       const pointer = this.previewPointer
       this.query(ray, (hit) => {
-        if (this.hand !== hand || this.previewPointer !== pointer || !this.aim()) return
+        if (this.state === "CONFIRMED" || this.previewPointer !== pointer || !this.aim()) return
         this.observeCenter(hit, getTime())
       })
       return
@@ -588,6 +616,7 @@ export class TooneMilestone extends BaseScriptComponent {
     }
     this.state = result.state
     this.rejection = result.reason
+    if (this.state === "VALID_SURFACE") this.lockValidatedSurface()
   }
 
   private resetSelection(state: State): void {

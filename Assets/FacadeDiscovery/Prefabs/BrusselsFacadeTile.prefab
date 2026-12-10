@@ -1,0 +1,43 @@
+- !<ObjectPrefab/f90124b3-b710-4084-b34e-609bf9af0119>
+  PackagePath: ""
+  objects:
+    - !<own> 8c6098bc-324e-4669-9760-d8111e4143a7
+  LazyLoading: false
+  RetainAssets: true
+  PreviewEnvironment: !<reference> 00000000-0000-0000-0000-000000000000
+- !<SceneObject/8c6098bc-324e-4669-9760-d8111e4143a7>
+  PrefabRemaps:
+    - 8c6098bc-324e-4669-9760-d8111e4143a7: 8c6098bc-324e-4669-689f-27eee1bebc58
+    - 95b7ce91-44ae-4ab1-b007-181c3c4ae70b: 95b7ce91-44ae-4ab1-4ff8-e7e3c3b518f4
+  Name: BrusselsFacadeTile
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 95b7ce91-44ae-4ab1-b007-181c3c4ae70b
+- !<RenderMeshVisual/95b7ce91-44ae-4ab1-b007-181c3c4ae70b>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 0
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> a62098d6-0f8e-49cd-9bce-8b8ef6af72ee
+  Mesh: !<reference> 00000000-0000-0000-0000-000000000000
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
