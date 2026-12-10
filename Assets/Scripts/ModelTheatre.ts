@@ -121,7 +121,7 @@ export function ringAround(hole: [number, number][], reach: number): [number, nu
 }
 
 /** Makes the two oil lamps flicker: adds QuinquetsRealistes to the instantiated model and links its flames and halos. */
-function attachFlames(model: SceneObject): void {
+function attachFlames(model: SceneObject, material: Material): void {
   const flames = ["Quinquet_G_flamme", "Quinquet_D_flamme"].map((name) => find(model, name)).filter((o) => o)
   const halos = ["Quinquet_G_halo", "Quinquet_D_halo"].map((name) => find(model, name)).filter((o) => o)
   if (flames.length + halos.length === 0) return
@@ -129,7 +129,8 @@ function attachFlames(model: SceneObject): void {
     const asset = requireAsset("./QuinquetsRealistes") as ScriptAsset
     const flicker = model.createComponent("Component.ScriptComponent") as ScriptComponent
     flicker.scriptAsset = asset
-    const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[] }
+    const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[]; matiere: Material }
+    inputs.matiere = material // couleurs par sommet : la flamme lumineuse est dessinée avec
     inputs.flammes = flames
     inputs.halos = halos
     print("[Toone] QuinquetsRealistes attached: " + flames.length + " flames, " + halos.length + " halos")
@@ -202,7 +203,7 @@ export function buildModelTheatre(
     root, material, side, openingHalf, bottom, top, railZ, 0.8,
   ))
 
-  attachFlames(model)
+  attachFlames(model, material)
 
   return {
     root,

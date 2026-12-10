@@ -35,7 +35,9 @@
     halos: false
     intensiteLumiere: false
     lumieres: false
+    matiere: false
     portee: false
+    verreClair: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -54,6 +56,8 @@
       intensiteLumiere: 0.800000
       portee: !<float> 140.000000
       couleur: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.250000, w: 1.000000}
+      matiere: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      verreClair: true
   ScriptTypes:
     -
       {}
@@ -65,3 +69,5 @@
     - '// @input float intensiteLumiere = 0.35 {"hint":"Intensité de base de la lumière", "widget":"slider", "min":0, "max":3, "step":0.05}'
     - '// @input float portee = 90 {"hint":"Portée de la lumière en cm"}'
     - '// @input vec4 couleur = {1,0.62,0.25,1} {"hint":"Couleur de la lumière (orange de lampe à huile)", "widget":"color"}'
+    - '// @input Asset.Material matiere {"hint":"Matière à couleurs par sommet (vertexBaseColorMaterial) : sert à dessiner la flamme lumineuse"}'
+    - "// @input bool verreClair = true {\"hint\":\"Rend le globe de verre transparent pour qu'il ne cache plus la flamme\"}"
