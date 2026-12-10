@@ -1,0 +1,67 @@
+- !<AssetImportMetadata/6cd2c621-ec36-4f09-acdc-04d5cd7591dc>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 28af8ab4-d974-487e-a501-dc7258920c6d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 28af8ab4-d974-487e-a501-dc7258920c6d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> bde51b2a-3388-4693-aece-c984b51241b3
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/bde51b2a-3388-4693-aece-c984b51241b3>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 9370983e-f8ca-483d-8564-baea9a18c6b7
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    couleur: false
+    flammes: false
+    force: false
+    halos: false
+    intensiteLumiere: false
+    lumieres: false
+    portee: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - flammes: !<reference.SceneObject[]>
+        []
+      halos: !<reference.SceneObject[]>
+        []
+      force: !<float> 1.000000
+      lumieres: true
+      intensiteLumiere: 0.800000
+      portee: !<float> 140.000000
+      couleur: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.250000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject[] flammes = {} {"hint":"Quinquet_G_flamme, Quinquet_D_flamme"}'
+    - '// @input SceneObject[] halos = {} {"hint":"Quinquet_G_halo, Quinquet_D_halo (même ordre que les flammes)"}'
+    - '// @input float force = 1 {"hint":"Force du vacillement (0 = immobile, 1 = très vivant)", "widget":"slider", "min":0, "max":1.5, "step":0.05}'
+    - '// @input bool lumieres = true {"hint":"Ajoute une vraie lumière chaude par lampe"}'
+    - '// @input float intensiteLumiere = 0.8 {"hint":"Intensité de base de la lumière", "widget":"slider", "min":0, "max":3, "step":0.05}'
+    - '// @input float portee = 140 {"hint":"Portée de la lumière en cm"}'
+    - '// @input vec4 couleur = {1,0.62,0.25,1} {"hint":"Couleur de la lumière (orange de lampe à huile)", "widget":"color"}'

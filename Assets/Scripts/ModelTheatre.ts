@@ -120,21 +120,21 @@ export function ringAround(hole: [number, number][], reach: number): [number, nu
   return polygons
 }
 
-/** Makes the two oil lamps flicker: adds QuinquetsFlamme to the instantiated model and links its flames and halos. */
+/** Makes the two oil lamps flicker: adds QuinquetsRealistes to the instantiated model and links its flames and halos. */
 function attachFlames(model: SceneObject): void {
   const flames = ["Quinquet_G_flamme", "Quinquet_D_flamme"].map((name) => find(model, name)).filter((o) => o)
   const halos = ["Quinquet_G_halo", "Quinquet_D_halo"].map((name) => find(model, name)).filter((o) => o)
   if (flames.length + halos.length === 0) return
   try {
-    const asset = requireAsset("../QuinquetsFlamme") as ScriptAsset
+    const asset = requireAsset("./QuinquetsRealistes") as ScriptAsset
     const flicker = model.createComponent("Component.ScriptComponent") as ScriptComponent
     flicker.scriptAsset = asset
     const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[] }
     inputs.flammes = flames
     inputs.halos = halos
-    print("[Toone] QuinquetsFlamme attached: " + flames.length + " flames, " + halos.length + " halos")
+    print("[Toone] QuinquetsRealistes attached: " + flames.length + " flames, " + halos.length + " halos")
   } catch (e) {
-    print("[Toone] QuinquetsFlamme could not be attached: " + e)
+    print("[Toone] QuinquetsRealistes could not be attached: " + e)
   }
 }
 

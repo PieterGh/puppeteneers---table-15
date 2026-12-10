@@ -445,29 +445,6 @@
     []
   Components:
     []
-- !<ScriptComponent/0d4c0175-d346-4c53-9302-7442d305bbfd>
-  PrefabRemaps:
-    []
-  Name: QuinquetsFlamme
-  Enabled: true
-  ScriptAsset: !<reference> ca2216c6-e3ec-4403-9a10-dd3137e2c9f3
-  ScriptInputsDefault:
-    vitesse: true
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      flammes: !<reference.SceneObject[]>
-        - !<reference> 56e40544-43b7-4eff-b5f3-7c925985c327
-        - !<reference> cf07ac26-7379-4486-b164-11423564996a
-      halos: !<reference.SceneObject[]>
-        - !<reference> 2756b079-3400-4970-a5a1-044b5345d6dd
-        - !<reference> 116bd77e-1cc1-43e2-9b17-f8750291237f
-      force: 0.800000
-      vitesse: !<float> 1.000000
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/0e460472-6f3d-4a2d-87e3-43c2ebe17fea>
   PrefabRemaps:
     []
@@ -1335,7 +1312,7 @@
     - !<own> 90c553a1-61ef-4a50-a627-be38be8a1ac3
     - !<own> a5434fe7-b348-4fba-9dd4-c0e0b4b7bade
   Components:
-    - !<own> 0d4c0175-d346-4c53-9302-7442d305bbfd
+    - !<own> 95965700-d2ef-4566-8bdb-e2f5b4595c4c
 - !<SceneObject/38562bff-09c5-4232-bff1-7ea62a1e7ec5>
   PrefabRemaps:
     []
@@ -3092,6 +3069,36 @@
     - !<own> e9454e66-5d09-4a8a-bcd7-dea762326a48
   Components:
     []
+- !<ScriptComponent/95965700-d2ef-4566-8bdb-e2f5b4595c4c>
+  PrefabRemaps:
+    []
+  Name: QuinquetsRealistes
+  Enabled: true
+  ScriptAsset: !<reference> 28af8ab4-d974-487e-a501-dc7258920c6d
+  ScriptInputsDefault:
+    force: true
+    lumieres: true
+    intensiteLumiere: true
+    portee: true
+    couleur: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      flammes: !<reference.SceneObject[]>
+        - !<reference> 56e40544-43b7-4eff-b5f3-7c925985c327
+        - !<reference> cf07ac26-7379-4486-b164-11423564996a
+      halos: !<reference.SceneObject[]>
+        - !<reference> 2756b079-3400-4970-a5a1-044b5345d6dd
+        - !<reference> 116bd77e-1cc1-43e2-9b17-f8750291237f
+      force: !<float> 1.000000
+      lumieres: true
+      intensiteLumiere: 0.800000
+      portee: !<float> 140.000000
+      couleur: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.250000, w: 1.000000}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/9778632d-78a7-41c3-a546-fb4eaed102db>
   PrefabRemaps:
     []
