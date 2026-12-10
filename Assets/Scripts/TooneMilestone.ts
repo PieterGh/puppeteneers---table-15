@@ -31,10 +31,10 @@ interface Scan {
 }
 
 const messages: Record<State, string> = {
-  SEARCHING: "Use your hand\nPoint at a wall to aim the frame",
-  ANALYZING: "Hold your hand still\nKeep pointing at the wall",
-  INSUFFICIENT_DATA: "Keep pointing\nSweep your hand over the whole wall",
-  INVALID_SURFACE: "Not suitable\nPoint your hand at a bigger, flatter wall",
+  SEARCHING: "Look at a wall\nA little Brussels theatre is hiding here",
+  ANALYZING: "Hold your gaze\nChecking room for the theatre",
+  INSUFFICIENT_DATA: "Look around slowly\nExplore a clear part of the wall",
+  INVALID_SURFACE: "Try another spot\nLook at a bigger, flatter wall",
   VALID_SURFACE: "Pinch to place\nPinch thumb and index finger to open the theater",
   CONFIRMED: "",
 }
@@ -153,6 +153,7 @@ export class TooneMilestone extends BaseScriptComponent {
     this.camera = cameraObject.getTransform()
     this.previewCamera = cameraObject.getComponent("Component.Camera")
     this.desktopPreview = global.deviceInfoSystem.isEditor() || global.deviceInfoSystem.isDesktop()
+    if (this.desktopPreview) this.tracking.worldOptions.enableWorldMeshesTracking = true
     this.visuals = new SpatialVisuals(
       this.sceneObject, cameraObject, this.material,
       this.settings.width, this.settings.height, Math.max(2, this.theatreDepth),
