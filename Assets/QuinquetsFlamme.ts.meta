@@ -1,0 +1,58 @@
+- !<AssetImportMetadata/3d14e1dc-89cf-4e8c-aa2b-02b19ec14a4f>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> ca2216c6-e3ec-4403-9a10-dd3137e2c9f3
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> ca2216c6-e3ec-4403-9a10-dd3137e2c9f3
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> ddf1cb5b-f581-40be-8d3d-7e1df0492088
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/ddf1cb5b-f581-40be-8d3d-7e1df0492088>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: c4a510e0-d72d-41fa-a28d-44230b65ccc3
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    flammes: false
+    force: false
+    halos: false
+    vitesse: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - flammes: !<reference.SceneObject[]>
+        []
+      halos: !<reference.SceneObject[]>
+        []
+      force: 0.350000
+      vitesse: !<float> 1.000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject[] flammes = {} {"hint":"Quinquet_G_flamme, Quinquet_D_flamme"}'
+    - '// @input SceneObject[] halos = {} {"hint":"Quinquet_G_halo, Quinquet_D_halo"}'
+    - '// @input float force = 0.35 {"hint":"Force du vacillement (0 = immobile, 1 = fort)", "widget":"slider", "min":0, "max":1, "step":0.05}'
+    - '// @input float vitesse = 1 {"hint":"Vitesse du vacillement", "widget":"slider", "min":0.2, "max":3, "step":0.1}'
