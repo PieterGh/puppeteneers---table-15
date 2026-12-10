@@ -119,84 +119,41 @@ export class FacadeDiscovery extends BaseScriptComponent {
       if (t >= 1) visible++
     }
     this.updateBreakthrough(now,tracked,settings)
-    if (!tracked) { this.request++; this.busyUntil = 0; return }
-    const camera = this.placement.tracking.getSceneObject().getTransform()
-    const start = camera.getWorldPosition(), direction = camera.back
-    // Reuse the theatre's center samples before placement: no competing World Query session.
-    const observation = this.placement.getFacadeObservation()
-    if (observation && observation.time > this.lastObservation) {
-      this.lastObservation = observation.time
-      if (now-observation.time < .5) this.observe(observation.hit,start,settings)
-    }
-    if (now >= this.nextReveal) this.paintGaze(start,direction,settings,now)
-    // After locking, the same service remains available for discovering additional walls.
-    if (!reservation || now < this.nextQuery || now < this.busyUntil) return
-    const token = ++this.request
-    this.busyUntil = now+1
-    const accepted = this.placement.queryFacadeSurface({start,end:add(start,scale(direction,settings.maxDistance+150))},hit => {
-      if (token !== this.request) return
-      this.busyUntil = 0
-      if (this.placement.isDiscoveryTracked()) this.observe(hit,start,settings)
-    })
-    if (!accepted) this.busyUntil = 0
-    this.nextQuery = now+Math.max(.03,this.queryInterval)
+    if (!tracked) return
+    const rectangle = this.placement.getFacadeRectangle()
+    if (rectangle && now >= this.nextReveal) this.paintRectangle(rectangle,settings,now)
   }
 
-  private observe(hit: SurfaceHit | null, viewer: Point3, settings: SurfaceSettings): void {
-    if (!hit) return
-    const n = unit(hit.normal)
-    if (!n) return
-    const distance = Math.hypot(hit.position.x-viewer.x,hit.position.y-viewer.y,hit.position.z-viewer.z)
-    if (!Number.isFinite(distance) || distance < 25 || distance > settings.maxDistance+150) return
-    // Raw plausible hits are enough for scenery, including sloped or horizontal surfaces.
-    const normal = dot(n,subtract(viewer,hit.position))<0 ? scale(n,-1) : n
-    const reference = Math.abs(normal.y)>.95 ? point(0,0,1) : point(0,1,0)
-    const right = unit(cross(reference,normal))!
-    const observed: WallFrame = {center:{...hit.position},normal,right,up:cross(normal,right)}
-    const tolerance = Math.max(1,this.surfaceTolerance)
-    let grid = this.grids.find(g => dot(g.frame.normal,observed.normal) > .7 &&
-      Math.abs(dot(subtract(hit.position,g.frame.center),g.frame.normal)) <= tolerance)
+  private paintRectangle(rectangle: {frame:WallFrame;width:number;height:number}, settings:SurfaceSettings, now:number):void {
+    const limit=Math.max(1,Math.min(160,this.maxTiles))
+    if (this.tiles.length>=limit) return
+    const frame=rectangle.frame
+    // Reuse a nearby stamping grid solely for deduplication. No rectangle is rejected.
+    let grid=this.grids.find(g => dot(g.frame.normal,frame.normal)>.98 &&
+      Math.abs(dot(subtract(frame.center,g.frame.center),g.frame.normal))<this.size*.5)
     if (!grid) {
-      if (this.grids.length >= Math.max(1,Math.min(12,this.maxWalls))) return
-      grid = {frame:observed,cells:new Set<string>(),supports:[],samples:0}
+      grid={frame:{center:{...frame.center},normal:{...frame.normal},right:{...frame.right},up:{...frame.up}},
+        cells:new Set<string>(),supports:[],samples:1}
       this.grids.push(grid)
     }
-    grid.samples++
-    // Keep bounded spatial evidence, not merely the last hit (looking back must still work).
-    if (!grid.supports.some(p => Math.hypot(p.x-hit.position.x,p.y-hit.position.y,p.z-hit.position.z)<this.size/2)) {
-      if (grid.supports.length < 128) grid.supports.push({...hit.position})
-    }
-  }
-
-  private paintGaze(start: Point3, direction: Point3, settings: SurfaceSettings, now: number): void {
-    const limit = Math.max(1,Math.min(160,this.maxTiles))
-    if (this.tiles.length >= limit) return
-    let selected: {grid: WallGrid; target: Point3; distance:number} | null = null
-    const reach = Math.max(this.size,Math.min(600,this.extrapolationDistance))
-    for (const grid of this.grids) {
-      const denominator = dot(direction,grid.frame.normal)
-      if (denominator > -.15) continue
-      const distance = dot(subtract(grid.frame.center,start),grid.frame.normal)/denominator
-      if (distance < 25 || distance > settings.maxDistance+150) continue
-      const target = add(start,scale(direction,distance))
-      if (!grid.supports.some(p => Math.hypot(p.x-target.x,p.y-target.y,p.z-target.z) <= reach)) continue
-      if (!selected || distance < selected.distance) selected = {grid,target,distance}
-    }
-    if (!selected) return
-    const {grid,target} = selected
-    const offset = subtract(target,grid.frame.center)
-    const x = Math.round(dot(offset,grid.frame.right)/this.size)
-    const y = Math.round(dot(offset,grid.frame.up)/this.size)
-    const radius = Math.max(0,Math.min(3,Math.round(this.neighborRadius)))
-    let spawned = 0
-    // Center-out diamond; at most nine instances per interval prevents frame spikes.
-    for (let ring=0; ring<=radius; ring++) for (let dy=-ring; dy<=ring; dy++) for (let dx=-ring; dx<=ring; dx++) {
-      if (Math.abs(dx)+Math.abs(dy) !== ring || this.createdThisFrame>=Math.max(1,Math.min(9,this.generationPerFrame)) || this.tiles.length>=limit) continue
-      const cx=x+dx, cy=y+dy, key=cx+":"+cy
-      if (grid.cells.has(key)) continue
+    const offset=subtract(frame.center,grid.frame.center)
+    const x=Math.round(dot(offset,grid.frame.right)/this.size)
+    const y=Math.round(dot(offset,grid.frame.up)/this.size)
+    // The rectangle's real dimensions determine the stamp footprint.
+    const halfColumns=Math.max(0,Math.floor((rectangle.width/this.size-1)/2))
+    const halfRows=Math.max(0,Math.floor((rectangle.height/this.size-1)/2))
+    const radius=Math.min(8,Math.max(halfColumns,halfRows))
+    let spawned=0
+    for(let ring=0;ring<=radius;ring++) for(let dy=-ring;dy<=ring;dy++) for(let dx=-ring;dx<=ring;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==ring || Math.abs(dx)>halfColumns || Math.abs(dy)>halfRows) continue
+      if(this.createdThisFrame>=Math.max(1,Math.min(9,this.generationPerFrame)) || this.tiles.length>=limit) break
+      const cx=x+dx,cy=y+dy,key=cx+":"+cy
+      if(grid.cells.has(key)) continue
       const center=add(grid.frame.center,add(scale(grid.frame.right,cx*this.size),scale(grid.frame.up,cy*this.size)))
-      if (!grid.supports.some(p => Math.hypot(p.x-center.x,p.y-center.y,p.z-center.z)<=reach)) continue
-      if (this.overlapsTheatre(center,grid.frame,settings)) continue
+      // Avoid duplicate stamps when a noisy rectangle produces a neighboring grid.
+      if(this.tiles.some(t => dot(t.grid.frame.normal,frame.normal)>.9 &&
+        Math.hypot(t.center.x-center.x,t.center.y-center.y,t.center.z-center.z)<this.size*.7)) continue
+      if(this.overlapsTheatre(center,grid.frame,settings)) continue
       this.spawn(grid,key,center,cx,cy,now+spawned*Math.max(0,Math.min(.1,this.staggerSeconds)))
       spawned++
     }

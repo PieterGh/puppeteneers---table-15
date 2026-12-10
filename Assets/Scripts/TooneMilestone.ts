@@ -124,6 +124,23 @@ export class TooneMilestone extends BaseScriptComponent {
 
   registerFacadeDiscovery(): void { this.facadeAttached = true }
   getFacadeObservation() { return this.facadeHit }
+  /** The displayed rectangle is the sole placement source for decorative discovery. */
+  getFacadeRectangle(): {frame: WallFrame; width: number; height: number} | null {
+    if (!this.visuals || !this.visuals.preview.enabled || !this.settings) return null
+    const transform = this.visuals.preview.getTransform()
+    const rotation = transform.getWorldRotation()
+    const size = transform.getWorldScale()
+    return {
+      frame: {
+        center: transform.getWorldPosition(),
+        normal: rotation.multiplyVec3(new vec3(0,0,1)),
+        right: rotation.multiplyVec3(new vec3(1,0,0)),
+        up: rotation.multiplyVec3(new vec3(0,1,0)),
+      },
+      width: this.settings.width * Math.abs(size.x),
+      height: this.settings.height * Math.abs(size.y),
+    }
+  }
   getFacadeSession(): number { return this.experienceStartedAt }
   getFacadeReservation(): WallFrame | null { return this.lockedFacadeFrame }
   reportFacadeBreakthroughComplete(): void {
