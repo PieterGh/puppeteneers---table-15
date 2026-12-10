@@ -41,6 +41,8 @@ interface Rig {
   toWorld: (local: vec3) => vec3
   rot: () => quat
   restTop: vec3
+  /** The floor puppet hangs from the hand: it follows the palm one-to-one and keeps facing you. */
+  follow?: boolean
 }
 
 class StringLine {
@@ -336,7 +338,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
         puppet: this.floorPuppet,
         toWorld: (l: vec3) => floorTr.getWorldTransform().multiplyPoint(l),
         rot: () => floorTr.getWorldRotation(),
-        restTop: new vec3(0, length * 0.98, 0)
+        restTop: new vec3(0, length * 0.98, 0),
+        follow: true
       })
     }
 
@@ -436,12 +439,27 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal).uniformScale(arm)
 
     let theatreTopLocal = rigs[0].restTop
+    const eyePos = this.camera.getWorldPosition()
     for (const rig of rigs) {
-      const topLocal = rig.restTop.add(new vec3(lateral, vertical + hop, depthMove))
-      if (showTheatre && rig === rigs[0]) theatreTopLocal = topLocal
-      const base = rig.rot()
+      let top: vec3
+      let base: quat
+      if (rig.follow) {
+        // Hangs from the hand: directly below the palm (a little in front), moving with it, facing you.
+        const fwd = look.uniformScale(this.floorForwardCm)
+        top = new vec3(
+          this.smoothPalm.x + fwd.x,
+          this.smoothPalm.y - this.floorBelowHandCm + length * 0.98 + hop,
+          this.smoothPalm.z + fwd.z
+        )
+        const toEye = eyePos.sub(top)
+        base = quat.angleAxis(Math.atan2(toEye.x, toEye.z), vec3.up())
+      } else {
+        const topLocal = rig.restTop.add(new vec3(lateral, vertical + hop, depthMove))
+        if (showTheatre && rig === rigs[0]) theatreTopLocal = topLocal
+        base = rig.rot()
+        top = rig.toWorld(topLocal)
+      }
       const rot = base.multiply(localRot)
-      const top = rig.toWorld(topLocal)
       rig.puppet.poserTringle(top, rot)
       this.pullLimb(rig.puppet, "mainG", top, rot, base.multiplyVec3(thumbMove), dt)
       this.pullLimb(rig.puppet, "mainD", top, rot, base.multiplyVec3(pinkyMove), dt)
