@@ -22,6 +22,7 @@
     - ENABLE_BASE_TEX
     - ENABLE_GLTF_LIGHTING
     - baseColorTextureUV 0
+    - NODE_7_DROPLIST_ITEM 0
   BlendMode: AlphaTest
   Properties:
     Port_Albedo_N405:
