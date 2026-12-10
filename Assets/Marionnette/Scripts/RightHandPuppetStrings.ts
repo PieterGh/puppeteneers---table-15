@@ -52,6 +52,14 @@ class StringLine {
   visible = true
 }
 
+export type TheatrePuppetState = {
+  anchor: SceneObject
+  /** Top of the puppet's bar, in anchor space (cm). Feet are at top.y - length * 0.98. */
+  top: vec3
+  length: number
+  stage: {width: number; floor: number; ceiling: number; z: number}
+}
+
 @component
 export class RightHandPuppetStrings extends BaseScriptComponent {
   @input
@@ -169,6 +177,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private puppetObject: SceneObject = null
   private floorObject: SceneObject = null
   private floorStage: SceneObject = null
+  private gameState: TheatrePuppetState = null
+
+  /** For the obstacle game: where the theatre puppet is, in theatre-anchor space (null while there is no theatre). */
+  getTheatrePuppetState(): TheatrePuppetState {
+    return this.gameState
+  }
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.start())
@@ -362,6 +376,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.smoothed = false
       for (const rig of rigs) rig.puppet.poserTringle(rig.toWorld(rig.restTop), rig.rot())
       if (showTheatre) this.capturePuppetAnchors(rigs[0].restTop)
+      this.gameState = showTheatre ? {anchor: theatre, top: rigs[0].restTop, length, stage} : null
       return
     }
 
@@ -491,6 +506,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.pullLimb(rig.puppet, "mainD", top, rot, mover.multiplyVec3(pinkyMove), dt)
     }
     if (showTheatre) this.capturePuppetAnchors(theatreTopLocal)
+    this.gameState = showTheatre ? {anchor: theatre, top: theatreTopLocal, length, stage} : null
   }
 
   /** The floor puppet stands on the floor below your hand (a little in front of it), facing the theatre. */

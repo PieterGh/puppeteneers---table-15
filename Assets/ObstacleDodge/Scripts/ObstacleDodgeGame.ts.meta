@@ -1,0 +1,65 @@
+- !<AssetImportMetadata/b2b4f2ee-ada0-48e8-9eae-718aceb27037>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 5583a250-4169-46ae-a3ee-bfc50536828d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 5583a250-4169-46ae-a3ee-bfc50536828d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 3b0a1396-a47f-479f-b7b9-99e2e14d7703
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/3b0a1396-a47f-479f-b7b9-99e2e14d7703>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: f867db85-bc66-44f7-ae40-737bcbb759fa
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    acceleration: false
+    obstacleMaterial: false
+    spawnMax: false
+    spawnMin: false
+    startSpeed: false
+    strings: false
+    toone: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - strings: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      toone: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      obstacleMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      startSpeed: !<float> 16.000000
+      acceleration: 0.500000
+      spawnMin: 1.500000
+      spawnMax: 2.800000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input AssignableType_1 strings {"hint":"RightHandPuppetStrings: gives the theatre puppet position."}'
+    - '// @input AssignableType_2 toone {"hint":"TooneMilestone: tells when the theatre performance is on."}'
+    - '// @input Asset.Material obstacleMaterial {"hint":"Vertex-colour material used for the obstacles (same as the theatre material)."}'
+    - '// @input float startSpeed = 16 {"hint":"Obstacle speed at the start, cm/s."}'
+    - '// @input float acceleration = 0.5 {"hint":"Speed gained per second of survival, cm/s."}'
+    - '// @input float spawnMin = 1.5 {"hint":"Seconds between obstacles (min)."}'
+    - '// @input float spawnMax = 2.8 {"hint":"Seconds between obstacles (max)."}'
