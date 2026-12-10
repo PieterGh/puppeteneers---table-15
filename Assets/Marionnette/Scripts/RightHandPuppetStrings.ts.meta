@@ -1,0 +1,87 @@
+- !<AssetImportMetadata/d5f93605-7014-4657-8e63-3e383b27668e>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> c88da8e5-f738-4461-9cd0-72f1d49baf2b
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> c88da8e5-f738-4461-9cd0-72f1d49baf2b
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 8b516706-fd97-4e2c-b63b-3e2a8ac2470f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/8b516706-fd97-4e2c-b63b-3e2a8ac2470f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: f1470367-83f1-4789-8ba3-18daa6aa9197
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    armStrength: false
+    demoInEditor: false
+    floorBelowEyesCm: false
+    jumpSpeedCm: false
+    jumpStrength: false
+    moveStrength: false
+    puppet: false
+    responsiveness: false
+    strength: false
+    stringMaterial: false
+    stringThicknessCm: false
+    toone: false
+    turnStrength: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - puppet: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      toone: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      strength: !<float> 1.000000
+      armStrength: !<float> 3.000000
+      moveStrength: 1.200000
+      turnStrength: !<float> 1.000000
+      jumpStrength: !<float> 1.000000
+      jumpSpeedCm: !<float> 45.000000
+      responsiveness: !<float> 14.000000
+      floorBelowEyesCm: !<float> 150.000000
+      stringMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      stringThicknessCm: 0.120000
+      demoInEditor: true
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input AssignableType_1 puppet {"hint":"The puppet (PantinToone component on Marionnette_Toone)."}'
+    - '// @input AssignableType_2 toone {"hint":"The TooneMilestone component: gives the placed theatre and its size."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Strength (all adjustable)"}'
+    - '// @input float strength = 1 {"hint":"Master strength. Multiplies every hand movement before it reaches the puppet. 1 = normal, 2 = twice as strong."}'
+    - '// @input float armStrength = 3 {"hint":"Thumb and pinky strings: how far the puppet hands move per cm of finger movement (before master strength)."}'
+    - '// @input float moveStrength = 1.2 {"hint":"Palm string: how far the puppet travels across the stage per cm of hand movement (before master strength)."}'
+    - '// @input float turnStrength = 1 {"hint":"How strongly hand yaw, roll and pitch turn, tilt and lean the puppet (before master strength)."}'
+    - '// @input float jumpStrength = 1 {"hint":"How high the puppet jumps when the hand is flicked upwards (before master strength)."}'
+    - '// @input float jumpSpeedCm = 45 {"hint":"Upward hand speed (cm/s) needed to trigger a jump."}'
+    - '// @input float responsiveness = 14 {"hint":"How quickly the head follows the hand (higher = snappier, lower = smoother)."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Strings"}'
+    - '// @input float floorBelowEyesCm = 150 {"hint":"Distance from the eyes down to the floor, in cm. Hand strings end there."}'
+    - '// @input Asset.Material stringMaterial {"hint":"Material of the strings (light colour so they are visible on Specs)."}'
+    - '// @input float stringThicknessCm = 0.12 {"hint":"String thickness in cm."}'
+    - '// @input bool demoInEditor = true {"hint":"Show a demo hand wave when no hand is tracked inside Lens Studio."}'

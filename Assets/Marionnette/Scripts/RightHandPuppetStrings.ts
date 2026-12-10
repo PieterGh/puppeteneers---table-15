@@ -1,0 +1,450 @@
+/**
+ * RightHandPuppetStrings: drives the Toone marionette inside the theatre with the RIGHT hand.
+ *
+ *  - thumb tip   -> string to the puppet's LEFT hand (the forearm swings, the elbow bends)
+ *  - pinky tip   -> string to the puppet's RIGHT hand
+ *  - palm centre -> string to the puppet's head (it carries the whole body)
+ *  - whole-hand move / turn / tilt -> the puppet walks across the stage, turns, leans and jumps
+ *
+ * Visuals: every hand string goes down to the floor, every puppet string goes up to the theatre ceiling.
+ * The puppet only exists while the theatre is up (the PERFORMANCE phase of TooneMilestone).
+ * In the Lens Studio preview there is no tracked hand, so a small demo wave drives the strings instead.
+ */
+import {HandInputData} from "InteractionKit.lspkg/Providers/HandInputData/HandInputData"
+import TrackedHand from "InteractionKit.lspkg/Providers/HandInputData/TrackedHand"
+import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
+import {Attache, PantinToone} from "./PantinToone"
+import {TooneMilestone} from "../../Scripts/TooneMilestone"
+
+const SEGMENTS = 5
+const RECESS_FRONT = [-1.5, 4, 0] // theatre "front" per presentation mode (mode 2 adds depth + 2)
+
+/** Hand state, expressed relative to the pose the hand had when it appeared (the rest pose). */
+class HandPose {
+  tracked = false
+  /** Palm, thumb tip and pinky tip, world space. */
+  palm = vec3.zero()
+  thumb = vec3.zero()
+  pinky = vec3.zero()
+  /** Hand angles in radians: yaw (turn), roll (tilt sideways), pitch (fingers up/down). */
+  yaw = 0
+  roll = 0
+  pitch = 0
+}
+
+class StringLine {
+  objects: SceneObject[] = []
+  transforms: Transform[] = []
+}
+
+@component
+export class RightHandPuppetStrings extends BaseScriptComponent {
+  @input
+  @hint("The puppet (PantinToone component on Marionnette_Toone).")
+  puppet: PantinToone
+
+  @input
+  @hint("The TooneMilestone component: gives the placed theatre and its size.")
+  toone: TooneMilestone
+
+  @ui.separator
+  @ui.label("Strength (all adjustable)")
+  @input
+  @hint("Master strength. Multiplies every hand movement before it reaches the puppet. 1 = normal, 2 = twice as strong.")
+  strength: number = 1
+
+  @input
+  @hint("Thumb and pinky strings: how far the puppet hands move per cm of finger movement (before master strength).")
+  armStrength: number = 3
+
+  @input
+  @hint("Palm string: how far the puppet travels across the stage per cm of hand movement (before master strength).")
+  moveStrength: number = 1.2
+
+  @input
+  @hint("How strongly hand yaw, roll and pitch turn, tilt and lean the puppet (before master strength).")
+  turnStrength: number = 1
+
+  @input
+  @hint("How high the puppet jumps when the hand is flicked upwards (before master strength).")
+  jumpStrength: number = 1
+
+  @input
+  @hint("Upward hand speed (cm/s) needed to trigger a jump.")
+  jumpSpeedCm: number = 45
+
+  @input
+  @hint("How quickly the head follows the hand (higher = snappier, lower = smoother).")
+  responsiveness: number = 14
+
+  @ui.separator
+  @ui.label("Strings")
+  @input
+  @hint("Distance from the eyes down to the floor, in cm. Hand strings end there.")
+  floorBelowEyesCm: number = 150
+
+  @input
+  @hint("Material of the strings (light colour so they are visible on Specs).")
+  stringMaterial: Material
+
+  @input
+  @hint("String thickness in cm.")
+  stringThicknessCm: number = 0.12
+
+  @input
+  @hint("Show a demo hand wave when no hand is tracked inside Lens Studio.")
+  demoInEditor: boolean = true
+
+  private hands: HandInputData
+  private camera: Transform
+  private stringMesh: RenderMesh
+  private handStrings: StringLine[] = []
+  private puppetStrings: StringLine[] = []
+  private rest: HandPose = null
+  private yaw = 0
+  private roll = 0
+  private pitch = 0
+  private smoothPalm = vec3.zero()
+  private smoothThumb = vec3.zero()
+  private smoothPinky = vec3.zero()
+  private smoothed = false
+  private jumpTime = -1
+  private jumpCooldown = 0
+  private lastPalmY = 0
+  private time = 0
+  private active = false
+  private floorAnchors: vec3[] = []
+  private ceilingLocal: vec3[] = []
+  private theatre: SceneObject = null
+  private puppetObject: SceneObject = null
+
+  onAwake() {
+    this.createEvent("OnStartEvent").bind(() => this.start())
+  }
+
+  private start() {
+    if (!this.puppet || !this.toone) {
+      print("RightHandPuppetStrings: puppet or toone input is missing.")
+      return
+    }
+    this.puppetObject = this.puppet.getSceneObject()
+    this.hands = HandInputData.getInstance()
+    this.camera = WorldCameraFinderProvider.getInstance().getComponent().getTransform()
+    this.stringMesh = this.createStringMesh()
+    for (let i = 0; i < 3; i++) {
+      this.handStrings.push(this.createString("HandString_" + i))
+      this.puppetStrings.push(this.createString("PuppetString_" + i))
+    }
+    this.setActive(false)
+    this.createEvent("UpdateEvent").bind(() => this.update())
+    this.createEvent("LateUpdateEvent").bind(() => this.drawStrings())
+  }
+
+  // ---------------------------------------------------------------- activation
+
+  private setActive(on: boolean) {
+    this.active = on
+    if (this.puppetObject.enabled !== on) this.puppetObject.enabled = on
+    for (const s of this.handStrings.concat(this.puppetStrings)) {
+      for (const o of s.objects) o.enabled = false
+    }
+    if (!on) this.rest = null
+  }
+
+  private stageFrame() {
+    const w = this.toone.theatreWidth
+    const h = this.toone.theatreHeight
+    const d = this.toone.theatreDepth
+    const rail = Math.min(w, h) * 0.075
+    const mode = Math.max(0, Math.min(2, Math.round(this.toone.presentation)))
+    const front = mode === 2 ? d + 2 : RECESS_FRONT[mode]
+    return {
+      width: w - 2 * rail,
+      floor: -h / 2 + rail,
+      ceiling: h / 2 - rail * 2.25,
+      z: front - d * 0.53
+    }
+  }
+
+  // ---------------------------------------------------------------- hand input
+
+  private readHand(): HandPose {
+    const p = new HandPose()
+    const hand: TrackedHand = this.hands.getHand("right")
+    if (!hand || !hand.isTracked()) return p
+    const palm = hand.getPalmCenter() || hand.wrist.position
+    p.tracked = true
+    p.palm = palm
+    p.thumb = hand.thumbTip.position
+    p.pinky = hand.pinkyTip.position
+    const fwd = hand.middleKnuckle.position.sub(hand.wrist.position)
+    const across = hand.pinkyKnuckle.position.sub(hand.indexKnuckle.position)
+    if (fwd.length > 1e-3 && across.length > 1e-3) {
+      const f = fwd.normalize()
+      const r = across.normalize()
+      p.pitch = Math.asin(Math.max(-1, Math.min(1, f.y)))
+      p.roll = Math.asin(Math.max(-1, Math.min(1, r.y)))
+      p.yaw = Math.atan2(f.x, -f.z)
+    }
+    return p
+  }
+
+  /** A gentle fake hand used in Lens Studio, where no real hand is tracked. */
+  private demoHand(): HandPose {
+    const t = this.time
+    const p = new HandPose()
+    p.tracked = true
+    const eye = this.camera.getWorldPosition()
+    const look = this.userForward()
+    const right = look.cross(vec3.up())
+    const base = eye.add(look.uniformScale(45)).add(new vec3(0, -28, 0))
+    const hop = Math.max(0, Math.sin(t * 0.7 - 1.2)) > 0.97 ? 14 : 0
+    p.palm = base.add(right.uniformScale(7 * Math.sin(t * 0.5))).add(new vec3(0, 3 * Math.sin(t * 1.3) + hop, 0))
+    p.thumb = p.palm.add(right.uniformScale(-4)).add(new vec3(0, 6 * Math.max(0, Math.sin(t * 1.1)), 2))
+    p.pinky = p.palm.add(right.uniformScale(4)).add(new vec3(0, 6 * Math.max(0, Math.sin(t * 0.9 + 2)), 2))
+    p.yaw = 0.7 * Math.sin(t * 0.4)
+    p.roll = 0.25 * Math.sin(t * 0.8)
+    p.pitch = 0.1 * Math.sin(t * 0.6)
+    return p
+  }
+
+  private userForward(): vec3 {
+    const f = this.camera.back
+    const flat = new vec3(f.x, 0, f.z)
+    return flat.length > 1e-3 ? flat.normalize() : new vec3(0, 0, -1)
+  }
+
+  // ---------------------------------------------------------------- main loop
+
+  private update() {
+    const dt = Math.min(getDeltaTime(), 1 / 30)
+    if (dt <= 0) return
+    this.time += dt
+
+    const phase = this.toone.getExperiencePhase()
+    const theatre = this.toone.getPlacedObject()
+    const show = phase === "PERFORMANCE" && theatre !== null
+    if (show !== this.active) this.setActive(show)
+    if (!show) return
+    this.theatre = theatre
+
+    let hand = this.readHand()
+    if (!hand.tracked && this.demoInEditor && global.deviceInfoSystem.isEditor()) hand = this.demoHand()
+
+    const stage = this.stageFrame()
+    const anchor = theatre.getTransform()
+    const anchorRot = anchor.getWorldRotation()
+    const toWorld = (local: vec3) => anchor.getWorldTransform().multiplyPoint(local)
+    const length = (this.puppet.hauteurCm * 110.28) / 85 // puppet height including its bar, in cm
+    const restTop = new vec3(0, stage.floor + length * 0.98, stage.z)
+
+    if (!hand.tracked) {
+      // No hand: the puppet hangs at rest, facing the viewer.
+      this.rest = null
+      this.smoothed = false
+      this.puppet.poserTringle(toWorld(restTop), anchorRot)
+      this.capturePuppetAnchors(restTop, toWorld, anchorRot)
+      return
+    }
+
+    if (!this.rest) {
+      this.rest = hand
+      this.yaw = this.roll = this.pitch = 0
+      this.lastPalmY = hand.palm.y
+      this.smoothed = false
+      this.floorAnchors = [hand.thumb, hand.pinky, hand.palm].map((q) => new vec3(q.x, this.camera.getWorldPosition().y - this.floorBelowEyesCm, q.z))
+    }
+
+    const k = 1 - Math.exp(-dt * this.responsiveness)
+    if (!this.smoothed) {
+      this.smoothPalm = hand.palm
+      this.smoothThumb = hand.thumb
+      this.smoothPinky = hand.pinky
+      this.smoothed = true
+    } else {
+      this.smoothPalm = vec3.lerp(this.smoothPalm, hand.palm, k)
+      this.smoothThumb = vec3.lerp(this.smoothThumb, hand.thumb, k)
+      this.smoothPinky = vec3.lerp(this.smoothPinky, hand.pinky, k)
+    }
+
+    const s = Math.max(0, this.strength)
+
+    // Hand movement in the viewer's frame (right / up / forward), mapped onto the theatre frame.
+    const look = this.userForward()
+    const right = look.cross(vec3.up())
+    const toTheatre = (d: vec3) => new vec3(d.dot(right), d.y, -d.dot(look))
+
+    // 1. Head: the palm string carries the body.
+    const palmMove = toTheatre(this.smoothPalm.sub(this.rest.palm)).uniformScale(this.moveStrength * s)
+    const halfRange = stage.width / 2 - length * 0.3
+    const lateral = Math.max(-halfRange, Math.min(halfRange, palmMove.x))
+    const vertical = Math.max(-length * 0.15, Math.min(length * 0.35, palmMove.y))
+    const depthMove = Math.max(-6, Math.min(6, palmMove.z))
+
+    // Jump: a quick upward flick of the hand throws the puppet up in a short hop.
+    this.jumpCooldown = Math.max(0, this.jumpCooldown - dt)
+    const speedUp = (hand.palm.y - this.lastPalmY) / dt
+    this.lastPalmY = hand.palm.y
+    if (speedUp > this.jumpSpeedCm / Math.max(s, 0.2) && this.jumpCooldown <= 0 && this.jumpTime < 0) {
+      this.jumpTime = 0
+      this.jumpCooldown = 0.6
+    }
+    let hop = 0
+    if (this.jumpTime >= 0) {
+      this.jumpTime += dt
+      const dur = 0.55
+      hop = Math.sin(Math.PI * Math.min(1, this.jumpTime / dur)) * length * 0.2 * this.jumpStrength * s
+      if (this.jumpTime >= dur) this.jumpTime = -1
+    }
+
+    // 2. Turning: hand yaw turns the puppet, roll tilts it, pitch leans it.
+    const turn = this.turnStrength * s
+    const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
+    const targetYaw = Math.max(-Math.PI, Math.min(Math.PI, wrap(hand.yaw - this.rest.yaw) * 1.5 * turn))
+    const targetRoll = Math.max(-0.6, Math.min(0.6, (hand.roll - this.rest.roll) * turn))
+    const targetPitch = Math.max(-0.5, Math.min(0.5, (hand.pitch - this.rest.pitch) * 0.8 * turn))
+    this.yaw += (targetYaw - this.yaw) * k
+    this.roll += (targetRoll - this.roll) * k
+    this.pitch += (targetPitch - this.pitch) * k
+    const localRot = quat
+      .angleAxis(this.yaw, vec3.up())
+      .multiply(quat.angleAxis(this.pitch, new vec3(1, 0, 0)))
+      .multiply(quat.angleAxis(this.roll, new vec3(0, 0, 1)))
+    const rot = anchorRot.multiply(localRot)
+
+    const topLocal = restTop.add(new vec3(lateral, vertical + hop, depthMove))
+    const top = toWorld(topLocal)
+    this.puppet.poserTringle(top, rot)
+
+    // 3. Arms: thumb -> puppet left hand, pinky -> puppet right hand.
+    const arm = this.armStrength * s
+    const thumbMove = toTheatre(this.smoothThumb.sub(this.smoothPalm).sub(this.rest.thumb.sub(this.rest.palm)))
+    const pinkyMove = toTheatre(this.smoothPinky.sub(this.smoothPalm).sub(this.rest.pinky.sub(this.rest.palm)))
+    this.pullLimb("mainG", top, rot, anchorRot.multiplyVec3(thumbMove.uniformScale(arm)), dt)
+    this.pullLimb("mainD", top, rot, anchorRot.multiplyVec3(pinkyMove.uniformScale(arm)), dt)
+
+    this.capturePuppetAnchors(topLocal, toWorld, anchorRot)
+  }
+
+  private pullLimb(name: string, top: vec3, rot: quat, worldMove: vec3, dt: number) {
+    const a: Attache = this.puppet.attache(name)
+    if (!a) return
+    const restPos = top.add(rot.multiplyVec3(a.reposDepuisTringle))
+    this.puppet.tirer(a, restPos.add(worldMove), 0.6, dt)
+  }
+
+  /** Remember the ceiling anchors (theatre space) above the head and both hands. */
+  private capturePuppetAnchors(topLocal: vec3, toWorld: (v: vec3) => vec3, anchorRot: quat) {
+    const stage = this.stageFrame()
+    const names = ["head", "mainG", "mainD"]
+    this.ceilingLocal = []
+    for (const n of names) {
+      let local: vec3
+      if (n === "head") {
+        local = topLocal
+      } else {
+        const a = this.puppet.attache(n)
+        local = a ? this.toLocal(this.puppet.positionAttache(a)) : topLocal
+      }
+      this.ceilingLocal.push(new vec3(local.x, stage.ceiling, local.z))
+    }
+  }
+
+  private toLocal(world: vec3): vec3 {
+    return this.theatre.getTransform().getInvertedWorldTransform().multiplyPoint(world)
+  }
+
+  // ---------------------------------------------------------------- strings
+
+  private createStringMesh(): RenderMesh {
+    const b = new MeshBuilder([
+      {name: "position", components: 3},
+      {name: "normal", components: 3},
+      {name: "texture0", components: 2}
+    ])
+    b.topology = MeshTopology.Triangles
+    b.indexType = MeshIndexType.UInt16
+    const corners = [
+      [-0.5, -0.5],
+      [0.5, -0.5],
+      [0.5, 0.5],
+      [-0.5, 0.5]
+    ]
+    for (let y = 0; y <= 1; y++) {
+      for (const c of corners) {
+        const n = Math.sqrt(c[0] * c[0] + c[1] * c[1])
+        b.appendVerticesInterleaved([c[0], y, c[1], c[0] / n, 0, c[1] / n, c[0] + 0.5, y])
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4
+      b.appendIndices([i, j, 4 + j, i, 4 + j, 4 + i])
+    }
+    b.updateMesh()
+    return b.getMesh()
+  }
+
+  private createString(name: string): StringLine {
+    const line = new StringLine()
+    for (let i = 0; i < SEGMENTS; i++) {
+      const o = global.scene.createSceneObject(name + "_" + i)
+      o.setParent(this.getSceneObject())
+      const rmv = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      rmv.mesh = this.stringMesh
+      if (this.stringMaterial) rmv.mainMaterial = this.stringMaterial
+      o.enabled = false
+      line.objects.push(o)
+      line.transforms.push(o.getTransform())
+    }
+    return line
+  }
+
+  private placeString(line: StringLine, a: vec3, b: vec3, sag: number) {
+    const mid = a.add(b).uniformScale(0.5).add(new vec3(0, -sag, 0))
+    let prev = a
+    const th = this.stringThicknessCm
+    for (let i = 1; i <= SEGMENTS; i++) {
+      const t = i / SEGMENTS
+      const u = 1 - t
+      const p = a.uniformScale(u * u).add(mid.uniformScale(2 * u * t)).add(b.uniformScale(t * t))
+      const seg = p.sub(prev)
+      const l = seg.length
+      const o = line.objects[i - 1]
+      if (!o.enabled) o.enabled = true
+      const tr = line.transforms[i - 1]
+      tr.setWorldPosition(prev)
+      if (l > 1e-4) tr.setWorldRotation(quat.rotationFromTo(vec3.up(), seg.uniformScale(1 / l)))
+      tr.setWorldScale(new vec3(th, Math.max(l, 1e-3), th))
+      prev = p
+    }
+  }
+
+  private hide(line: StringLine) {
+    for (const o of line.objects) if (o.enabled) o.enabled = false
+  }
+
+  private drawStrings() {
+    if (!this.active || !this.theatre) return
+    // Hand strings: thumb, pinky and palm down to the floor.
+    if (this.rest && this.smoothed && this.floorAnchors.length === 3) {
+      const tips = [this.smoothThumb, this.smoothPinky, this.smoothPalm]
+      for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], this.floorAnchors[i], 0)
+    } else {
+      for (const s of this.handStrings) this.hide(s)
+    }
+    // Puppet strings: head and both hands up to the theatre ceiling.
+    if (this.ceilingLocal.length === 3) {
+      const tr = this.theatre.getTransform().getWorldTransform()
+      const head = this.puppet.hautTringle()
+      const points = [head, this.attachPos("mainG", head), this.attachPos("mainD", head)]
+      for (let i = 0; i < 3; i++) {
+        this.placeString(this.puppetStrings[i], points[i], tr.multiplyPoint(this.ceilingLocal[i]), 0)
+      }
+    }
+  }
+
+  private attachPos(name: string, fallback: vec3): vec3 {
+    const a = this.puppet.attache(name)
+    return a ? this.puppet.positionAttache(a) : fallback
+  }
+}

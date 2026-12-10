@@ -10,6 +10,7 @@
     - !<own> 6e79562f-e113-4106-9ce7-42333cbf2cac
     - !<own> 0e460472-6f3d-4a2d-87e3-43c2ebe17fea
     - !<own> 2613991a-d638-4746-9d23-c1493a538106
+    - !<own> c12295ae-564c-4eff-9ce6-6c7d9950cece
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -679,7 +680,7 @@
     - f709f5df-0f5a-4093-ae94-5ced581ef84c: 733a502e-8faa-4172-675c-f554259345a6
     - fe96965e-645b-45e7-8457-24d4407029d4: 1bcd2576-f529-45be-5908-51f2c15bcb38
   Name: Marionnette_Toone
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: -62.000000, z: -65.000000}
@@ -1885,7 +1886,7 @@
   PrefabRemaps:
     []
   Name: MainsMarionnettiste
-  Enabled: true
+  Enabled: false
   ScriptAsset: !<reference> 0ac0adb0-ae86-448c-b660-cdbd78d15ae6
   ScriptInputsDefault:
     schema: true
@@ -2003,6 +2004,43 @@
     []
   Components:
     - !<own> 055f14a2-bbc8-4a1b-97f5-68fb8f19a81b
+- !<ScriptComponent/9e300cee-7a02-4b7c-92e8-c01604bd48f9>
+  PrefabRemaps:
+    []
+  Name: RightHandPuppetStrings
+  Enabled: true
+  ScriptAsset: !<reference> c88da8e5-f738-4461-9cd0-72f1d49baf2b
+  ScriptInputsDefault:
+    strength: true
+    armStrength: true
+    moveStrength: true
+    turnStrength: true
+    jumpStrength: true
+    jumpSpeedCm: true
+    responsiveness: true
+    floorBelowEyesCm: true
+    stringThicknessCm: true
+    demoInEditor: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      puppet: !<MappingBased.AssignableType_1> cbf12dc0-736a-4db5-b9ef-40dd69a919a1
+      toone: !<MappingBased.AssignableType_2> 934a2cf9-54dc-417e-a580-c66597998448
+      strength: !<float> 1.000000
+      armStrength: !<float> 3.000000
+      moveStrength: 1.200000
+      turnStrength: !<float> 1.000000
+      jumpStrength: !<float> 1.000000
+      jumpSpeedCm: !<float> 45.000000
+      responsiveness: !<float> 14.000000
+      floorBelowEyesCm: !<float> 150.000000
+      stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
+      stringThicknessCm: 0.120000
+      demoInEditor: true
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/9e373d68-993f-4c8f-83a0-6644f1d9fefd>
   PrefabRemaps:
     []
@@ -2540,6 +2578,21 @@
     []
   Components:
     []
+- !<SceneObject/c12295ae-564c-4eff-9ce6-6c7d9950cece>
+  PrefabRemaps:
+    []
+  Name: RightHandPuppetStrings
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 9e300cee-7a02-4b7c-92e8-c01604bd48f9
 - !<ScriptComponent/c8e031d3-a8a1-468a-a419-427f8556de4c>
   PrefabRemaps:
     []
@@ -2590,7 +2643,6 @@
   Enabled: true
   ScriptAsset: !<reference> 07f5ef1e-24d0-4e12-8f1b-235f8ae73939
   ScriptInputsDefault:
-    hauteurCm: true
     gravite: true
     frequenceSimulation: true
     amortissement: true
@@ -2608,7 +2660,7 @@
   ScriptInputs:
     "":
       modele: !<reference.SceneObject> b71de2f4-b457-4828-ab16-00c2372f2ab5
-      hauteurCm: !<float> 45.000000
+      hauteurCm: !<float> 22.000000
       gravite: !<float> 980.000000
       frequenceSimulation: !<float> 120.000000
       amortissement: 0.250000

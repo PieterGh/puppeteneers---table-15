@@ -1,5 +1,4 @@
 import { dialogue, performanceDuration } from "./PerformanceCues"
-import { PuppetController } from "./PuppetController"
 import { child } from "./SpatialMesh"
 
 const lightCue = dialogue.find((cue) => cue.gesture === "lights")?.start ?? performanceDuration
@@ -11,9 +10,6 @@ export class PerformanceDirector {
   private readonly audioObject: SceneObject
   private readonly captions: Text
   private readonly captionObject: SceneObject
-  private readonly basile: PuppetController
-  private readonly mariette: PuppetController
-  private readonly dropHeight: number
   private elapsed = 0
   private cueIndex = 0
   private started = false
@@ -28,15 +24,9 @@ export class PerformanceDirector {
     this.root = child(anchor, "Toone Performers")
     this.root.enabled = false
     const stageHeight = ceiling - floor
+    // The old Mariette and Basile puppets were removed: the Marionnette_Toone puppet is driven by the right hand
+    // (see RightHandPuppetStrings). This director only keeps the captions and audio.
     const scale = Math.min(stageHeight / 45, width / 70)
-    const rear = -depth * 0.53
-    const puppetY = floor + stageHeight * 0.024
-    const railHeight = (ceiling - puppetY) / scale + .5
-    this.dropHeight = ceiling - puppetY + stageHeight * .11
-    this.mariette = new PuppetController(this.root, material, "Mariette",
-      -width * 0.21, puppetY, rear, scale, railHeight)
-    this.basile = new PuppetController(this.root, material, "Basile",
-      width * 0.20, puppetY, rear - depth * 0.038, scale, railHeight)
 
     this.captionObject = child(this.root, "Toone Dialogue")
     this.captionObject.getTransform().setLocalPosition(new vec3(0, floor + stageHeight * 0.085, -Math.min(1.0, depth * 0.23)))
@@ -76,8 +66,6 @@ export class PerformanceDirector {
     this.sound.stop(false)
     this.elapsed = 0
     this.cueIndex = 0
-    this.mariette.reset()
-    this.basile.reset()
     this.started = false
     this.finished = false
     this.paused = false
@@ -95,11 +83,6 @@ export class PerformanceDirector {
 
   lower(reveal: number, dt: number): void {
     if (reveal < .62) return
-    // Both rigs start above the opening. Initialize their leg physics there
-    // before showing them so the move from the reset pose adds no impulse.
-    const seconds = this.root.enabled ? dt : 0
-    this.mariette.lower((reveal - .62) / .31, this.dropHeight, seconds)
-    this.basile.lower((reveal - .69) / .30, this.dropHeight, seconds)
     this.root.enabled = true
   }
 
@@ -132,11 +115,6 @@ export class PerformanceDirector {
     const cue = next && next.start <= time ? next : null
     this.showCaption(cue?.text ?? "")
 
-    const seconds = cue ? time - cue.start : 0
-    const duration = cue ? cue.end - cue.start : 0
-    const finale = time - (performanceDuration - 2.45)
-    this.mariette.pose(cue?.gesture ?? null, seconds, duration, cue?.speaker === "Mariette", finale, deltaTime)
-    this.basile.pose(cue?.gesture ?? null, seconds, duration, cue?.speaker === "Basile", finale, deltaTime)
     if (time >= performanceDuration) {
       this.finished = true
       this.showCaption("")
