@@ -2022,6 +2022,8 @@
     acceleration: true
     spawnMin: true
     spawnMax: true
+    dodgePoints: true
+    jumpBonus: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2033,6 +2035,8 @@
       acceleration: 0.500000
       spawnMin: 1.500000
       spawnMax: 2.800000
+      dodgePoints: !<float> 10.000000
+      jumpBonus: !<float> 5.000000
   ScriptTypes:
     "":
       {}

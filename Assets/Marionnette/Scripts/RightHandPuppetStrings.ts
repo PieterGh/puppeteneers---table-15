@@ -178,6 +178,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private floorObject: SceneObject = null
   private floorStage: SceneObject = null
   private gameState: TheatrePuppetState = null
+  /** Multiplies the jump height (the obstacle game raises it while it is running). */
+  public jumpScale = 1
 
   /** For the obstacle game: where the theatre puppet is, in theatre-anchor space (null while there is no theatre). */
   getTheatrePuppetState(): TheatrePuppetState {
@@ -436,7 +438,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     if (this.jumpTime >= 0) {
       this.jumpTime += dt
       const dur = 0.55
-      hop = Math.sin(Math.PI * Math.min(1, this.jumpTime / dur)) * length * 0.2 * this.jumpStrength * s
+      hop = Math.sin(Math.PI * Math.min(1, this.jumpTime / dur)) * length * 0.2 * this.jumpStrength * this.jumpScale * s
       if (this.jumpTime >= dur) this.jumpTime = -1
     }
 

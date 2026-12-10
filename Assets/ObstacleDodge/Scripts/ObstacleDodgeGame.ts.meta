@@ -30,6 +30,8 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     acceleration: false
+    dodgePoints: false
+    jumpBonus: false
     obstacleMaterial: false
     spawnMax: false
     spawnMin: false
@@ -52,14 +54,18 @@
       acceleration: 0.500000
       spawnMin: 1.500000
       spawnMax: 2.800000
+      dodgePoints: !<float> 10.000000
+      jumpBonus: !<float> 5.000000
   ScriptTypes:
     -
       {}
   InputLines:
     - '// @input AssignableType_1 strings {"hint":"RightHandPuppetStrings: gives the theatre puppet position."}'
     - '// @input AssignableType_2 toone {"hint":"TooneMilestone: tells when the theatre performance is on."}'
-    - '// @input Asset.Material obstacleMaterial {"hint":"Vertex-colour material used for the obstacles (same as the theatre material)."}'
-    - '// @input float startSpeed = 16 {"hint":"Obstacle speed at the start, cm/s."}'
-    - '// @input float acceleration = 0.5 {"hint":"Speed gained per second of survival, cm/s."}'
+    - '// @input Asset.Material obstacleMaterial {"hint":"Vertex-colour material used for the obstacles and the wooden boards (same as the theatre material)."}'
+    - '// @input float startSpeed = 24 {"hint":"Obstacle speed at the start, cm/s."}'
+    - '// @input float acceleration = 0.4 {"hint":"Speed gained per second of survival, cm/s."}'
     - '// @input float spawnMin = 1.5 {"hint":"Seconds between obstacles (min)."}'
     - '// @input float spawnMax = 2.8 {"hint":"Seconds between obstacles (max)."}'
+    - '// @input float dodgePoints = 10 {"hint":"Points for each obstacle dodged (before the streak multiplier)."}'
+    - '// @input float jumpBonus = 5 {"hint":"Extra points when the obstacle was jumped over."}'
