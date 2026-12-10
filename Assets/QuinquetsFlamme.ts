@@ -48,6 +48,11 @@ export class QuinquetsFlamme extends BaseScriptComponent {
   }
 
   private miseAJour() {
+    // Quand le script est ajouté par code, les listes sont remplies après onAwake : on relit alors l'échelle de départ.
+    if (this.baseFlammes.length !== this.flammes.length || this.baseHalos.length !== this.halos.length) {
+      this.baseFlammes = this.flammes.map((o) => (o ? o.getTransform().getLocalScale() : vec3.one()))
+      this.baseHalos = this.halos.map((o) => (o ? o.getTransform().getLocalScale() : vec3.one()))
+    }
     this.t += getDeltaTime() * this.vitesse
     const f = this.force
     for (let i = 0; i < this.flammes.length; i++) {

@@ -445,6 +445,30 @@
     []
   Components:
     []
+- !<ScriptComponent/0d4c0175-d346-4c53-9302-7442d305bbfd>
+  PrefabRemaps:
+    []
+  Name: QuinquetsFlamme
+  Enabled: true
+  ScriptAsset: !<reference> ca2216c6-e3ec-4403-9a10-dd3137e2c9f3
+  ScriptInputsDefault:
+    force: true
+    vitesse: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      flammes: !<reference.SceneObject[]>
+        - !<reference> 56e40544-43b7-4eff-b5f3-7c925985c327
+        - !<reference> cf07ac26-7379-4486-b164-11423564996a
+      halos: !<reference.SceneObject[]>
+        - !<reference> 2756b079-3400-4970-a5a1-044b5345d6dd
+        - !<reference> 116bd77e-1cc1-43e2-9b17-f8750291237f
+      force: 0.350000
+      vitesse: !<float> 1.000000
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/0e460472-6f3d-4a2d-87e3-43c2ebe17fea>
   PrefabRemaps:
     []
@@ -1312,7 +1336,7 @@
     - !<own> 90c553a1-61ef-4a50-a627-be38be8a1ac3
     - !<own> a5434fe7-b348-4fba-9dd4-c0e0b4b7bade
   Components:
-    []
+    - !<own> 0d4c0175-d346-4c53-9302-7442d305bbfd
 - !<SceneObject/38562bff-09c5-4232-bff1-7ea62a1e7ec5>
   PrefabRemaps:
     []
@@ -2728,7 +2752,7 @@
     - df83068d-c5cc-4aa0-b9dd-4d6382316ca3: b2fb1b8e-4124-4d3f-461d-faf06f628b85
     - e5ec2a2c-d4fe-40e5-9f3e-963a2bcf4b7c: 84a16c69-ccc8-43d7-690a-d3957519fa31
   Name: theatre_grandplace_leger
-  Enabled: true
+  Enabled: false
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -3028,7 +3052,7 @@
       tracking: !<reference.DeviceTracking> e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1
       material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
       performanceAudio: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
-      theatreModel: !<reference.ObjectPrefab> 91552ce3-e87d-4d7b-9644-bb660022c2b9
+      theatreModel: !<reference.ObjectPrefab> 3c743f53-c48b-4978-ba3e-9e22a01fde3a
       useTheatreModel: true
   ScriptTypes:
     "":

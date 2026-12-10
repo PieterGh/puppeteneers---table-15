@@ -4,14 +4,14 @@ import { point } from "./SurfaceValidator"
 
 const MASK: Color = [0, 0, 0, 0]
 
-/** Measurements of the theatre_toone model, in the model's own centimetres (origin: centre of the floor). */
+/** Measurements of the theatre_grandplace_leger model, in the model's own centimetres (origin: bottom centre). */
 const MODEL = {
-  width: 200,
-  height: 174,
-  frontZ: 72.8, // front face of the wooden facade
-  centerY: 87,
-  floorY: 26, // top of the stage floor
-  ceilingY: 150, // under the roof
+  width: 210,
+  height: 159,
+  frontZ: 72.8, // front face of the facade
+  centerY: 79.4,
+  floorY: 26.2, // top of the stage floor (Sol_paves)
+  ceilingY: 140, // under the roof
   stageZ: -5, // where the puppets stand, between back wall and curtains
   stageHalfWidth: 78,
 }
@@ -120,6 +120,19 @@ export function ringAround(hole: [number, number][], reach: number): [number, nu
   return polygons
 }
 
+/** Makes the two oil lamps flicker: adds QuinquetsFlamme to the instantiated model and links its flames and halos. */
+function attachFlames(model: SceneObject): void {
+  const flames = ["Quinquet_G_flamme", "Quinquet_D_flamme"].map((name) => find(model, name)).filter((o) => o)
+  const halos = ["Quinquet_G_halo", "Quinquet_D_halo"].map((name) => find(model, name)).filter((o) => o)
+  if (flames.length + halos.length === 0) return
+  const asset = requireAsset("../QuinquetsFlamme") as ScriptAsset
+  const flicker = model.createComponent("Component.ScriptComponent") as ScriptComponent
+  flicker.scriptAsset = asset
+  const inputs = flicker as unknown as { flammes: SceneObject[]; halos: SceneObject[] }
+  inputs.flammes = flames
+  inputs.halos = halos
+}
+
 export interface ModelTheatre {
   root: SceneObject
   curtains: Curtain[]
@@ -151,7 +164,7 @@ export function buildModelTheatre(
   // Occluder: a big plane just in front of the facade with a hole that follows the facade silhouette,
   // including the angled roof (corner points in model cm; the roof rises from the shoulders to the top).
   const hole: [number, number][] = [
-    [-102, -1], [102, -1], [102, 123], [52, 162], [32, 175.5], [-32, 175.5], [-52, 162], [-102, 123],
+    [-105, -1], [105, -1], [105, 159.5], [-105, 159.5],
   ].map(([x, y]) => [x * s, (y - MODEL.centerY) * s] as [number, number])
   const reach = 700
   const z = 0.4
@@ -168,21 +181,23 @@ export function buildModelTheatre(
   mask.render(visual)
 
   // One draw call for everything that never moves.
-  mergeStaticParts(model, ["Facade", "Mur_arriere", "Mur_D", "Mur_G", "Plancher", "Socle", "Toile_de_fond", "Toit"])
+  // The new model is split in a few big parts already, so nothing is merged.
 
-  // The model's own (stretchy) curtain meshes and tie-back ropes are hidden; the soft cloth curtains from the
-  // previous theatre hang in the opening instead. They only recompute while they are moving.
-  for (const name of ["Rideau_G", "Rideau_D", "Embrasses"]) {
+  // The model's own curtain mesh is hidden; the soft cloth curtains hang in the opening instead.
+  // They only recompute while they are moving.
+  for (const name of ["Theatre_rideaux"]) {
     const part = find(model, name)
     if (part) part.enabled = false
   }
   const openingHalf = MODEL.stageHalfWidth * s + 2 * s
   const bottom = (MODEL.floorY + 1 - MODEL.centerY) * s
-  const top = (140 - MODEL.centerY) * s
+  const top = (MODEL.ceilingY - MODEL.centerY) * s
   const railZ = (44 - MODEL.frontZ) * s
   const curtains: Curtain[] = [-1, 1].map((side) => new CurtainPanel(
     root, material, side, openingHalf, bottom, top, railZ, 0.8,
   ))
+
+  attachFlames(model)
 
   return {
     root,
