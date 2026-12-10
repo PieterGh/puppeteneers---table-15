@@ -50,9 +50,9 @@ export class SpatialVisuals {
 
     this.credits = child(this.theatre, "Toone Cultural Ending")
     this.credits.getTransform().setLocalPosition(new vec3(0, 0, 2))
-    this.creditText("Toone Ending Title", height * 0.19, 170, "Théâtre Royal de Toone", true)
+    this.creditText("Toone Ending Title", height * 0.19, 170, "Royal Toone Theatre", true)
     this.creditText("Toone Ending Text", -height * 0.025, 132,
-      "Né dans les Marolles vers 1830.\nDans l’Îlot sacré depuis 1966.\n6, impasse Schuddeveld · Bruxelles", false)
+      "Born in the Marolles around 1830.\nIn the Îlot Sacré since 1966.\n6 Impasse Schuddeveld · Brussels", false)
     this.replayLabel = this.creditText("Toone Replay", -height * 0.28, 132, "", true)
     this.creditsAction = this.replayLabel.getSceneObject()
     this.credits.enabled = false
@@ -230,7 +230,7 @@ export class SpatialVisuals {
     if (this.credits.enabled !== visible) this.credits.enabled = visible
     if (this.creditsAction.enabled !== replayReady) {
       this.creditsAction.enabled = replayReady
-      this.replayLabel.text = desktop ? "Cliquez pour rejouer." : "Pincez les doigts pour rejouer."
+      this.replayLabel.text = desktop ? "Click to replay." : "Pinch your fingers to replay."
     }
   }
 

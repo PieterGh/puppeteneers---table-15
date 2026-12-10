@@ -32,10 +32,10 @@ interface Scan {
 
 const messages: Record<State, string> = {
   SEARCHING: "Pointez un mur devant vous.",
-  ANALYZING: "Observez la surface quelques instants.",
-  INSUFFICIENT_DATA: "Données insuffisantes. Regardez toute la zone.",
-  INVALID_SURFACE: "La surface est trop petite ou irrégulière.",
-  VALID_SURFACE: "Cette surface est compatible.\nPincez vos doigts pour faire apparaître le théâtre.",
+  ANALYZING: "Look at the surface for a few moments.",
+  INSUFFICIENT_DATA: "Not enough data. Look around the whole area.",
+  INVALID_SURFACE: "The surface is too small or uneven.",
+  VALID_SURFACE: "This surface is suitable.\nPinch your fingers to make the theater appear.",
   CONFIRMED: "",
 }
 
@@ -379,8 +379,8 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (this.failed) {
-      this.visuals.showText(this.desktopPreview ? "Analyse indisponible. Cliquez pour réessayer." :
-        "Analyse indisponible. Pincez pour réessayer.")
+      this.visuals.showText(this.desktopPreview ? "Scan unavailable. Click to try again." :
+        "Scan unavailable. Pinch to try again.")
       if (!this.desktopPreview) {
         this.updateHand()
         if (this.pinchStarted()) this.restartExperience()
@@ -388,7 +388,7 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (now < this.introUntil) {
-      this.visuals.showText("Un petit théâtre se cache peut-être\ndans les murs qui vous entourent.\nTrouvez une surface pour le faire apparaître.")
+      this.visuals.showText("A little theater may be hiding\nin the walls around you.\nFind a surface to make it appear.")
       return
     }
     if (this.phase === "INTRODUCTION") this.phase = "SURFACE_SEARCH"
@@ -411,12 +411,12 @@ export class TooneMilestone extends BaseScriptComponent {
     if (displayedFrame) this.visuals.showCandidate(displayedFrame, color, deltaTime)
     else this.visuals.preview.enabled = false
 
-    const message = this.desktopPreview && this.state === "SEARCHING" ? "Cliquez sur un mur de la pièce." :
-      this.desktopPreview && this.state === "VALID_SURFACE" ? "Cliquez dans le cadre vert." :
-      this.rejection === "tooNear" ? "Reculez légèrement." :
-      this.rejection === "tooFar" ? "Approchez-vous du mur." :
-      this.rejection === "orientation" ? "Choisissez une surface verticale." :
-      this.rejection === "obstacle" ? "Un relief dépasse du mur.\nChoisissez une zone dégagée." : messages[this.state]
+    const message = this.desktopPreview && this.state === "SEARCHING" ? "Click on a wall in the room." :
+      this.desktopPreview && this.state === "VALID_SURFACE" ? "Click inside the green frame." :
+      this.rejection === "tooNear" ? "Step back slightly." :
+      this.rejection === "tooFar" ? "Move closer to the wall." :
+      this.rejection === "orientation" ? "Choose a vertical surface." :
+      this.rejection === "obstacle" ? "Something sticks out of the wall.\nChoose a clear area." : messages[this.state]
     this.visuals.showText((this.simulated ? "Simulation\n" : "") + message)
   }
 
