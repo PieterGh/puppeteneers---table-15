@@ -16,6 +16,7 @@ metaInfo:
   lensName: Puppet Theater
   lensDescriptors:
     - AI_MUTATED
+    - GEN_AI_ICON
   lensApplicableContext:
     - live_camera
     - reply_camera
@@ -26,7 +27,7 @@ metaInfo:
   lensClientCompatibilities:
     - Spectacles
   platformBundlesEnabled: false
-  iconHash: ""
+  iconHash: 7889a252487a67cfa4f4174c352770be
   videoPreviewHash: ""
   localizationsHash: ""
   fromTemplateName: Spectacles
