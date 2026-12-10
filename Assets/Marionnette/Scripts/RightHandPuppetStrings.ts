@@ -445,20 +445,24 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal).uniformScale(arm)
 
     let theatreTopLocal = rigs[0].restTop
-    const eyePos = this.camera.getWorldPosition()
     for (const rig of rigs) {
       let top: vec3
       let base: quat
+      // Hand movements are always mapped as "your right = right", whichever way the puppet faces.
+      let moveBase: quat = null
       if (rig.follow) {
-        // Hangs from the hand: directly below the palm (a little in front), moving with it, facing you.
+        // Hangs from the hand: directly below the palm (a little in front), moving with it, facing the theatre.
         const fwd = look.uniformScale(this.floorForwardCm)
         top = new vec3(
           this.smoothPalm.x + fwd.x,
           this.smoothPalm.y - this.floorBelowHandCm + length * 0.98 + hop,
           this.smoothPalm.z + fwd.z
         )
-        const toEye = eyePos.sub(top)
-        base = quat.angleAxis(Math.atan2(toEye.x, toEye.z), vec3.up())
+        // It looks at the theatre (or straight ahead, away from you, before a theatre is up).
+        const target = showTheatre && theatre ? theatre.getTransform().getWorldPosition() : top.add(look.uniformScale(100))
+        const toTheatre = target.sub(top)
+        base = quat.angleAxis(Math.atan2(toTheatre.x, toTheatre.z), vec3.up())
+        moveBase = quat.angleAxis(Math.atan2(-look.x, -look.z), vec3.up())
       } else {
         const topLocal = rig.restTop.add(new vec3(lateral, vertical + hop, depthMove))
         if (showTheatre && rig === rigs[0]) theatreTopLocal = topLocal
@@ -467,13 +471,14 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       }
       const rot = base.multiply(localRot)
       rig.puppet.poserTringle(top, rot)
-      this.pullLimb(rig.puppet, "mainG", top, rot, base.multiplyVec3(thumbMove), dt)
-      this.pullLimb(rig.puppet, "mainD", top, rot, base.multiplyVec3(pinkyMove), dt)
+      const mover = moveBase ?? base
+      this.pullLimb(rig.puppet, "mainG", top, rot, mover.multiplyVec3(thumbMove), dt)
+      this.pullLimb(rig.puppet, "mainD", top, rot, mover.multiplyVec3(pinkyMove), dt)
     }
     if (showTheatre) this.capturePuppetAnchors(theatreTopLocal)
   }
 
-  /** The floor puppet stands on the floor below your hand (a little in front of it), facing you. */
+  /** The floor puppet stands on the floor below your hand (a little in front of it), facing the theatre. */
   private placeFloorStage(hand: HandPose) {
     const eye = this.camera.getWorldPosition()
     const look = this.userForward()
@@ -483,7 +488,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       : new vec3(eye.x + look.x * 45 + fwd.x, eye.y - 28 - this.floorBelowHandCm, eye.z + look.z * 45 + fwd.z)
     const tr = this.floorStage.getTransform()
     tr.setWorldPosition(at)
-    tr.setWorldRotation(quat.angleAxis(Math.atan2(-look.x, -look.z), vec3.up()))
+    // Rest pose (no hand yet): it faces away from you, towards where the theatre will be.
+    tr.setWorldRotation(quat.angleAxis(Math.atan2(look.x, look.z), vec3.up()))
   }
 
   private pullLimb(puppet: PantinToone, name: string, top: vec3, rot: quat, worldMove: vec3, dt: number) {
