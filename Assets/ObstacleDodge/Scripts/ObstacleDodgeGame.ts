@@ -84,7 +84,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
-    const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null
+    const live = phase === "PERFORMANCE" && state !== null
     if (phase !== this.lastPhase) {
       this.lastPhase = phase
       print("[Dodge] phase " + phase + " puppetState=" + (state !== null))
@@ -114,7 +114,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.clearObstacles()
       this.setHud(false)
     }
-    if (this.mode === "MENU" && !this.menuRoot.enabled) this.showMenu("PUPPET THEATRE")
+    if (this.mode === "MENU" && !this.menuRoot.enabled) {
+      this.showMenu("PUPPET THEATRE")
+    }
     if (this.mode !== "PLAYING") {
       if (this.mode === "GAME_OVER" || this.mode === "MENU") this.stepObstacles(dt, state, false)
       return
@@ -239,7 +241,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     const eye = this.camera.getWorldPosition()
     const back = this.camera.back
     const flat = new vec3(back.x, 0, back.z)
-    const dir = flat.length > 1e-3 ? flat.normalize().uniformScale(-1) : new vec3(0, 0, -1)
+    const dir = flat.length > 1e-3 ? flat.normalize() : new vec3(0, 0, -1)
     const right = dir.cross(vec3.up())
     const tr = obj.getTransform()
     tr.setWorldPosition(eye.add(dir.uniformScale(60)).add(right.uniformScale(side)).add(new vec3(0, down, 0)))
