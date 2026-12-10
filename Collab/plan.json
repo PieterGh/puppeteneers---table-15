@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "rev": 2,
+  "rev": 7,
   "ideas": [],
   "talk": [
     {
@@ -9,6 +9,20 @@
       "role": "system",
       "by": null,
       "text": "Pieter plans now."
+    },
+    {
+      "id": "c4bf08a3",
+      "ts": 1796920372622,
+      "role": "system",
+      "by": null,
+      "text": "Justdivine is the leader now and plans."
+    },
+    {
+      "id": "50290b85",
+      "ts": 1796920627757,
+      "role": "system",
+      "by": null,
+      "text": "Pieter is the leader now and plans."
     }
   ],
   "manager": {
