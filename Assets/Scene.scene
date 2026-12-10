@@ -1676,7 +1676,7 @@
   ScriptInputs:
     "":
       modele: !<reference.SceneObject> 78701e3f-90a5-481f-9d5d-4b79c1acecec
-      hauteurCm: !<float> 38.000000
+      hauteurCm: !<float> 33.000000
       gravite: !<float> 980.000000
       frequenceSimulation: !<float> 120.000000
       amortissement: 0.250000
@@ -2589,14 +2589,14 @@
     presentation: true
     useSemanticClassification: true
     diagnostics: true
-    showSurfaceDebug: true
     simulateWallInEditor: true
+    useTheatreModel: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
       theatreWidth: !<float> 120.000000
-      theatreHeight: !<float> 104.000000
+      theatreHeight: !<float> 90.000000
       theatreDepth: !<float> 60.000000
       revealDuration: !<float> 10.000000
       maximumInclination: !<float> 22.000000
@@ -2610,12 +2610,12 @@
       presentation: !<float> 0.000000
       useSemanticClassification: false
       diagnostics: false
-      showSurfaceDebug: false
       simulateWallInEditor: false
       tracking: !<reference.DeviceTracking> e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1
       material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
       performanceAudio: !<reference.AudioTrackAsset> a713b1b7-4931-4f53-9d3c-00b2a1ec39b5
       theatreModel: !<reference.ObjectPrefab> 91552ce3-e87d-4d7b-9644-bb660022c2b9
+      useTheatreModel: false
   ScriptTypes:
     "":
       {}
@@ -3668,7 +3668,7 @@
   ScriptInputs:
     "":
       modele: !<reference.SceneObject> b71de2f4-b457-4828-ab16-00c2372f2ab5
-      hauteurCm: !<float> 38.000000
+      hauteurCm: !<float> 33.000000
       gravite: !<float> 980.000000
       frequenceSimulation: !<float> 120.000000
       amortissement: 0.250000

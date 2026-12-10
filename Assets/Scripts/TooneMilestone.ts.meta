@@ -41,7 +41,6 @@
     previewMeshDeviation: false
     revealDuration: false
     samplingResolution: false
-    showSurfaceDebug: false
     simulateWallInEditor: false
     stabilityDuration: false
     theatreDepth: false
@@ -50,6 +49,7 @@
     theatreWidth: false
     tracking: false
     useSemanticClassification: false
+    useTheatreModel: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -74,12 +74,12 @@
       presentation: !<float> 0.000000
       useSemanticClassification: false
       diagnostics: false
-      showSurfaceDebug: false
       simulateWallInEditor: false
       tracking: !<reference.DeviceTracking> 00000000-0000-0000-0000-000000000000
       material: !<reference.Material> 00000000-0000-0000-0000-000000000000
       performanceAudio: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       theatreModel: !<reference.ObjectPrefab> 00000000-0000-0000-0000-000000000000
+      useTheatreModel: false
   ScriptTypes:
     -
       {}
@@ -99,9 +99,9 @@
     - '// @input float presentation {"hint":"0 = recessed, 1 = semi-recessed, 2 = wall-mounted"}'
     - '// @input bool useSemanticClassification {"hint":"Experimental World Query classifications. Geometry is used by default."}'
     - // @input bool diagnostics
-    - '// @input bool showSurfaceDebug {"hint":"Show technical surface outlines while scanning. Disabled for the theatre experience."}'
     - '// @input bool simulateWallInEditor {"hint":"Development fixture only. Leave off to use the walls of the Interactive Preview room."}'
     - // @input Component.DeviceTracking tracking
     - // @input Asset.Material material
     - // @input Asset.AudioTrackAsset performanceAudio
-    - '// @input Asset.ObjectPrefab theatreModel {"hint":"The theatre_toone model prefab. When set it replaces the procedural theatre: flush in the wall, with an occluder and moving curtains."}'
+    - '// @input Asset.ObjectPrefab theatreModel {"hint":"Optional: the theatre_toone model prefab. Leave empty to use the original procedural theatre."}'
+    - '// @input bool useTheatreModel {"hint":"Use the theatre_toone model above instead of the original procedural theatre. Off = original theatre."}'
