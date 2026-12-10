@@ -2013,6 +2013,8 @@
   ScriptInputsDefault:
     strength: true
     armStrength: true
+    fingerDeadzoneCm: true
+    fingerSmoothing: true
     moveStrength: true
     turnStrength: true
     jumpStrength: true
@@ -2029,6 +2031,8 @@
       toone: !<MappingBased.AssignableType_2> 934a2cf9-54dc-417e-a580-c66597998448
       strength: !<float> 1.000000
       armStrength: !<float> 3.000000
+      fingerDeadzoneCm: 0.700000
+      fingerSmoothing: !<float> 7.000000
       moveStrength: 1.200000
       turnStrength: !<float> 1.000000
       jumpStrength: !<float> 1.000000

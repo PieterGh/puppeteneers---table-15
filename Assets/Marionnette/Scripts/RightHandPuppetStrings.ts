@@ -30,6 +30,10 @@ class HandPose {
   yaw = 0
   roll = 0
   pitch = 0
+  /** Hand axes: fingers direction, towards the pinky side, and palm normal. */
+  f = new vec3(0, 0, -1)
+  r = new vec3(1, 0, 0)
+  n = new vec3(0, 1, 0)
 }
 
 class StringLine {
@@ -55,7 +59,15 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   @input
   @hint("Thumb and pinky strings: how far the puppet hands move per cm of finger movement (before master strength).")
-  armStrength: number = 3
+  armStrength: number = 2
+
+  @input
+  @hint("Finger movements smaller than this (cm) are ignored, so a resting hand does not shake the arms.")
+  fingerDeadzoneCm: number = 0.7
+
+  @input
+  @hint("How smooth the thumb and pinky are (lower = smoother and calmer, higher = more direct).")
+  fingerSmoothing: number = 7
 
   @input
   @hint("Palm string: how far the puppet travels across the stage per cm of hand movement (before master strength).")
@@ -108,6 +120,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private smoothThumb = vec3.zero()
   private smoothPinky = vec3.zero()
   private smoothed = false
+  private nSign = 1
+  private restThumbLocal = vec3.zero()
+  private restPinkyLocal = vec3.zero()
+  private thumbLocal = vec3.zero()
+  private pinkyLocal = vec3.zero()
   private jumpTime = -1
   private jumpCooldown = 0
   private lastPalmY = 0
@@ -184,6 +201,9 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       p.pitch = Math.asin(Math.max(-1, Math.min(1, f.y)))
       p.roll = Math.asin(Math.max(-1, Math.min(1, r.y)))
       p.yaw = Math.atan2(f.x, -f.z)
+      p.f = f
+      p.r = r
+      p.n = f.cross(r)
     }
     return p
   }
@@ -205,6 +225,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     p.roll = 0.25 * Math.sin(t * 0.8)
     p.pitch = 0.1 * Math.sin(t * 0.6)
     return p
+  }
+
+  /** Fingertip offset from the palm in the hand's own axes: x across, y palm up/down, z along the fingers. */
+  private fingerLocal(h: HandPose, tip: vec3): vec3 {
+    const d = tip.sub(h.palm)
+    return new vec3(d.dot(h.r), d.dot(h.n) * this.nSign, d.dot(h.f))
   }
 
   private userForward(): vec3 {
@@ -251,6 +277,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.yaw = this.roll = this.pitch = 0
       this.lastPalmY = hand.palm.y
       this.smoothed = false
+      this.nSign = hand.n.y >= 0 ? 1 : -1
+      this.restThumbLocal = this.fingerLocal(hand, hand.thumb)
+      this.restPinkyLocal = this.fingerLocal(hand, hand.pinky)
+      this.thumbLocal = this.restThumbLocal
+      this.pinkyLocal = this.restPinkyLocal
     }
 
     const k = 1 - Math.exp(-dt * this.responsiveness)
@@ -264,6 +295,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       this.smoothThumb = vec3.lerp(this.smoothThumb, hand.thumb, k)
       this.smoothPinky = vec3.lerp(this.smoothPinky, hand.pinky, k)
     }
+
+    // Fingers are measured inside the hand's own axes and smoothed more than the palm,
+    // so turning or moving the whole hand does not swing the arms and small tremors are ignored.
+    const kf = 1 - Math.exp(-dt * this.fingerSmoothing)
+    this.thumbLocal = vec3.lerp(this.thumbLocal, this.fingerLocal(hand, hand.thumb), kf)
+    this.pinkyLocal = vec3.lerp(this.pinkyLocal, this.fingerLocal(hand, hand.pinky), kf)
 
     const s = Math.max(0, this.strength)
 
@@ -316,8 +353,15 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
     // 3. Arms: thumb -> puppet left hand, pinky -> puppet right hand.
     const arm = this.armStrength * s
-    const thumbMove = toTheatre(this.smoothThumb.sub(this.smoothPalm).sub(this.rest.thumb.sub(this.rest.palm)))
-    const pinkyMove = toTheatre(this.smoothPinky.sub(this.smoothPalm).sub(this.rest.pinky.sub(this.rest.palm)))
+    const fingerMove = (now: vec3, rest: vec3) => {
+      const d = now.sub(rest)
+      const len = d.length
+      const eff = Math.max(0, len - this.fingerDeadzoneCm)
+      const out = len > 1e-4 ? d.uniformScale(eff / len) : vec3.zero()
+      return new vec3(out.x, out.y, -out.z) // palm flat: across = x, up/down = y, fingers forward = into the stage
+    }
+    const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal)
+    const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal)
     this.pullLimb("mainG", top, rot, anchorRot.multiplyVec3(thumbMove.uniformScale(arm)), dt)
     this.pullLimb("mainD", top, rot, anchorRot.multiplyVec3(pinkyMove.uniformScale(arm)), dt)
 

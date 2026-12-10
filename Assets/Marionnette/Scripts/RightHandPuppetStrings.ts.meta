@@ -31,6 +31,8 @@
   ScriptInputsHidden:
     armStrength: false
     demoInEditor: false
+    fingerDeadzoneCm: false
+    fingerSmoothing: false
     floorBelowEyesCm: false
     jumpSpeedCm: false
     jumpStrength: false
@@ -55,6 +57,8 @@
       toone: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
       strength: !<float> 1.000000
       armStrength: !<float> 3.000000
+      fingerDeadzoneCm: 0.700000
+      fingerSmoothing: !<float> 7.000000
       moveStrength: 1.200000
       turnStrength: !<float> 1.000000
       jumpStrength: !<float> 1.000000
@@ -73,7 +77,9 @@
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Strength (all adjustable)"}'
     - '// @input float strength = 1 {"hint":"Master strength. Multiplies every hand movement before it reaches the puppet. 1 = normal, 2 = twice as strong."}'
-    - '// @input float armStrength = 3 {"hint":"Thumb and pinky strings: how far the puppet hands move per cm of finger movement (before master strength)."}'
+    - '// @input float armStrength = 2 {"hint":"Thumb and pinky strings: how far the puppet hands move per cm of finger movement (before master strength)."}'
+    - '// @input float fingerDeadzoneCm = 0.7 {"hint":"Finger movements smaller than this (cm) are ignored, so a resting hand does not shake the arms."}'
+    - '// @input float fingerSmoothing = 7 {"hint":"How smooth the thumb and pinky are (lower = smoother and calmer, higher = more direct)."}'
     - '// @input float moveStrength = 1.2 {"hint":"Palm string: how far the puppet travels across the stage per cm of hand movement (before master strength)."}'
     - '// @input float turnStrength = 1 {"hint":"How strongly hand yaw, roll and pitch turn, tilt and lean the puppet (before master strength)."}'
     - '// @input float jumpStrength = 1 {"hint":"How high the puppet jumps when the hand is flicked upwards (before master strength)."}'
