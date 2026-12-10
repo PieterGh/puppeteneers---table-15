@@ -2022,6 +2022,7 @@
     responsiveness: true
     floorBelowEyesCm: true
     stringThicknessCm: true
+    debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
     {}
@@ -2041,6 +2042,7 @@
       floorBelowEyesCm: !<float> 150.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.120000
+      debugMode: false
       demoInEditor: true
   ScriptTypes:
     "":

@@ -103,6 +103,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   @hint("String thickness in cm.")
   stringThicknessCm: number = 0.12
 
+  @ui.separator
+  @ui.label("Testing")
+  @input
+  @hint("DEBUG: show the puppet and strings right away, 80 cm in front of you, without placing the theater. Works in Lens Studio and on Specs.")
+  debugMode: boolean = false
+
   @input
   @hint("Show a demo hand wave when no hand is tracked inside Lens Studio.")
   demoInEditor: boolean = true
@@ -132,6 +138,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private active = false
   private ceilingLocal: vec3[] = []
   private theatre: SceneObject = null
+  private debugStage: SceneObject = null
+  private debugPlaced = false
   private puppetObject: SceneObject = null
 
   onAwake() {
@@ -158,13 +166,33 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   // ---------------------------------------------------------------- activation
 
+  /** Debug stand-in for the theatre: same frame (floor, ceiling, +Z towards you), placed once in front of the viewer. */
+  private getDebugStage(): SceneObject {
+    if (!this.debugStage) {
+      this.debugStage = global.scene.createSceneObject("DebugStage")
+      this.debugStage.setParent(this.getSceneObject())
+    }
+    if (!this.debugPlaced) {
+      const look = this.userForward()
+      const eye = this.camera.getWorldPosition()
+      const tr = this.debugStage.getTransform()
+      tr.setWorldPosition(eye.add(look.uniformScale(80)).add(new vec3(0, -10, 0)))
+      tr.setWorldRotation(quat.angleAxis(Math.atan2(-look.x, -look.z), vec3.up()))
+      this.debugPlaced = true
+    }
+    return this.debugStage
+  }
+
   private setActive(on: boolean) {
     this.active = on
     if (this.puppetObject.enabled !== on) this.puppetObject.enabled = on
     for (const s of this.handStrings.concat(this.puppetStrings)) {
       for (const o of s.objects) o.enabled = false
     }
-    if (!on) this.rest = null
+    if (!on) {
+      this.rest = null
+      this.debugPlaced = false // next debug session is placed in front of you again
+    }
   }
 
   private stageFrame() {
@@ -247,8 +275,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     this.time += dt
 
     const phase = this.toone.getExperiencePhase()
-    const theatre = this.toone.getPlacedObject()
-    const show = phase === "PERFORMANCE" && theatre !== null
+    const placed = this.toone.getPlacedObject()
+    // The real theatre wins once it is up; in debug mode a stand-in stage floats in front of you.
+    const real = phase === "PERFORMANCE" && placed !== null ? placed : null
+    const theatre = real ?? (this.debugMode ? this.getDebugStage() : null)
+    const show = theatre !== null
     if (show !== this.active) this.setActive(show)
     if (!show) return
     this.theatre = theatre

@@ -30,6 +30,7 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     armStrength: false
+    debugMode: false
     demoInEditor: false
     fingerDeadzoneCm: false
     fingerSmoothing: false
@@ -67,6 +68,7 @@
       floorBelowEyesCm: !<float> 150.000000
       stringMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       stringThicknessCm: 0.120000
+      debugMode: false
       demoInEditor: true
   ScriptTypes:
     -
@@ -90,4 +92,7 @@
     - '// @input float floorBelowEyesCm = 150 {"hint":"Distance from the eyes down to the floor, in cm. Hand strings end there."}'
     - '// @input Asset.Material stringMaterial {"hint":"Material of the strings (light colour so they are visible on Specs)."}'
     - '// @input float stringThicknessCm = 0.12 {"hint":"String thickness in cm."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Testing"}'
+    - '// @input bool debugMode {"hint":"DEBUG: show the puppet and strings right away, 80 cm in front of you, without placing the theater. Works in Lens Studio and on Specs."}'
     - '// @input bool demoInEditor = true {"hint":"Show a demo hand wave when no hand is tracked inside Lens Studio."}'
