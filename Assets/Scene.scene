@@ -12,7 +12,6 @@
     - !<own> 2613991a-d638-4746-9d23-c1493a538106
     - !<own> c12295ae-564c-4eff-9ce6-6c7d9950cece
     - !<own> 796c55ed-68ac-4980-8d19-0acd7522ede7
-    - !<own> 5db3504d-bdc5-48e0-9192-b4eb53246fee
     - !<own> 843218c2-88ab-4274-a75c-93289388df7f
     - !<own> 8e2bdbe0-c5c0-4d9e-9972-668258100442
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
@@ -1353,31 +1352,6 @@
   BlendNormals: false
   BlendShapes:
     {}
-- !<ScriptComponent/45f54fb2-5687-4141-b56c-d70cde1d0968>
-  PrefabRemaps:
-    []
-  Name: FacadeDiscovery
-  Enabled: true
-  ScriptAsset: !<reference> bcb0adbc-cba3-45eb-877a-37d34492feb9
-  ScriptInputsDefault:
-    tileSize: true
-    staggerSeconds: true
-    generationPerFrame: true
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      placement: !<MappingBased.AssignableType_1> 934a2cf9-54dc-417e-a580-c66597998448
-      tilePrefab: !<reference.ObjectPrefab> f90124b3-b710-4084-b34e-609bf9af0119
-      tileSize: !<float> 40.000000
-      maxTiles: !<float> 40.000000
-      revealInterval: 0.080000
-      appearanceSeconds: 0.180000
-      staggerSeconds: 0.025000
-      generationPerFrame: !<float> 5.000000
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/46b79537-a269-46f1-9483-500d7a4170d6>
   PrefabRemaps:
     []
@@ -1599,21 +1573,6 @@
     - !<own> 3769fc73-7e54-4e1d-8168-9699540493ae
   Components:
     []
-- !<SceneObject/5db3504d-bdc5-48e0-9192-b4eb53246fee>
-  PrefabRemaps:
-    []
-  Name: Brussels Facade Discovery
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 45f54fb2-5687-4141-b56c-d70cde1d0968
 - !<RenderMeshVisual/5edaf3cf-298f-4b53-9a24-d56304ccd6e7>
   PrefabRemaps:
     []
@@ -2713,7 +2672,6 @@
     presentation: true
     useSemanticClassification: true
     diagnostics: true
-    showSurfaceDebug: true
     simulateWallInEditor: true
     performanceAudio: true
   ScriptTypesDefault:
@@ -2735,7 +2693,6 @@
       presentation: !<float> 0.000000
       useSemanticClassification: false
       diagnostics: false
-      showSurfaceDebug: false
       simulateWallInEditor: false
       tracking: !<reference.DeviceTracking> e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1
       material: !<reference.Material> 70d03593-c7b4-410a-ae5c-75cb82ee32dc
@@ -2988,7 +2945,6 @@
     floorBelowHandCm: true
     floorForwardCm: true
     stringThicknessCm: true
-    debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
     {}
@@ -3010,7 +2966,7 @@
       floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.120000
-      debugMode: false
+      debugMode: true
       demoInEditor: true
   ScriptTypes:
     "":

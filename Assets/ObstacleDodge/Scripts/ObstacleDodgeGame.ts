@@ -69,6 +69,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private score = 0
   private best = 0
   private hitFlash = 0
+  private lastPhase = ""
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => {
@@ -82,7 +83,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private update(dt: number) {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
-    const live = this.toone.getExperiencePhase() === "PERFORMANCE" && state !== null
+    const phase = this.toone.getExperiencePhase()
+    const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null
+    if (phase !== this.lastPhase) {
+      this.lastPhase = phase
+      print("[Dodge] phase " + phase + " puppetState=" + (state !== null))
+    }
     if (!live) {
       // Theatre not up (yet, or restarted): everything hidden, back to the menu next time.
       if (this.menuBuilt) {
@@ -93,7 +99,16 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       }
       return
     }
-    if (!this.menuBuilt) this.buildMenu()
+    if (!this.menuBuilt) {
+      try {
+        this.buildMenu()
+        print("[Dodge] menu built")
+      } catch (e) {
+        this.menuBuilt = false
+        print("[Dodge] menu build failed: " + e)
+        return
+      }
+    }
     if (this.world !== state.anchor) {
       this.world = state.anchor
       this.clearObstacles()
