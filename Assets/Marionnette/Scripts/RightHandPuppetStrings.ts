@@ -7,7 +7,7 @@
  *  - whole-hand move / turn / tilt -> the puppet walks across the stage, turns, leans and jumps
  *
  * Visuals: every hand string goes down to the floor, every puppet string goes up to the theatre ceiling.
- * The puppet only exists while the theatre is up (the PERFORMANCE phase of TooneMilestone).
+ * The puppet only exists while the theatre is up (from the THEATRE_REVEAL phase of TooneMilestone, when the curtains start to open).
  * In the Lens Studio preview there is no tracked hand, so a small demo wave drives the strings instead.
  */
 import {HandInputData} from "InteractionKit.lspkg/Providers/HandInputData/HandInputData"
@@ -306,7 +306,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const phase = this.toone.getExperiencePhase()
     const placed = this.toone.getPlacedObject()
     // The real theatre wins once it is up; in debug mode a stand-in stage floats in front of you.
-    const real = phase === "PERFORMANCE" && placed !== null ? placed : null
+    // The puppet is there from the moment the curtains start opening (THEATRE_REVEAL) and stays for the show.
+    const real = (phase === "THEATRE_REVEAL" || phase === "PERFORMANCE") && placed !== null ? placed : null
     const theatre = real ?? (this.debugMode ? this.getDebugStage() : null)
     const showTheatre = theatre !== null
 
