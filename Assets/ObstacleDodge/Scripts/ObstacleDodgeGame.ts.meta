@@ -30,6 +30,10 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     acceleration: false
+    birdMax: false
+    birdMin: false
+    birdPoints: false
+    birdsStartAfter: false
     dodgePoints: false
     jumpBonus: false
     obstacleMaterial: false
@@ -56,6 +60,10 @@
       spawnMax: 2.800000
       dodgePoints: !<float> 10.000000
       jumpBonus: !<float> 5.000000
+      birdPoints: !<float> 15.000000
+      birdsStartAfter: !<float> 8.000000
+      birdMin: 3.500000
+      birdMax: !<float> 7.000000
   ScriptTypes:
     -
       {}
@@ -69,3 +77,7 @@
     - '// @input float spawnMax = 2.8 {"hint":"Seconds between obstacles (max)."}'
     - '// @input float dodgePoints = 10 {"hint":"Points for each obstacle dodged (before the streak multiplier)."}'
     - '// @input float jumpBonus = 5 {"hint":"Extra points when the obstacle was jumped over."}'
+    - '// @input float birdPoints = 15 {"hint":"Points for each bird dodged (before the streak multiplier)."}'
+    - '// @input float birdsStartAfter = 8 {"hint":"Seconds before the first bird appears."}'
+    - '// @input float birdMin = 3.5 {"hint":"Seconds between birds (min)."}'
+    - '// @input float birdMax = 7 {"hint":"Seconds between birds (max)."}'

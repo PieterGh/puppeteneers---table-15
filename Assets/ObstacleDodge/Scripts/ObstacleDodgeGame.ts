@@ -5,6 +5,7 @@ import {RightHandPuppetStrings, TheatrePuppetState} from "../../Marionnette/Scri
 import {TooneMilestone} from "../../Scripts/TooneMilestone"
 import {Primitives} from "../../Scripts/SpatialMesh"
 import {OBSTACLE_SHAPES} from "./MedievalObstacleMeshes"
+import {BIRD_HEIGHT, BIRD_WIDTH, buildBird} from "./BirdMeshes"
 
 type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER"
 
@@ -12,9 +13,21 @@ type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER"
 const OBSTACLE_SIZE = 1.5
 /** The puppet jumps this much higher while the game runs, so the obstacles can be cleared. */
 const GAME_JUMP_SCALE = 1.8
+const POPUP_SECONDS = 1.1
+/** Popup text is scaled up so it reads from a distance. */
+const POPUP_SCALE = 2.2
 const BEST_KEY = "dodgeBestScore"
 /** Text size is in points; this turns it into a readable size in centimetres. */
 const TEXT_SCALE = 1
+
+class Popup {
+  object: SceneObject
+  text: Text
+  age = 99
+  x = 0
+  y = 0
+  z = 0
+}
 
 class Obstacle {
   object: SceneObject
@@ -25,6 +38,11 @@ class Obstacle {
   /** The puppet was in the air while overlapping this obstacle. */
   jumped = false
   passed = false
+  /** Birds fly at head height: do not jump into them. */
+  bird = false
+  y = 0
+  flap = 0
+  frame = 0
 }
 
 /**
@@ -33,7 +51,9 @@ class Obstacle {
  * (same depth as the theatre front), so they never cover the stage.
  * Medieval obstacles (barrels, stone walls, spike fences, hay bales, banners) slide across the
  * stage from right to left. Jump over them (flick the hand up) or step aside.
- * Score: survival time + points per obstacle dodged, a bonus for jumping it, and a streak multiplier.
+ * Birds cross the sky at head height: jumping into one hurts, so time your jumps (or stay low).
+ * Score: only dodges count. Points per obstacle or bird dodged, a bonus for jumping an obstacle,
+ * and a streak multiplier. A floating "+points" shows above the puppet each time you score.
  */
 @component
 export class ObstacleDodgeGame extends BaseScriptComponent {
@@ -73,6 +93,22 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   @hint("Extra points when the obstacle was jumped over.")
   jumpBonus: number = 5
 
+  @input
+  @hint("Points for each bird dodged (before the streak multiplier).")
+  birdPoints: number = 15
+
+  @input
+  @hint("Seconds before the first bird appears.")
+  birdsStartAfter: number = 8
+
+  @input
+  @hint("Seconds between birds (min).")
+  birdMin: number = 3.5
+
+  @input
+  @hint("Seconds between birds (max).")
+  birdMax: number = 7
+
   private mode: Mode = "MENU"
   private menuRoot: SceneObject = null
   private menuTitle: Text = null
@@ -89,7 +125,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private elapsed = 0
   private speed = 24
   private score = 0
-  private survival = 0
+  private birdTimer = 0
+  private popups: Popup[] = []
+  private birdMeshes: RenderMesh[] = []
   private streak = 0
   private dodged = 0
   private best = 0
@@ -141,24 +179,31 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.mode = "MENU"
       this.showMenu("PUPPET THEATRE", "Choose a mode")
     }
+    this.updatePopups(dt)
     if (this.mode !== "PLAYING") {
       if (this.mode === "GAME_OVER" || this.mode === "MENU") this.stepObstacles(dt, state, false)
       return
     }
     this.elapsed += dt
     this.speed = this.startSpeed + this.acceleration * this.elapsed
-    this.survival += dt * 5
     this.spawnTimer -= dt
     if (this.spawnTimer <= 0) {
       this.spawn(state)
       const f = Math.max(0.45, 1 - this.elapsed / 90)
       this.spawnTimer = (this.spawnMin + Math.random() * (this.spawnMax - this.spawnMin)) * f
     }
+    if (this.elapsed > this.birdsStartAfter) {
+      this.birdTimer -= dt
+      if (this.birdTimer <= 0) {
+        this.spawnBird(state)
+        this.birdTimer = (this.birdMin + Math.random() * (this.birdMax - this.birdMin)) * Math.max(0.6, 1 - this.elapsed / 120)
+      }
+    }
     if (this.stepObstacles(dt, state, true)) {
       this.gameOver()
       return
     }
-    this.score = Math.floor(this.survival) + this.dodgedPoints
+    this.score = this.dodgedPoints
     this.updateScoreText()
   }
 
@@ -177,20 +222,38 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     let hit = false
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const o = this.obstacles[i]
-      o.x -= this.speed * dt
+      o.x -= this.speed * (o.bird ? 1.15 : 1) * dt
+      if (o.bird) {
+        o.flap += dt
+        const frame = Math.floor(o.flap / 0.13) % 2
+        if (frame !== o.frame) {
+          o.frame = frame
+          o.visual.mesh = this.getBirdMesh(frame as 0 | 1)
+        }
+      }
       const tr = o.object.getTransform()
       const p = tr.getLocalPosition()
       tr.setLocalPosition(new vec3(o.x, p.y, p.z))
       if (collide) {
         const overlapX = Math.abs(o.x - state.top.x) < o.width / 2 + puppetHalf
-        if (overlapX && feet < state.stage.floor + o.height) hit = true
-        if (overlapX && airborne) o.jumped = true
+        if (o.bird) {
+          // The bird hits the head and hat region of the puppet.
+          const headTop = feet + state.length * 0.82
+          const headBottom = feet + state.length * 0.55
+          if (overlapX && o.y - o.height / 2 < headTop && o.y + o.height / 2 > headBottom) hit = true
+        } else {
+          if (overlapX && feet < state.stage.floor + o.height) hit = true
+          if (overlapX && airborne) o.jumped = true
+        }
         if (!o.passed && o.x + o.width / 2 < state.top.x - puppetHalf) {
           o.passed = true
           this.streak++
           this.dodged++
-          const pts = (this.dodgePoints + (o.jumped ? this.jumpBonus : 0)) * this.multiplier()
+          const mult = this.multiplier()
+          const base = o.bird ? this.birdPoints : this.dodgePoints + (o.jumped ? this.jumpBonus : 0)
+          const pts = base * mult
           this.dodgedPoints += pts
+          this.showPopup(state, "+" + pts + (mult > 1 ? "  x" + mult : ""), o.bird ? "BIRD" : o.jumped ? "JUMP" : "", o.bird || o.jumped)
         }
       }
       if (o.x < left) {
@@ -213,6 +276,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     o.x = state.stage.width / 2 + 4
     o.jumped = false
     o.passed = false
+    o.bird = false
     o.object.setParent(this.world)
     o.object.enabled = true
     const tr = o.object.getTransform()
@@ -220,6 +284,90 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     // Meshes sit on y = 0; the stage floor is the origin plane.
     tr.setLocalPosition(new vec3(o.x, state.stage.floor, state.stage.z))
     this.obstacles.push(o)
+  }
+
+  private spawnBird(state: TheatrePuppetState) {
+    const o = this.pool.pop() ?? this.makeObstacle()
+    const scale = 1.5
+    o.bird = true
+    o.jumped = false
+    o.passed = false
+    o.flap = 0
+    o.frame = 0
+    o.width = BIRD_WIDTH * scale
+    o.height = BIRD_HEIGHT * scale
+    o.visual.mesh = this.getBirdMesh(0)
+    o.x = state.stage.width / 2 + 4
+    // Just above a standing puppet's hat; some fly higher and only catch big jumps.
+    const offset = Math.random() < 0.7 ? 4 : 11
+    o.y = Math.min(state.stage.floor + state.length * 0.82 + offset, state.stage.ceiling - 4)
+    o.object.setParent(this.world)
+    o.object.enabled = true
+    const tr = o.object.getTransform()
+    tr.setLocalScale(new vec3(scale, scale, scale))
+    tr.setLocalPosition(new vec3(o.x, o.y, state.stage.z))
+    this.obstacles.push(o)
+  }
+
+  private getBirdMesh(pose: 0 | 1): RenderMesh {
+    if (!this.birdMeshes[pose]) {
+      const prim = new Primitives()
+      buildBird(prim, pose)
+      const holder = global.scene.createSceneObject("DodgeMeshBuilder")
+      const visual = holder.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      prim.render(visual)
+      this.birdMeshes[pose] = visual.mesh
+      holder.destroy()
+    }
+    return this.birdMeshes[pose]
+  }
+
+  // ------------------------------------------------------------------ score popups above the puppet
+
+  private showPopup(state: TheatrePuppetState, main: string, tag: string, special: boolean) {
+    let p = this.popups.find((q) => q.age >= POPUP_SECONDS)
+    if (!p) {
+      p = new Popup()
+      p.object = global.scene.createSceneObject("DodgePopup")
+      p.text = p.object.createComponent("Component.Text") as Text
+      p.text.size = 110
+      p.text.horizontalAlignment = HorizontalAlignment.Center
+      p.text.verticalAlignment = VerticalAlignment.Center
+      try {
+        p.text.outlineSettings.enabled = true
+        p.text.outlineSettings.size = 0.25
+        p.text.outlineSettings.fill.color = new vec4(0, 0, 0, 1)
+      } catch (e) {}
+      this.popups.push(p)
+    }
+    p.object.setParent(this.world)
+    p.text.text = tag ? main + "\n" + tag : main
+    p.text.textFill.color = special ? new vec4(0.45, 0.95, 1, 1) : new vec4(1, 0.85, 0.25, 1)
+    const feet = Math.max(state.stage.floor, state.top.y - state.length * 0.98)
+    p.x = state.top.x
+    p.y = feet + state.length * 0.82 + 7
+    p.z = state.stage.z + 8
+    p.age = 0
+    p.object.enabled = true
+    p.object.getTransform().setLocalPosition(new vec3(p.x, p.y, p.z))
+  }
+
+  private updatePopups(dt: number) {
+    for (const p of this.popups) {
+      if (p.age >= POPUP_SECONDS) continue
+      p.age += dt
+      if (p.age >= POPUP_SECONDS) {
+        p.object.enabled = false
+        continue
+      }
+      const t = p.age / POPUP_SECONDS
+      // Pops in, floats up, fades out over the last 40 %.
+      const pop = POPUP_SCALE * (t < 0.15 ? 0.6 + (t / 0.15) * 0.6 : 1.2 - Math.min(0.2, (t - 0.15) * 0.5))
+      p.object.getTransform().setLocalPosition(new vec3(p.x, p.y + t * 12, p.z))
+      p.object.getTransform().setLocalScale(new vec3(pop, pop, pop))
+      const c = p.text.textFill.color
+      p.text.textFill.color = new vec4(c.r, c.g, c.b, t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4)
+    }
   }
 
   private getMesh(kind: number): RenderMesh {
@@ -243,6 +391,13 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     return o
   }
 
+  private hidePopups() {
+    for (const p of this.popups) {
+      p.age = 99
+      p.object.enabled = false
+    }
+  }
+
   private clearObstacles() {
     for (const o of this.obstacles) {
       o.object.enabled = false
@@ -260,8 +415,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.menuButton.enabled = true
     this.scoreRoot.enabled = true
     this.clearObstacles()
+    this.hidePopups()
     this.elapsed = 0
-    this.survival = 0
+    this.birdTimer = 0
     this.dodgedPoints = 0
     this.score = 0
     this.streak = 0
@@ -292,7 +448,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.updateScoreText()
     this.showMenu(
       "GAME OVER",
-      "Score " + this.score + (record ? "  NEW BEST!" : "  (best " + this.best + ")") + "\n" + this.dodged + " obstacles dodged"
+      "Score " + this.score + (record ? "  NEW BEST!" : "  (best " + this.best + ")") + "\n" + this.dodged + " dodged"
     )
   }
 
@@ -309,6 +465,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.menuButton.enabled = false
     this.scoreRoot.enabled = false
     this.clearObstacles()
+    this.hidePopups()
   }
 
   private updateScoreText() {

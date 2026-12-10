@@ -1991,6 +1991,10 @@
     spawnMax: true
     dodgePoints: true
     jumpBonus: true
+    birdPoints: true
+    birdsStartAfter: true
+    birdMin: true
+    birdMax: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -2004,6 +2008,10 @@
       spawnMax: 2.800000
       dodgePoints: !<float> 10.000000
       jumpBonus: !<float> 5.000000
+      birdPoints: !<float> 15.000000
+      birdsStartAfter: !<float> 8.000000
+      birdMin: 3.500000
+      birdMax: !<float> 7.000000
   ScriptTypes:
     "":
       {}
