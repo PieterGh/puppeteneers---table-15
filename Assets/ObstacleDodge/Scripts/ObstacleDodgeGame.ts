@@ -14,6 +14,11 @@ const OBSTACLE_SIZE = 1.5
 /** The puppet jumps this much higher while the game runs, so the obstacles can be cleared. */
 const GAME_JUMP_SCALE = 1.8
 const POPUP_SECONDS = 1.1
+/** Seconds the scene freezes on a hit, with debris flying, before the game-over menu shows. */
+const HIT_FX_SECONDS = 1.3
+const DEBRIS_SECONDS = 1.2
+const DEBRIS_COUNT = 22
+const DEBRIS_COLORS: [number, number, number, number][] = [[0.95, 0.2, 0.15, 1], [1, 0.8, 0.2, 1], [0.95, 0.95, 0.9, 1]]
 /** Popup text is scaled up so it reads from a distance. */
 const POPUP_SCALE = 2.2
 const BEST_KEY = "dodgeBestScore"
@@ -24,9 +29,24 @@ class Popup {
   object: SceneObject
   text: Text
   age = 99
+  duration = 1
+  scale = 1
+  rise = 12
+  shake = 0
   x = 0
   y = 0
   z = 0
+}
+
+class Debris {
+  object: SceneObject
+  visual: RenderMeshVisual
+  v = vec3.zero()
+  pos = vec3.zero()
+  spin = vec3.zero()
+  rot = vec3.zero()
+  size = 1
+  age = 99
 }
 
 class Obstacle {
@@ -126,6 +146,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private speed = 24
   private score = 0
   private birdTimer = 0
+  private fxTimer = 0
+  private pendingMenu: {title: string; sub: string} | null = null
+  private hitObstacle: Obstacle = null
+  private hitShake = 0
+  private debris: Debris[] = []
+  private debrisMeshes: RenderMesh[] = []
   private popups: Popup[] = []
   private birdMeshes: RenderMesh[] = []
   private streak = 0
@@ -180,6 +206,11 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.showMenu("PUPPET THEATRE", "Choose a mode")
     }
     this.updatePopups(dt)
+    this.updateDebris(dt, state)
+    if (this.mode === "GAME_OVER" && this.fxTimer > 0) {
+      this.updateHitFx(dt)
+      return
+    }
     if (this.mode !== "PLAYING") {
       if (this.mode === "GAME_OVER" || this.mode === "MENU") this.stepObstacles(dt, state, false)
       return
@@ -200,7 +231,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       }
     }
     if (this.stepObstacles(dt, state, true)) {
-      this.gameOver()
+      this.gameOver(state)
       return
     }
     this.score = this.dodgedPoints
@@ -240,9 +271,15 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
           // The bird hits the head and hat region of the puppet.
           const headTop = feet + state.length * 0.82
           const headBottom = feet + state.length * 0.55
-          if (overlapX && o.y - o.height / 2 < headTop && o.y + o.height / 2 > headBottom) hit = true
+          if (overlapX && o.y - o.height / 2 < headTop && o.y + o.height / 2 > headBottom) {
+            hit = true
+            this.hitObstacle = o
+          }
         } else {
-          if (overlapX && feet < state.stage.floor + o.height) hit = true
+          if (overlapX && feet < state.stage.floor + o.height) {
+            hit = true
+            this.hitObstacle = o
+          }
           if (overlapX && airborne) o.jumped = true
         }
         if (!o.passed && o.x + o.width / 2 < state.top.x - puppetHalf) {
@@ -324,8 +361,11 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   // ------------------------------------------------------------------ score popups above the puppet
 
-  private showPopup(state: TheatrePuppetState, main: string, tag: string, special: boolean) {
-    let p = this.popups.find((q) => q.age >= POPUP_SECONDS)
+  private showPopup(
+    state: TheatrePuppetState, main: string, tag: string, special: boolean,
+    opts: {color?: vec4; duration?: number; scale?: number; rise?: number; shake?: number; offsetY?: number} = {}
+  ) {
+    let p = this.popups.find((q) => q.age >= q.duration)
     if (!p) {
       p = new Popup()
       p.object = global.scene.createSceneObject("DodgePopup")
@@ -335,17 +375,21 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       p.text.verticalAlignment = VerticalAlignment.Center
       try {
         p.text.outlineSettings.enabled = true
-        p.text.outlineSettings.size = 0.25
+        p.text.outlineSettings.size = 0.12
         p.text.outlineSettings.fill.color = new vec4(0, 0, 0, 1)
       } catch (e) {}
       this.popups.push(p)
     }
     p.object.setParent(this.world)
     p.text.text = tag ? main + "\n" + tag : main
-    p.text.textFill.color = special ? new vec4(0.45, 0.95, 1, 1) : new vec4(1, 0.85, 0.25, 1)
+    p.text.textFill.color = opts.color ?? (special ? new vec4(0.45, 0.95, 1, 1) : new vec4(1, 0.85, 0.25, 1))
+    p.duration = opts.duration ?? POPUP_SECONDS
+    p.scale = opts.scale ?? 1
+    p.rise = opts.rise ?? 12
+    p.shake = opts.shake ?? 0
     const feet = Math.max(state.stage.floor, state.top.y - state.length * 0.98)
     p.x = state.top.x
-    p.y = feet + state.length * 0.82 + 7
+    p.y = feet + state.length * 0.82 + 7 + (opts.offsetY ?? 0)
     p.z = state.stage.z + 8
     p.age = 0
     p.object.enabled = true
@@ -354,16 +398,16 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   private updatePopups(dt: number) {
     for (const p of this.popups) {
-      if (p.age >= POPUP_SECONDS) continue
+      if (p.age >= p.duration) continue
       p.age += dt
-      if (p.age >= POPUP_SECONDS) {
+      if (p.age >= p.duration) {
         p.object.enabled = false
         continue
       }
-      const t = p.age / POPUP_SECONDS
+      const t = p.age / p.duration
       // Pops in, floats up, fades out over the last 40 %.
-      const pop = POPUP_SCALE * (t < 0.15 ? 0.6 + (t / 0.15) * 0.6 : 1.2 - Math.min(0.2, (t - 0.15) * 0.5))
-      p.object.getTransform().setLocalPosition(new vec3(p.x, p.y + t * 12, p.z))
+      const pop = POPUP_SCALE * p.scale * (t < 0.15 ? 0.6 + (t / 0.15) * 0.6 : 1.2 - Math.min(0.2, (t - 0.15) * 0.5))
+      p.object.getTransform().setLocalPosition(new vec3(p.x + Math.sin(p.age * 55) * p.shake * (1 - t), p.y + t * p.rise, p.z))
       p.object.getTransform().setLocalScale(new vec3(pop, pop, pop))
       const c = p.text.textFill.color
       p.text.textFill.color = new vec4(c.r, c.g, c.b, t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4)
@@ -392,6 +436,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private hidePopups() {
+    this.hideDebris()
+    this.fxTimer = 0
+    this.pendingMenu = null
     for (const p of this.popups) {
       p.age = 99
       p.object.enabled = false
@@ -416,6 +463,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.scoreRoot.enabled = true
     this.clearObstacles()
     this.hidePopups()
+    this.scoreText.textFill.color = new vec4(1, 1, 1, 1)
     this.elapsed = 0
     this.birdTimer = 0
     this.dodgedPoints = 0
@@ -436,7 +484,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.clearObstacles()
   }
 
-  private gameOver() {
+  private gameOver(state: TheatrePuppetState) {
     this.mode = "GAME_OVER"
     this.strings.jumpScale = 1
     const record = this.score > this.best
@@ -446,10 +494,119 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
     this.scoreRoot.enabled = true
     this.updateScoreText()
-    this.showMenu(
-      "GAME OVER",
-      "Score " + this.score + (record ? "  NEW BEST!" : "  (best " + this.best + ")") + "\n" + this.dodged + " dodged"
-    )
+    // Freeze, burst, shake, and only then show the menu.
+    this.pendingMenu = {
+      title: "GAME OVER",
+      sub: "Score " + this.score + (record ? "  NEW BEST!" : "  (best " + this.best + ")") + "\n" + this.dodged + " dodged",
+    }
+    this.fxTimer = HIT_FX_SECONDS
+    this.hitShake = 0
+    this.startHitFx(state)
+  }
+
+  private startHitFx(state: TheatrePuppetState) {
+    const o = this.hitObstacle
+    const feet = Math.max(state.stage.floor, state.top.y - state.length * 0.98)
+    const hitX = o ? o.x : state.top.x
+    const hitY = o ? (o.bird ? o.y : state.stage.floor + o.height * 0.6) : feet + 10
+    this.burst(state, hitX, hitY, o && o.bird)
+    this.showPopup(state, "OUCH!", "", false, {color: new vec4(1, 0.2, 0.15, 1), duration: 1.5, scale: 2, rise: 6, shake: 1.2})
+    if (this.streak >= 3) {
+      this.showPopup(state, "STREAK LOST", "x" + this.streak, false, {color: new vec4(0.8, 0.8, 0.85, 1), duration: 1.5, scale: 1.4, rise: -4, shake: 0, offsetY: -16})
+    }
+    this.scoreText.textFill.color = new vec4(1, 0.25, 0.2, 1)
+  }
+
+  /** Runs while the scene is frozen after a hit: the obstacle that hit you shakes, then the menu appears. */
+  private updateHitFx(dt: number) {
+    this.fxTimer -= dt
+    this.hitShake += dt
+    const o = this.hitObstacle
+    if (o && o.object.enabled) {
+      const k = Math.max(0, this.fxTimer / HIT_FX_SECONDS)
+      const tr = o.object.getTransform()
+      const p = tr.getLocalPosition()
+      tr.setLocalPosition(new vec3(o.x + Math.sin(this.hitShake * 70) * 0.7 * k, p.y, p.z))
+    }
+    if (this.fxTimer <= 0 && this.pendingMenu) {
+      this.scoreText.textFill.color = new vec4(1, 1, 1, 1)
+      this.showMenu(this.pendingMenu.title, this.pendingMenu.sub)
+      this.pendingMenu = null
+      this.hitObstacle = null
+    }
+  }
+
+  // ------------------------------------------------------------------ hit burst (debris / feathers)
+
+  private getDebrisMesh(i: number): RenderMesh {
+    if (!this.debrisMeshes[i]) {
+      const prim = new Primitives()
+      prim.box(0, 0, 0, 1, 1, 1, DEBRIS_COLORS[i])
+      const holder = global.scene.createSceneObject("DodgeMeshBuilder")
+      const visual = holder.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      prim.render(visual)
+      this.debrisMeshes[i] = visual.mesh
+      holder.destroy()
+    }
+    return this.debrisMeshes[i]
+  }
+
+  private burst(state: TheatrePuppetState, x: number, y: number, feathers: boolean) {
+    for (let i = 0; i < DEBRIS_COUNT; i++) {
+      let d = this.debris.find((q) => q.age >= DEBRIS_SECONDS)
+      if (!d) {
+        d = new Debris()
+        d.object = global.scene.createSceneObject("DodgeDebris")
+        d.visual = d.object.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+        d.visual.mainMaterial = this.obstacleMaterial
+        this.debris.push(d)
+      }
+      // Birds burst into dark feathers' colours: reuse the white/gold pieces for sparks, red for impact.
+      d.visual.mesh = this.getDebrisMesh(feathers ? 2 : i % DEBRIS_COLORS.length)
+      d.object.setParent(this.world)
+      d.object.enabled = true
+      d.age = 0
+      d.size = 1.6 + Math.random() * 1.8
+      d.pos = new vec3(x, y, state.stage.z)
+      const a = Math.random() * Math.PI * 2
+      const speed = 25 + Math.random() * 45
+      d.v = new vec3(Math.cos(a) * speed, 25 + Math.random() * 55, Math.sin(a) * speed * 0.5)
+      d.spin = new vec3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14)
+      d.rot = vec3.zero()
+      d.object.getTransform().setLocalPosition(d.pos)
+    }
+  }
+
+  private updateDebris(dt: number, state: TheatrePuppetState) {
+    for (const d of this.debris) {
+      if (d.age >= DEBRIS_SECONDS) continue
+      d.age += dt
+      if (d.age >= DEBRIS_SECONDS) {
+        d.object.enabled = false
+        continue
+      }
+      d.v = new vec3(d.v.x, d.v.y - 120 * dt, d.v.z)
+      d.pos = d.pos.add(d.v.uniformScale(dt))
+      if (d.pos.y < state.stage.floor + 0.4) {
+        d.pos = new vec3(d.pos.x, state.stage.floor + 0.4, d.pos.z)
+        d.v = new vec3(d.v.x * 0.6, -d.v.y * 0.35, d.v.z * 0.6)
+      }
+      d.rot = d.rot.add(d.spin.uniformScale(dt))
+      const tr = d.object.getTransform()
+      tr.setLocalPosition(d.pos)
+      tr.setLocalRotation(quat.fromEulerVec(d.rot))
+      // Shrinks away over the last 40 %.
+      const t = d.age / DEBRIS_SECONDS
+      const sc = d.size * (t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4)
+      tr.setLocalScale(new vec3(sc, sc, sc))
+    }
+  }
+
+  private hideDebris() {
+    for (const d of this.debris) {
+      d.age = 99
+      d.object.enabled = false
+    }
   }
 
   private showMenu(title: string, sub: string) {
