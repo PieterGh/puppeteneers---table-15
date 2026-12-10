@@ -255,10 +255,10 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     return p
   }
 
-  /** Fingertip offset from the palm in the hand's own axes: x across, y palm up/down, z along the fingers. */
+  /** Fingertip offset from the palm: x across the hand, y straight up/down in the world, z along the fingers. */
   private fingerLocal(h: HandPose, tip: vec3): vec3 {
     const d = tip.sub(h.palm)
-    return new vec3(d.dot(h.r), d.dot(h.n) * this.nSign, d.dot(h.f))
+    return new vec3(d.dot(h.r), d.y, d.dot(h.f))
   }
 
   private userForward(): vec3 {
@@ -389,7 +389,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       const len = d.length
       const eff = Math.max(0, len - this.fingerDeadzoneCm)
       const out = len > 1e-4 ? d.uniformScale(eff / len) : vec3.zero()
-      return new vec3(out.x, out.y, -out.z) // palm flat: across = x, up/down = y, fingers forward = into the stage
+      return new vec3(out.x, out.y, 0) // across = sideways, up/down = up/down; curling moves the tip back and forth, so forward/back is ignored
     }
     const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal)
     const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal)
