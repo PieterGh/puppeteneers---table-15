@@ -2,6 +2,7 @@ import { lensVector, MockWall } from "./SurfaceDetector"
 import { add, dot, point, scale, subtract, WallFrame } from "./SurfaceValidator"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { TheatreController } from "./TheatreController"
+import { BUILD_VERSION } from "./BuildVersion"
 
 type WallSection = [left: number, right: number, bottom: number, top: number]
 
@@ -49,6 +50,19 @@ export class SpatialVisuals {
     this.theatre = child(parent, "Toone Theatre")
     this.theatre.enabled = false
     this.stage = new TheatreController(this.theatre, camera, material, width, height, depth, revealDuration, performanceAudio, theatreModel)
+
+    // Small version label just under the theatre, so you can tell which build is running.
+    const modelScale = Math.min(width / 200, height / 174)
+    const bottom = theatreModel ? -87 * modelScale : -height / 2
+    const versionObject = child(this.theatre, "Toone Version")
+    versionObject.getTransform().setLocalPosition(new vec3(0, bottom - 4, 1))
+    const version = versionObject.createComponent("Component.Text")
+    version.text = BUILD_VERSION
+    version.size = 40
+    version.layoutRect = Rect.create(-width * 0.5, width * 0.5, -2.5, 2.5)
+    version.horizontalAlignment = HorizontalAlignment.Center
+    version.horizontalOverflow = HorizontalOverflow.Shrink
+    version.textFill.color = new vec4(0.92, 0.88, 0.78, 1)
 
     this.credits = child(this.theatre, "Toone Cultural Ending")
     this.credits.getTransform().setLocalPosition(new vec3(0, 0, 2))
