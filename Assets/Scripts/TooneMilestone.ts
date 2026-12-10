@@ -117,6 +117,20 @@ export class TooneMilestone extends BaseScriptComponent {
   private nextSample = 0
   private lastTick = 0
   private introUntil = 0
+  private facadeAttached = false
+  private facadeReady = false
+  private facadeHit: { hit: SurfaceHit | null; time: number } | null = null
+  private lockedFacadeFrame: WallFrame | null = null
+
+  registerFacadeDiscovery(): void { this.facadeAttached = true }
+  getFacadeObservation() { return this.facadeHit }
+  getFacadeSession(): number { return this.experienceStartedAt }
+  getFacadeReservation(): WallFrame | null { return this.lockedFacadeFrame }
+  reportFacadeVisible(count: number): void {
+    if (count < 3 || this.facadeReady) return
+    this.facadeReady = true
+    if (this.state === "CONFIRMED" && this.tracked) this.visuals.theatre.enabled = true
+  }
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.start())
@@ -282,12 +296,12 @@ export class TooneMilestone extends BaseScriptComponent {
   }
 
   getPlacedObject(): SceneObject | null {
-    return this.state === "CONFIRMED" ? this.visuals.theatre : null
+    return this.state === "CONFIRMED" && (!this.facadeAttached || this.facadeReady) ? this.visuals.theatre : null
   }
 
   confirm(): boolean {
     if ((!this.tracked && !this.simulated) || this.state !== "CONFIRMED" ||
-        this.phase !== "PLACEMENT_CONFIRMATION") return false
+        this.phase !== "PLACEMENT_CONFIRMATION" || (this.facadeAttached && !this.facadeReady)) return false
     this.phase = "THEATRE_REVEAL"
     this.placementStartedAt = getTime()
     this.visuals.showText("")
@@ -316,8 +330,14 @@ export class TooneMilestone extends BaseScriptComponent {
         this.scan.samples.some((sample) => sample.kind === "obstacle")) return false
 
     const placement = this.scan.fittedFrame ?? this.scan.frame
+    this.lockedFacadeFrame = {
+      center: {...placement.center}, normal: {...placement.normal}, right: {...placement.right}, up: {...placement.up},
+    }
+    // Re-evaluate the surrounding visible tiles after reserving the final strict footprint.
+    if (this.facadeAttached) this.facadeReady = false
 
     this.visuals.place(placement)
+    this.visuals.theatre.enabled = !this.facadeAttached
     this.state = "CONFIRMED"
     this.phase = "PLACEMENT_CONFIRMATION"
     this.placementStartedAt = now
@@ -342,7 +362,7 @@ export class TooneMilestone extends BaseScriptComponent {
       if (tracked) this.startQueries()
       else this.detector.stop()
       if (!tracked) this.visuals.setPerformancePaused(true)
-      this.visuals.theatre.enabled = tracked
+      this.visuals.theatre.enabled = tracked && (!this.facadeAttached || this.facadeReady)
       if (tracked) this.visuals.setPerformancePaused(false)
       return
     }
@@ -370,6 +390,9 @@ export class TooneMilestone extends BaseScriptComponent {
         (this.phase !== "EXPERIENCE_END" && this.phase !== "ERROR")) return false
 
     this.visuals.resetExperience()
+    this.facadeReady = false
+    this.facadeHit = null
+    this.lockedFacadeFrame = null
     this.detector.stop()
     this.hand = null
     this.previewPointer = null
@@ -424,6 +447,8 @@ export class TooneMilestone extends BaseScriptComponent {
       return
     }
     if (now < this.introUntil) {
+      const introRay = this.aim()
+      if (introRay) this.stepQueries(introRay, now)
       this.visuals.showText("A little theatre hides in your walls\nLook slowly around to discover it")
       return
     }
@@ -460,6 +485,10 @@ export class TooneMilestone extends BaseScriptComponent {
 
   private updatePlacedExperience(deltaTime: number): void {
     if (this.phase === "PLACEMENT_CONFIRMATION") {
+      if (this.facadeAttached && !this.facadeReady) {
+        this.visuals.showText("Discover the streets of Brussels\nLook around the wall to reveal the scenery")
+        return
+      }
       this.visuals.showText(this.desktopPreview ? "Your theatre is here\nLook around to discover Brussels; click to open" :
         "Your theatre is here\nLook around to discover Brussels; pinch to open")
       if (!this.desktopPreview) {
@@ -511,6 +540,7 @@ export class TooneMilestone extends BaseScriptComponent {
       const pointer = this.previewPointer
       this.query(ray, (hit) => {
         if (this.state === "CONFIRMED" || this.previewPointer !== pointer || !this.aim()) return
+        this.facadeHit = {hit, time:getTime()}
         this.observeCenter(hit, getTime())
       })
       return

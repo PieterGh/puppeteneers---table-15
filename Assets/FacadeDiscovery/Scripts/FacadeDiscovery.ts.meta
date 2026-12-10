@@ -30,11 +30,16 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     appearanceSeconds: false
+    extrapolationDistance: false
     maxTiles: false
     maxWalls: false
+    neighborRadius: false
     placement: false
     queryInterval: false
+    requiredSurfaceSamples: false
     revealInterval: false
+    staggerSeconds: false
+    surfaceTolerance: false
     tilePrefab: false
     tileSize: false
   ScriptTypesHidden:
@@ -53,7 +58,12 @@
       maxWalls: !<float> 6.000000
       queryInterval: 0.060000
       revealInterval: 0.300000
+      requiredSurfaceSamples: !<float> 1.000000
+      surfaceTolerance: !<float> 25.000000
+      neighborRadius: !<float> 1.000000
+      extrapolationDistance: !<float> 160.000000
       appearanceSeconds: 0.350000
+      staggerSeconds: 0.025000
   ScriptTypes:
     -
       {}
@@ -64,5 +74,10 @@
     - // @input float maxTiles = 80
     - // @input float maxWalls = 6
     - // @input float queryInterval = 0.06
-    - // @input float revealInterval = 0.3
-    - // @input float appearanceSeconds = 0.35
+    - '// @input float revealInterval = 0.08 {"hint":"Minimum seconds between gaze-driven clusters."}'
+    - '// @input float requiredSurfaceSamples = 1 {"hint":"Reliable wall hits needed to establish a decorative plane. Theatre validation is unchanged."}'
+    - '// @input float surfaceTolerance = 25 {"hint":"Allowed wall depth noise in centimetres."}'
+    - '// @input float neighborRadius = 1 {"hint":"Neighbor radius in grid cells. 1 produces a five-tile cross."}'
+    - '// @input float extrapolationDistance = 160 {"hint":"Maximum extrapolation from a measured point, in centimetres."}'
+    - // @input float appearanceSeconds = 0.18
+    - // @input float staggerSeconds = 0.025
