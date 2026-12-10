@@ -1,4 +1,5 @@
 import { child, Color, Primitives } from "./SpatialMesh"
+import { point } from "./SurfaceValidator"
 
 const MASK: Color = [0, 0, 0, 0]
 
@@ -35,12 +36,13 @@ class ModelCurtain implements Curtain {
   private readonly transform: Transform
   private position = 1
   private velocity = 0
-  private readonly closedScale: number
+  // The curtains are modelled tied back (only about 20-30 cm wide low down), so to meet in the
+  // middle when closed they have to stretch a lot. Both overshoot the centre a little.
+  private readonly closedScale = 4.3
   private readonly openScale = 0.62
 
-  constructor(object: SceneObject, private readonly side: number) {
+  constructor(object: SceneObject, private readonly side: number, private readonly depthOffset: number) {
     this.transform = object.getTransform()
-    this.closedScale = MODEL.curtainOuterX / MODEL.curtainWidth
     this.apply()
   }
 
@@ -69,7 +71,21 @@ class ModelCurtain implements Curtain {
     // Vertices are in metres in the parent frame; the outer edge stays fixed while the curtain scales.
     const outer = MODEL.curtainOuterX / 100
     this.transform.setLocalScale(new vec3(this.position, 1, 1))
-    this.transform.setLocalPosition(new vec3(this.side * outer * (1 - this.position), 0, 0))
+    this.transform.setLocalPosition(new vec3(this.side * outer * (1 - this.position), 0, this.depthOffset))
+  }
+}
+
+/** Shows the tie-backs only when the curtains are mostly open (closed curtains hide them). */
+class TiebackSwitch implements Curtain {
+  constructor(private readonly object: SceneObject) {}
+
+  reset(width: number): void {
+    this.update(width, 0)
+  }
+
+  update(width: number, _seconds: number): void {
+    const open = (width - 0.22) / 0.78 < 0.3
+    if (this.object.enabled !== open) this.object.enabled = open
   }
 }
 
@@ -80,6 +96,36 @@ function find(root: SceneObject, name: string): SceneObject | null {
     if (found) return found
   }
   return null
+}
+
+/** Convex polygons that tile the square [-reach, reach]^2 outside the convex counter-clockwise `hole`. */
+export function ringAround(hole: [number, number][], reach: number): [number, number][][] {
+  const cx = 0
+  const cy = hole.reduce((sum, p) => sum + p[1], 0) / hole.length
+  const project = (p: [number, number]): { point: [number, number]; side: number } => {
+    const dx = p[0] - cx
+    const dy = p[1] - cy
+    const tx = dx > 0 ? (reach - cx) / dx : dx < 0 ? (-reach - cx) / dx : Infinity
+    const ty = dy > 0 ? (reach - cy) / dy : dy < 0 ? (-reach - cy) / dy : Infinity
+    const t = Math.min(tx, ty)
+    const side = tx < ty ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3 // right, top, left, bottom
+    return { point: [cx + dx * t, cy + dy * t], side }
+  }
+  const corners: [number, number][] = [[reach, reach], [-reach, reach], [-reach, -reach], [reach, -reach]]
+  const projected = hole.map(project)
+  const polygons: [number, number][][] = []
+  for (let index = 0; index < hole.length; index++) {
+    const next = (index + 1) % hole.length
+    const a = projected[index]
+    const b = projected[next]
+    // Outline of the strip outside this hole edge: hole edge, out to the box along b, back along the box
+    // (through any corners) to a, and in to the hole.
+    const between: [number, number][] = []
+    for (let walker = a.side; walker !== b.side; walker = (walker + 1) % 4) between.push(corners[walker])
+    const outline: [number, number][] = [hole[index], hole[next], b.point, ...between.reverse(), a.point]
+    for (let k = 1; k + 1 < outline.length; k++) polygons.push([outline[0], outline[k], outline[k + 1]])
+  }
+  return polygons
 }
 
 export interface ModelTheatre {
@@ -109,17 +155,19 @@ export function buildModelTheatre(
   transform.setLocalScale(new vec3(100 * s, 100 * s, 100 * s))
   transform.setLocalPosition(new vec3(0, -MODEL.centerY * s, -MODEL.frontZ * s))
 
-  // Occluder: a big plane just in front of the facade with a hole exactly as big as the facade.
-  const holeX = (MODEL.width / 2) * s
-  const holeY = (MODEL.height / 2) * s
+  // Occluder: a big plane just in front of the facade with a hole that follows the facade silhouette,
+  // including the angled roof (corner points in model cm; the roof rises from the shoulders to the top).
+  const hole: [number, number][] = [
+    [-102, -1], [102, -1], [102, 123], [52, 162], [32, 175.5], [-32, 175.5], [-52, 162], [-102, 123],
+  ].map(([x, y]) => [x * s, (y - MODEL.centerY) * s] as [number, number])
   const reach = 700
   const z = 0.4
   const mask = new Primitives()
-  const skin = 0.1
-  mask.box(-(reach + holeX) / 2, 0, z, reach - holeX, 2 * reach, skin, MASK)
-  mask.box((reach + holeX) / 2, 0, z, reach - holeX, 2 * reach, skin, MASK)
-  mask.box(0, (reach + holeY) / 2, z, 2 * holeX, reach - holeY, skin, MASK)
-  mask.box(0, -(reach + holeY) / 2, z, 2 * holeX, reach - holeY, skin, MASK)
+  for (const polygon of ringAround(hole, reach)) {
+    const points = polygon.map(([x, y]) => point(x, y, z))
+    mask.frontPolygon(points, MASK)
+    mask.frontPolygon(points.slice().reverse(), MASK) // both faces, so culling never matters
+  }
   const occluder = child(root, "Toone Wall Occluder")
   const visual = occluder.createComponent("Component.RenderMeshVisual")
   visual.mainMaterial = apertureMaterial
@@ -129,8 +177,11 @@ export function buildModelTheatre(
   const curtains: Curtain[] = []
   const left = find(model, "Rideau_G")
   const right = find(model, "Rideau_D")
-  if (left) curtains.push(new ModelCurtain(left, -1))
-  if (right) curtains.push(new ModelCurtain(right, 1))
+  // A hair of depth between the two curtains so they do not flicker where they overlap when closed.
+  if (left) curtains.push(new ModelCurtain(left, -1, 0))
+  if (right) curtains.push(new ModelCurtain(right, 1, 0.004))
+  const ties = find(model, "Embrasses")
+  if (ties) curtains.push(new TiebackSwitch(ties))
   if (curtains.length < 2) print("[Toone] theatre_toone: curtain objects not found, curtains will not move.")
 
   return {
