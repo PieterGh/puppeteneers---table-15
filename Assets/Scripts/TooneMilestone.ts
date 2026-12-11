@@ -33,7 +33,7 @@ interface Scan {
 const messages: Record<State, string> = {
   SEARCHING: "Look at a wall\nThe theater finds a spot by itself",
   ANALYZING: "Hold still\nChecking the wall...",
-  INSUFFICIENT_DATA: "Keep looking\nSweep your eyes over the whole wall",
+  INSUFFICIENT_DATA: "Keep looking",
   INVALID_SURFACE: "Try another wall\nLook at a bigger, clearer wall",
   VALID_SURFACE: "Pinch to place\nPinch thumb and index finger to open the curtains here",
   CONFIRMED: "",
