@@ -263,7 +263,7 @@ export function styleButton(
     visual.mesh = hovered || pressed ? lit : normal
     const s = pressed ? 0.965 : hovered ? 1.03 : 1
     tr.setLocalScale(new vec3(s, s, 1))
-    tr.setLocalPosition(new vec3(0, pressed ? -0.1 : 0, pressed ? -0.35 : hovered ? 0.15 : 0))
+    tr.setLocalPosition(new vec3(0, pressed ? -0.1 : 0, pressed ? -0.35 : 0))
   }
   button.onHoverEnter.add(() => {
     hovered = true

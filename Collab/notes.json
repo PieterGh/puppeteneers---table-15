@@ -1,18 +1,5 @@
 [
   {
-    "id": "d207d90c",
-    "ts": 1796980129921,
-    "by": {
-      "peerId": "1186e1993463",
-      "name": "Bryan",
-      "color": "#4CC9F0"
-    },
-    "text": "we could share our prompts here ?",
-    "target": null,
-    "done": false,
-    "doneBy": null
-  },
-  {
     "id": "20fedf32",
     "ts": 1796980578388,
     "by": {
@@ -21,6 +8,71 @@
       "color": "#9EC5FF"
     },
     "text": "nice",
+    "target": null,
+    "done": true,
+    "doneBy": "Bryan"
+  },
+  {
+    "id": "9da5d205",
+    "ts": 1796980600473,
+    "by": {
+      "peerId": "1186e1993463",
+      "name": "Bryan",
+      "color": "#4CC9F0"
+    },
+    "text": "Add booing as a negative audio feedback in mini games",
+    "target": null,
+    "done": false
+  },
+  {
+    "id": "fa4d03ad",
+    "ts": 1796980610169,
+    "by": {
+      "peerId": "aba8b7228afb",
+      "name": "Dorian",
+      "color": "#FFD166"
+    },
+    "text": "",
+    "target": null,
+    "done": true,
+    "kind": "image",
+    "file": {
+      "blob": "cd54be90f23229e0",
+      "name": "Panneau théâtral doré et velours rouge.png",
+      "size": 2000419,
+      "mime": "image/png"
+    },
+    "doneBy": "Bryan"
+  },
+  {
+    "id": "8dfb1179",
+    "ts": 1796980627613,
+    "by": {
+      "peerId": "aba8b7228afb",
+      "name": "Dorian",
+      "color": "#FFD166"
+    },
+    "text": "",
+    "target": null,
+    "done": true,
+    "kind": "image",
+    "file": {
+      "blob": "8fcdbae13317a0c0",
+      "name": "Panneau théâtral doré et velours rouge.png",
+      "size": 2000419,
+      "mime": "image/png"
+    },
+    "doneBy": "Bryan"
+  },
+  {
+    "id": "fdf57da0",
+    "ts": 1796980668692,
+    "by": {
+      "peerId": "1186e1993463",
+      "name": "Bryan",
+      "color": "#4CC9F0"
+    },
+    "text": "rework visuals of puppets face in the puppet selection menu",
     "target": null,
     "done": false
   }
