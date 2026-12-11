@@ -27,6 +27,10 @@ const DEBRIS_COLORS: [number, number, number, number][] = [[0.95, 0.2, 0.15, 1],
 const POPUP_SCALE = 2.2
 /** Room in the character panel (one button per puppet). */
 const MAX_CHARACTERS = 5
+/** Birds fly this much faster than the obstacles slide. */
+const BIRD_SPEED = 1.15
+/** Minimum seconds between a bird and a ground obstacle reaching the puppet, so both can always be dodged. */
+const BIRD_OBSTACLE_GAP = 1.3
 const BEST_KEY = "dodgeBestScore"
 /** Best survival time in tomato mode, in tenths of a second. */
 const BEST_TIME_KEY = "dodgeBestTomatoTime"
@@ -206,6 +210,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private voices: AudioComponent[] = []
   private nextVoice = 0
   private wasAirborne = false
+  private birdWaiting = false
 
   @ui.separator
   @ui.label("Character pictures (same order as the puppets: Toone, Jester, Princess, Witch, Monster)")
@@ -367,15 +372,27 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.speed = this.startSpeed + this.acceleration * this.elapsed
     this.spawnTimer -= dt
     if (this.spawnTimer <= 0) {
-      this.spawn(state)
-      const f = Math.max(0.45, 1 - this.elapsed / 90)
-      this.spawnTimer = (this.spawnMin + Math.random() * (this.spawnMax - this.spawnMin)) * f
+      if (!this.birdWaiting && this.canSpawn(state, false)) {
+        this.spawn(state)
+        const f = Math.max(0.45, 1 - this.elapsed / 90)
+        this.spawnTimer = (this.spawnMin + Math.random() * (this.spawnMax - this.spawnMin)) * f
+      } else {
+        this.spawnTimer = 0.15 // a bird is waiting or about to arrive: try again in a moment
+      }
     }
     if (this.elapsed > this.birdsStartAfter) {
       this.birdTimer -= dt
       if (this.birdTimer <= 0) {
-        this.spawnBird(state)
-        this.birdTimer = (this.birdMin + Math.random() * (this.birdMax - this.birdMin)) * Math.max(0.6, 1 - this.elapsed / 120)
+        if (this.canSpawn(state, true)) {
+          this.birdWaiting = false
+          this.spawnBird(state)
+          this.birdTimer = (this.birdMin + Math.random() * (this.birdMax - this.birdMin)) * Math.max(0.6, 1 - this.elapsed / 120)
+        } else {
+          // An obstacle is about to arrive. The bird waits, and no new obstacles are spawned meanwhile,
+          // so it is not starved when obstacles come quickly.
+          this.birdWaiting = true
+          this.birdTimer = 0.15
+        }
       }
     }
     if (this.stepObstacles(dt, state, true)) {
@@ -401,7 +418,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     let hit = false
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const o = this.obstacles[i]
-      o.x -= this.speed * (o.bird ? 1.15 : 1) * dt
+      o.x -= this.speed * (o.bird ? BIRD_SPEED : 1) * dt
       if (o.bird) {
         o.flap += dt
         const frame = Math.floor(o.flap / 0.13) % 2
@@ -450,6 +467,25 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       }
     }
     return hit
+  }
+
+  /**
+   * A bird (jumping hurts) and a ground obstacle (you must jump) that reach the puppet at nearly the same
+   * moment cannot both be dodged. So a new one is only spawned when no entity of the other kind would
+   * arrive within BIRD_OBSTACLE_GAP seconds of it.
+   */
+  private canSpawn(state: TheatrePuppetState, bird: boolean): boolean {
+    const px = state.top.x
+    const speedOf = (isBird: boolean) => this.speed * (isBird ? BIRD_SPEED : 1)
+    const arrival = (x: number, isBird: boolean) => (x - px) / speedOf(isBird)
+    const newArrival = arrival(state.stage.width / 2 + 4, bird)
+    for (const o of this.obstacles) {
+      if (o.bird === bird) continue
+      // Already past the puppet: no longer a danger.
+      if (o.x + o.width / 2 < px - state.length * 0.05) continue
+      if (Math.abs(arrival(o.x, o.bird) - newArrival) < BIRD_OBSTACLE_GAP) return false
+    }
+    return true
   }
 
   private spawn(state: TheatrePuppetState) {
@@ -792,6 +828,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.scoreText.textFill.color = new vec4(1, 1, 1, 1)
     this.elapsed = 0
     this.birdTimer = 0
+    this.birdWaiting = false
     this.dodgedPoints = 0
     this.score = 0
     this.streak = 0
