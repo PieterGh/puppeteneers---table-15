@@ -23,6 +23,12 @@ const RECESS_FRONT = [-1.5, 4, 0] // theatre "front" per presentation mode (mode
 // settle and shake when you take the puppet without its knees bending. Lower than that, it crouches
 // and then sits on the stage.
 const STAND_DEADZONE_CM = 4
+// Raising the hand by less than this (cm, in puppet units) keeps the puppet standing on the stage floor: it only
+// leaves the ground when you really lift your hand, not when it drifts up a little while you hold it forward.
+const LIFT_DEADZONE_CM = 6
+// For this long after the hand appears, the "ground" height follows the lowest height the palm reaches
+// (the hand is still settling in front of you), so holding it forward puts the puppet on the floor.
+const SETTLE_SECONDS = 1.5
 // How far the bar can go down, as a share of the puppet length (the stage floor stops it seated).
 const MAX_DROP = 0.45
 
@@ -282,6 +288,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   /** Seconds left during which strings stay hidden (just after switching character). */
   private stringsHidden = 0
+  private restSettle = 0
 
   /** The original puppet plus every "Marionnette_<Name>" / "Marionnette_<Name>_Floor" pair found in the scene. */
   private buildRoster() {
@@ -520,6 +527,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
     if (!this.rest) {
       this.rest = hand
+      this.restSettle = SETTLE_SECONDS
       this.yaw = this.roll = this.pitch = 0
       this.lastPalmY = hand.palm.y
       this.smoothed = false
@@ -556,13 +564,18 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const toTheatre = (d: vec3) => new vec3(d.dot(right), d.y, -d.dot(look))
 
     // 1. Head: the palm string carries the body.
+    if (this.restSettle > 0) {
+      this.restSettle -= dt
+      if (this.smoothPalm.y < this.rest.palm.y) this.rest.palm = new vec3(this.rest.palm.x, this.smoothPalm.y, this.rest.palm.z)
+    }
     const palmMove = toTheatre(this.smoothPalm.sub(this.rest.palm)).uniformScale(this.moveStrength * s)
     const halfRange = stage.width / 2 - length * 0.3
     const lateral = Math.max(-halfRange, Math.min(halfRange, palmMove.x))
     // Going down: nothing within the dead zone (the puppet stays straight), then it crouches and sits.
     // While freestyle is off (e.g. during a guided demo) it never goes down.
     const down = this.freestyle ? Math.min(0, palmMove.y + STAND_DEADZONE_CM) : 0
-    const vertical = Math.max(-length * MAX_DROP, Math.min(length * 0.35, palmMove.y >= 0 ? palmMove.y : down))
+    const up = Math.max(0, palmMove.y - LIFT_DEADZONE_CM)
+    const vertical = Math.max(-length * MAX_DROP, Math.min(length * 0.35, palmMove.y >= 0 ? up : down))
     const depthMove = Math.max(-6, Math.min(6, palmMove.z))
 
     // Jump: a quick upward flick of the hand throws the puppet up in a short hop.
