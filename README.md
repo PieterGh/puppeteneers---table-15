@@ -84,6 +84,7 @@ Assets/
 │       ├── DodgeEffects.ts        Floating "+10" popups and the debris burst.
 │       ├── LearnMode.ts           Learn Mode: the five lessons and how each movement is recognised.
 │       ├── LearnUi.ts             Learn Mode panel (instructor, speech, progress, checklist).
+│       ├── ButtonStyle.ts         Carved wooden-plaque look of every button (depth, grain, hover/press feedback).
 │       ├── UiBlocks.ts            Small helpers for building panels (board, text, picture, button).
 │       ├── DodgeSound.ts          Plays the sound effects.
 │       ├── DodgeStorage.ts        Saved best scores.

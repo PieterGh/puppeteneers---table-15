@@ -238,7 +238,11 @@ export class DodgeUi {
         this.refreshCharacters()
       })
       this.makePicture(this.charRoot, this.setup.portraits ? this.setup.portraits[i] : null, new vec3(x, y + 2.6, 0.3), 9.6)
-      this.makeText(this.charRoot, names[i] ?? "", new vec3(x, y - 6.8, 0.3), 80)
+      // The name sits on the wooden tile: dark ink, drawn above the sign.
+      const name = this.makeText(this.charRoot, names[i] ?? "", new vec3(x, y - 6.8, 0.8), 80)
+      name.textFill.color = new vec4(0.2, 0.085, 0.03, 1)
+      name.renderOrder = 10
+      if (this.setup.font) name.font = this.setup.font
       this.charTiles.push(tile)
       this.charFrames.push(frame)
       tile.enabled = i < names.length
