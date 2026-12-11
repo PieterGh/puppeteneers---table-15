@@ -23,6 +23,18 @@ const APPLAUSE: AudioTrackAsset = (() => {
   }
 })()
 
+/** Crowd sounds: boo when you lose, applause when the streak multiplier goes up. */
+function loadTrack(load: () => unknown, name: string): AudioTrackAsset | null {
+  try {
+    return load() as AudioTrackAsset
+  } catch (e) {
+    print("[Dodge] sound not found: " + name)
+    return null
+  }
+}
+const CROWD_BOO = loadTrack(() => requireAsset("../Audio/Crowd_Boo.wav"), "Crowd_Boo")
+const CROWD_CHEER = loadTrack(() => requireAsset("../Audio/Crowd_Applause.wav"), "Crowd_Applause")
+
 type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER" | "LEARN"
 type Kind = "OBSTACLES" | "TOMATO"
 
@@ -494,6 +506,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
           const before = Math.min(5, 1 + Math.floor((this.streak - 1) / 3))
           const mult = this.multiplier()
           this.sfx(mult > before ? this.sfxStreak : this.sfxDodge, mult > before ? 0.9 : 0.7)
+          if (mult > before) this.sfx(CROWD_CHEER, 0.8) // combo: the crowd applauds
           const base = o.bird ? this.birdPoints : this.dodgePoints + (o.jumped ? this.jumpBonus : 0)
           const pts = base * mult
           this.dodgedPoints += pts
@@ -867,7 +880,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.ui.setScoreColor(new vec4(1, 1, 1, 1))
       this.ui.showGameOver(this.pendingMenu.title, this.pendingMenu.sub)
       this.sfx(this.pendingMenu.record ? this.sfxNewBest : this.sfxGameOver, 0.9)
-      if (APPLAUSE) this.sfx(APPLAUSE, this.pendingMenu.record ? 1 : 0.7) // le public applaudit la fin de la partie
+      // The crowd cheers a new best and boos a plain loss.
+      if (this.pendingMenu.record) {
+        if (APPLAUSE) this.sfx(APPLAUSE, 1)
+      } else {
+        this.sfx(CROWD_BOO, 0.9)
+      }
       this.pendingMenu = null
       this.hitObstacle = null
     }
