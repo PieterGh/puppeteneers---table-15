@@ -38,27 +38,43 @@ function loadTrack(load: () => Asset, name: string): AudioTrackAsset | null {
 
 /** Volume de la musique de cirque en fond (bas, pour laisser entendre les effets du jeu). */
 const MUSIC_VOLUME = 0.35
+/** Volume de la musique pendant que le présentateur parle (la voix passe au-dessus). */
+const MUSIC_UNDER_SPEECH = 0.1
+/** Délai entre le coup final du tambour et le début du discours du présentateur. */
+const SPEECH_DELAY = 0.6
+/** Durée de la remontée de la musique quand le présentateur a fini (secondes). */
+const MUSIC_RISE_SECONDS = 1.5
 
 /** Sons du lever de rideau : roulement de tambour qui monte, puis musique de cirque en boucle une fois le rideau ouvert. */
 class CurtainSounds {
   private readonly roll = loadTrack(() => requireAsset("../Toone_Roulement_Vrai.wav"), "roulement")
   private readonly crash = loadTrack(() => requireAsset("../Toone_Cymbale_Final.wav"), "cymbale")
   private readonly music = loadTrack(() => requireAsset("../Toone_Musique_Cirque.mp3"), "musique de cirque")
+  private readonly speech = loadTrack(() => requireAsset("../Toone_Voix_Presentateur.mp3"), "voix du présentateur")
   private readonly rollVoice: AudioComponent
   private readonly crashVoice: AudioComponent
   private readonly musicVoice: AudioComponent
+  private readonly speechVoice: AudioComponent
   private rollStarted = false
   private crashPlayed = false
+  private sinceReveal = 0
+  private speechStarted = false
+  private speechDone = false
+  private musicLevel = MUSIC_UNDER_SPEECH
 
   constructor(host: SceneObject) {
     this.rollVoice = host.createComponent("Component.AudioComponent") as AudioComponent
     this.crashVoice = host.createComponent("Component.AudioComponent") as AudioComponent
     this.musicVoice = host.createComponent("Component.AudioComponent") as AudioComponent
+    this.speechVoice = host.createComponent("Component.AudioComponent") as AudioComponent
   }
 
   reset(): void {
     this.rollStarted = false
     this.crashPlayed = false
+    this.sinceReveal = 0
+    this.speechStarted = false
+    this.speechDone = false
     this.stop()
   }
 
@@ -69,17 +85,48 @@ class CurtainSounds {
     this.play(this.rollVoice, this.roll, 0.9)
   }
 
-  /** Rideau ouvert : le coup de cymbale, une seule fois. */
-  revealed(): void {
-    if (this.crashPlayed) return
-    this.crashPlayed = true
-    // Le roulement enregistré contient déjà son coup final : la cymbale synthétique n'est plus jouée.
-    // Pour la remettre : this.play(this.crashVoice, this.crash, 1)
-    this.play(this.musicVoice, this.music, MUSIC_VOLUME, -1) // musique de cirque en boucle tout le spectacle
+  /**
+   * Rideau ouvert (appelé à chaque image) : la musique de cirque démarre en boucle, basse,
+   * le présentateur parle par-dessus, puis la musique remonte doucement quand il a fini.
+   */
+  revealed(deltaTime: number): void {
+    if (!this.crashPlayed) {
+      this.crashPlayed = true
+      // Le roulement enregistré contient déjà son coup final : la cymbale synthétique n'est plus jouée.
+      // Pour la remettre : this.play(this.crashVoice, this.crash, 1)
+      this.musicLevel = this.speech ? MUSIC_UNDER_SPEECH : MUSIC_VOLUME
+      this.speechDone = !this.speech
+      this.play(this.musicVoice, this.music, this.musicLevel, -1) // musique de cirque en boucle tout le spectacle
+    }
+    this.sinceReveal += deltaTime
+    if (!this.speechStarted && this.sinceReveal >= SPEECH_DELAY) {
+      this.speechStarted = true
+      this.play(this.speechVoice, this.speech, 1)
+    }
+    // Le discours est fini quand la voix ne joue plus (petite marge pour laisser la lecture démarrer).
+    if (this.speechStarted && !this.speechDone && this.sinceReveal > SPEECH_DELAY + 0.5 && !this.isPlaying(this.speechVoice)) {
+      this.speechDone = true
+    }
+    const target = this.speechDone ? MUSIC_VOLUME : MUSIC_UNDER_SPEECH
+    if (this.musicLevel !== target) {
+      const step = (MUSIC_VOLUME - MUSIC_UNDER_SPEECH) * deltaTime / MUSIC_RISE_SECONDS
+      this.musicLevel = this.musicLevel < target ? Math.min(target, this.musicLevel + step) : Math.max(target, this.musicLevel - step)
+      try {
+        this.musicVoice.volume = this.musicLevel
+      } catch (e) {}
+    }
+  }
+
+  private isPlaying(voice: AudioComponent): boolean {
+    try {
+      return voice.isPlaying()
+    } catch (e) {
+      return false
+    }
   }
 
   stop(): void {
-    for (const voice of [this.rollVoice, this.crashVoice, this.musicVoice]) {
+    for (const voice of [this.rollVoice, this.crashVoice, this.musicVoice, this.speechVoice]) {
       try {
         if (voice.isPlaying()) voice.stop(false)
       } catch (e) {}
@@ -190,7 +237,7 @@ export class TheatreController {
       this.sounds.revealing(this.elapsed, this.duration)
       return
     }
-    this.sounds.revealed()
+    this.sounds.revealed(deltaTime)
     for (const curtain of this.layouts[this.mode].curtains) curtain.update(.22, deltaTime)
     this.performance.start()
     this.performance.update(deltaTime)
