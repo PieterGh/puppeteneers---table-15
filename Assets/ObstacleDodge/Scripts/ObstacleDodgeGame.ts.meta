@@ -37,6 +37,7 @@
     dodgePoints: false
     jumpBonus: false
     obstacleMaterial: false
+    portraits: false
     sfxBird: false
     sfxCharacter: false
     sfxClick: false
@@ -84,6 +85,8 @@
       sfxHit: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       sfxGameOver: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       sfxNewBest: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      portraits: !<reference.Texture[]>
+        []
   ScriptTypes:
     -
       {}
@@ -113,3 +116,6 @@
     - // @input Asset.AudioTrackAsset sfxHit
     - // @input Asset.AudioTrackAsset sfxGameOver
     - // @input Asset.AudioTrackAsset sfxNewBest
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Character pictures (same order as the puppets: Toone, Jester, Princess, Witch, Monster)"}'
+    - "// @input Asset.Texture[] portraits"

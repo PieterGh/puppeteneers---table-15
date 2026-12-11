@@ -3761,7 +3761,7 @@
   PrefabRemaps:
     []
   Name: AiPreviewAgent Handler
-  Enabled: false
+  Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -3957,6 +3957,12 @@
       sfxHit: !<reference.AudioTrackAsset> ad6cf789-86ec-4f57-8461-8d3ee07f2ebe
       sfxGameOver: !<reference.AudioTrackAsset> 07b7848f-d2ed-468f-b77a-0254f8976fe3
       sfxNewBest: !<reference.AudioTrackAsset> 715b4c9e-4363-41d8-8d19-ccd4784f5bb2
+      portraits: !<reference.Texture[]>
+        - !<reference> f68ec549-102d-4c0b-9494-75b343618c71
+        - !<reference> 5e1aef53-68dc-4b37-b7c4-0eccc3ec29e3
+        - !<reference> 27a03322-72d4-4c16-9ff6-d6ed14d29c44
+        - !<reference> f1095437-92ef-4847-9828-784458e88b3b
+        - !<reference> 6bdb91dc-935b-4fa9-8f59-1b352cfa0e40
   ScriptTypes:
     "":
       {}
@@ -5221,8 +5227,8 @@
     {}
   ScriptInputs:
     "":
-      theatreWidth: !<float> 120.000000
-      theatreHeight: !<float> 104.000000
+      theatreWidth: !<float> 180.000000
+      theatreHeight: !<float> 156.000000
       theatreDepth: !<float> 60.000000
       revealDuration: !<float> 10.000000
       maximumInclination: !<float> 22.000000
@@ -5858,7 +5864,6 @@
     floorBelowHandCm: true
     floorForwardCm: true
     stringThicknessCm: true
-    debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
     {}
@@ -5881,7 +5886,7 @@
       floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.120000
-      debugMode: false
+      debugMode: true
       demoInEditor: true
   ScriptTypes:
     "":

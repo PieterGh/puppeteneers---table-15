@@ -1,6 +1,6 @@
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
-import {ElementContent} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import {ElementContent, IconLayout} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {RightHandPuppetStrings, TheatrePuppetState} from "../../Marionnette/Scripts/RightHandPuppetStrings"
 import {TooneMilestone} from "../../Scripts/TooneMilestone"
@@ -169,6 +169,16 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private voices: AudioComponent[] = []
   private nextVoice = 0
   private wasAirborne = false
+  private tmpOpened = false // TEMP-TEST
+
+  @ui.separator
+  @ui.label("Character pictures (same order as the puppets: Toone, Jester, Princess, Witch, Monster)")
+  @input
+  @allowUndefined
+  portraits: Texture[]
+
+  private charFrames: SceneObject[] = []
+  private charSub: Text = null
 
   private mode: Mode = "MENU"
   private menuRoot: SceneObject = null
@@ -243,7 +253,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
-    const live = phase === "PERFORMANCE" && state !== null
+    const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null // TEMP-TEST
     if (phase !== this.lastPhase) {
       this.lastPhase = phase
       print("[Dodge] phase " + phase + " puppetState=" + (state !== null))
@@ -280,6 +290,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.updatePopups(dt)
     this.updateDebris(dt, state)
     this.jumpSound(state)
+    if (this.strings.debugMode && !this.tmpOpened && getTime() > 2) { this.tmpOpened = true; this.showCharacters(); this.chooseCharacter(3) } // TEMP-TEST
     if (this.mode === "GAME_OVER" && this.fxTimer > 0) {
       this.updateHitFx(dt)
       return
@@ -707,18 +718,20 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private chooseCharacter(index: number) {
     this.sfx(this.sfxCharacter, 0.9)
     this.strings.selectCharacter(index)
+    // Stay in this panel so characters are easy to try one after the other.
     this.refreshCharacterLabels()
-    this.showMenu("PUPPET THEATRE", "Puppet: " + this.strings.getCharacterNames()[this.strings.getCharacterIndex()])
   }
 
   private refreshCharacterLabels() {
     const names = this.strings.getCharacterNames()
     const current = this.strings.getCharacterIndex()
     this.charHeader.text = "CHOOSE PUPPET"
+    this.charSub.text = "Playing: " + names[current]
     for (let i = 0; i < this.charButtons.length; i++) {
       const holder = this.charButtons[i]
       holder.enabled = i < names.length
-      if (i < names.length) this.contentOf.get(holder).text = (i === current ? "> " : "") + names[i]
+      this.charFrames[i].enabled = i === current
+      if (i < names.length) this.contentOf.get(holder).text = names[i]
     }
   }
 
@@ -781,15 +794,27 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
     // Character selection panel (same place as the menu).
     this.charRoot = global.scene.createSceneObject("DodgeCharacters")
-    this.makeBoard(this.charRoot, 30, 72)
-    this.charHeader = this.makeText(this.charRoot, "CHOOSE PUPPET", new vec3(0, 31, 0), 120)
+    this.makeBoard(this.charRoot, 30, 80)
+    this.charHeader = this.makeText(this.charRoot, "CHOOSE PUPPET", new vec3(0, 36, 0), 120)
+    this.charSub = this.makeText(this.charRoot, "", new vec3(0, 31.5, 0), 90)
     const names = this.strings.getCharacterNames()
+    // Pictures in a 2-column grid; a lone last tile is centred.
+    const count = Math.min(MAX_CHARACTERS, names.length)
     for (let i = 0; i < MAX_CHARACTERS; i++) {
-      const holder = this.makeButton(this.charRoot, names[i] ?? "-", new vec3(0, 21 - i * 10, 0), new vec3(24, 7, 1), () => this.chooseCharacter(i))
+      const row = Math.floor(i / 2)
+      const lone = i === count - 1 && count % 2 === 1
+      const x = lone ? 0 : i % 2 === 0 ? -7.2 : 7.2
+      const y = 21 - row * 18
+      const frame = this.makeFrame(this.charRoot, 14.8, 17.2, new vec3(x, y, 0))
+      const holder = this.makeButton(
+        this.charRoot, names[i] ?? "-", new vec3(x, y, 0), new vec3(13, 15.5, 1), () => this.chooseCharacter(i), this.portraits ? this.portraits[i] : undefined
+      )
       this.charButtons.push(holder)
+      this.charFrames.push(frame)
       holder.enabled = i < names.length
+      frame.enabled = false
     }
-    this.makeButton(this.charRoot, "Back", new vec3(0, 21 - MAX_CHARACTERS * 10, 0), new vec3(24, 7, 1), () => this.showMenu("PUPPET THEATRE", "Choose a mode"))
+    this.makeButton(this.charRoot, "Back", new vec3(0, -34, 0), new vec3(24, 6, 1), () => this.showMenu("PUPPET THEATRE", "Choose a mode"))
     this.charRoot.enabled = false
 
     this.scoreRoot = global.scene.createSceneObject("DodgeScore")
@@ -835,13 +860,30 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     return t
   }
 
-  private makeButton(parent: SceneObject, label: string, pos: vec3, size: vec3, onPress: () => void): SceneObject {
+  /** Gold frame that lights up behind the selected character. */
+  private makeFrame(parent: SceneObject, w: number, h: number, pos: vec3): SceneObject {
+    const obj = global.scene.createSceneObject("SelectionFrame")
+    obj.setParent(parent)
+    obj.getTransform().setLocalPosition(new vec3(pos.x, pos.y, -0.1))
+    const visual = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    const prim = new Primitives()
+    prim.box(0, 0, 0, w, h, 0.1, [1, 0.8, 0.2, 1])
+    prim.render(visual)
+    visual.mainMaterial = this.obstacleMaterial
+    return obj
+  }
+
+  private makeButton(parent: SceneObject, label: string, pos: vec3, size: vec3, onPress: () => void, icon?: Texture): SceneObject {
     const obj = global.scene.createSceneObject("DodgeButton_" + label)
     obj.setParent(parent)
     obj.getTransform().setLocalPosition(pos)
     const button = obj.createComponent(Button.getTypeName()) as Button
     ;(button as any)._size = size
-    this.contentOf.set(obj, addContentToElement(obj, {text: label, textSize: 100}))
+    const content = addContentToElement(obj, icon
+      ? {text: label, textSize: 80, leadingIcon: icon, iconLayout: IconLayout.Top}
+      : {text: label, textSize: 100})
+    if (icon) content.leadingIconSize = 9
+    this.contentOf.set(obj, content)
     button.initialize()
     button.onTriggerUp.add(() => {
       this.sfx(this.sfxClick, 0.8)
