@@ -5868,7 +5868,6 @@
     responsiveness: true
     floorBelowHandCm: true
     floorForwardCm: true
-    stringThicknessCm: true
     debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
@@ -5891,7 +5890,7 @@
       floorBelowHandCm: !<float> 60.000000
       floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
-      stringThicknessCm: 0.120000
+      stringThicknessCm: 0.050000
       debugMode: false
       demoInEditor: true
   ScriptTypes:

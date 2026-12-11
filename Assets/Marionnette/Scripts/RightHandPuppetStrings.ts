@@ -163,7 +163,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   @input
   @hint("String thickness in cm.")
-  stringThicknessCm: number = 0.12
+  stringThicknessCm: number = 0.05
 
   @ui.separator
   @ui.label("Testing")
