@@ -172,7 +172,13 @@ export class SpatialVisuals {
   ) {
     this.preview = child(parent, "Toone Footprint")
     this.outlines = this.preview.createComponent("Component.RenderMeshVisual")
-    this.outlines.mainMaterial = this.material
+    // The frame is built from stacked flat layers a fraction of a millimetre apart: with depth testing they
+    // z-fight (flicker). Draw them in order instead, like the instruction card.
+    const outlineMaterial = this.material.clone()
+    outlineMaterial.mainPass.depthWrite = false
+    outlineMaterial.mainPass.depthTest = false
+    this.outlines.mainMaterial = outlineMaterial
+    this.outlines.setRenderOrder(50)
     this.preview.enabled = false
 
     this.theatre = child(parent, "Toone Theatre")
