@@ -39,6 +39,8 @@ export interface DodgeUiHandlers {
   onMenu(): void
   /** Any button press (for the click sound). */
   onButtonPress(): void
+  /** True while the presenter is speaking: every button ignores presses so voices never cut each other. */
+  isBusy?(): boolean
 }
 
 /** What the UI needs to know from the outside. */
@@ -474,6 +476,7 @@ export class DodgeUi {
     button.initialize()
     styleButton(obj, button, content, size, {material: this.setup.material, font: this.setup.font})
     button.onTriggerUp.add(() => {
+      if (this.handlers.isBusy && this.handlers.isBusy()) return // a voice is speaking: wait for it to finish
       this.handlers.onButtonPress()
       onPress()
     })

@@ -11,7 +11,7 @@ import {DEBRIS_COUNT, DodgeEffects} from "./DodgeEffects"
 import {DodgeSound} from "./DodgeSound"
 import {LearnUi} from "./LearnUi"
 import {LearnMode} from "./LearnMode"
-import {duckMusicFor, releaseMusicDuck} from "../../Scripts/MusicDuck"
+import {duckMusicFor, isIntroDone, releaseMusicDuck} from "../../Scripts/MusicDuck"
 import {loadBestScore, loadBestTime, saveBestScore, saveBestTime} from "./DodgeStorage"
 
 /** Applaudissements du public à la fin d'une partie (son généré dans Assets/GeneratedSFX). */
@@ -39,6 +39,8 @@ const LEARN_VOICE_SECONDS = 7.9
 // « Watch out, my friend! Obstacles lie ahead. Keep your puppet moving! » — même voix, au bouton Obstacle Dodge.
 const OBSTACLE_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Obstacles.mp3"), "Toone_Voix_Obstacles")
 const OBSTACLE_VOICE_SECONDS = 5.2
+/** Si le discours d'ouverture ne signale jamais sa fin, le menu apparaît quand même après ce délai. */
+const MENU_WAIT_MAX_SECONDS = 45
 // « Oh dear! A rather unhappy audience! Dodge those tomatoes and save the show! » — au bouton Tomato Dodge.
 const TOMATO_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Tomates.mp3"), "Toone_Voix_Tomates")
 const TOMATO_VOICE_SECONDS = 6.2
@@ -213,6 +215,11 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private learnUi: LearnUi = null
   private learn: LearnMode = null
   private learnVoice: AudioComponent = null
+  /** Heure (getTime) jusqu'à laquelle une voix du présentateur parle : les boutons ne répondent pas avant. */
+  private voiceUntil = 0
+  /** Le menu attend la fin du discours d'ouverture avant d'apparaître. */
+  private menuWaiting = false
+  private menuWait = 0
   private fx: DodgeEffects = null
   private sound: DodgeSound = null
   private wasAirborne = false
@@ -298,6 +305,8 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
         onRetry: () => this.startMode(this.kind),
         onMenu: () => this.goToMenu(),
         onButtonPress: () => this.sfx(this.sfxClick, 0.8),
+        // Tant qu'une voix du présentateur parle, aucun bouton ne répond : les voix ne se coupent pas.
+        isBusy: () => getTime() < this.voiceUntil,
       }
     )
   }
@@ -365,6 +374,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.learnVoice.volume = 1
       this.learnVoice.play(1)
       duckMusicFor(seconds)
+      this.voiceUntil = getTime() + seconds
     } catch (e) {
       print("[Dodge] Learn voice failed: " + e)
     }
@@ -375,6 +385,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     try {
       if (this.learnVoice && this.learnVoice.isPlaying()) this.learnVoice.stop(false)
     } catch (e) {}
+    this.voiceUntil = 0
     releaseMusicDuck()
   }
 
@@ -448,7 +459,17 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.ui.attach(this.world, state)
       this.learnUi.attach(this.world, state)
       this.mode = "MENU"
-      this.ui.showMenu()
+      // Le menu n'apparaît qu'une fois le discours d'ouverture du présentateur fini (voir plus bas).
+      this.menuWaiting = true
+      this.menuWait = 0
+    }
+    if (this.menuWaiting) {
+      this.menuWait += dt
+      // Sécurité : si la voix ne se termine jamais (son absent…), le menu apparaît quand même.
+      if (isIntroDone() || this.menuWait > MENU_WAIT_MAX_SECONDS) {
+        this.menuWaiting = false
+        if (this.mode === "MENU") this.ui.showMenu()
+      }
     }
     this.fx.update(dt, state)
     this.jumpSound(state)

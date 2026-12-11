@@ -19,3 +19,30 @@ export function releaseMusicDuck(): void {
 export function isMusicDucked(): boolean {
   return getTime() < duckUntil
 }
+
+/*
+ * Discours d'ouverture du présentateur (après le rideau) : lu UNE seule fois par lancement du Lens.
+ * Ces valeurs vivent tant que le Lens tourne ; elles repartent à zéro seulement quand on le redémarre.
+ */
+let introStarted = false
+let introDone = false
+
+/** Le discours d'ouverture vient de commencer (il ne sera plus jamais relu). */
+export function markIntroStarted(): void {
+  introStarted = true
+}
+
+/** Vrai si le discours d'ouverture a déjà été lancé depuis le démarrage du Lens. */
+export function hasIntroStarted(): boolean {
+  return introStarted
+}
+
+/** Le discours d'ouverture est fini (ou ne sera pas joué) : le menu du jeu peut apparaître. */
+export function markIntroDone(): void {
+  introDone = true
+}
+
+/** Vrai quand le menu du jeu peut apparaître. */
+export function isIntroDone(): boolean {
+  return introDone
+}

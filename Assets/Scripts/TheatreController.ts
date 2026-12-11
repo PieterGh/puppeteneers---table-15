@@ -3,7 +3,7 @@ import { CurtainPanel } from "./CurtainPanel"
 import { buildModelTheatre, Curtain, StageMetrics } from "./ModelTheatre"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { point } from "./SurfaceValidator"
-import { isMusicDucked } from "./MusicDuck"
+import { hasIntroStarted, isMusicDucked, markIntroDone, markIntroStarted } from "./MusicDuck"
 
 const WOOD: Color = [0.27, 0.085, 0.035, 1]
 const SIDE_WOOD: Color = [0.34, 0.12, 0.045, 1]
@@ -95,18 +95,22 @@ class CurtainSounds {
       this.crashPlayed = true
       // Le roulement enregistré contient déjà son coup final : la cymbale synthétique n'est plus jouée.
       // Pour la remettre : this.play(this.crashVoice, this.crash, 1)
-      this.musicLevel = this.speech ? MUSIC_UNDER_SPEECH : MUSIC_VOLUME
-      this.speechDone = !this.speech
+      // Le discours d'ouverture n'est lu qu'une fois par lancement : aux levers de rideau suivants, pas de voix.
+      this.speechDone = !this.speech || hasIntroStarted()
+      if (this.speechDone) markIntroDone()
+      this.musicLevel = this.speechDone ? MUSIC_VOLUME : MUSIC_UNDER_SPEECH
       this.play(this.musicVoice, this.music, this.musicLevel, -1) // musique de cirque en boucle tout le spectacle
     }
     this.sinceReveal += deltaTime
-    if (!this.speechStarted && this.sinceReveal >= SPEECH_DELAY) {
+    if (!this.speechStarted && !this.speechDone && this.sinceReveal >= SPEECH_DELAY) {
       this.speechStarted = true
+      markIntroStarted()
       this.play(this.speechVoice, this.speech, 1)
     }
     // Le discours est fini quand la voix ne joue plus (petite marge pour laisser la lecture démarrer).
     if (this.speechStarted && !this.speechDone && this.sinceReveal > SPEECH_DELAY + 0.5 && !this.isPlaying(this.speechVoice)) {
       this.speechDone = true
+      markIntroDone() // le menu du jeu peut apparaître
     }
     // La musique reste basse pendant le présentateur et pendant toute autre voix (ex. mode Learn).
     const target = this.speechDone && !isMusicDucked() ? MUSIC_VOLUME : MUSIC_UNDER_SPEECH
@@ -129,6 +133,8 @@ class CurtainSounds {
   }
 
   stop(): void {
+    // Discours coupé en route (rideau refermé, théâtre perdu) : il compte comme lu, le menu ne l'attend plus.
+    if (this.speechStarted) markIntroDone()
     for (const voice of [this.rollVoice, this.crashVoice, this.musicVoice, this.speechVoice]) {
       try {
         if (voice.isPlaying()) voice.stop(false)
