@@ -316,6 +316,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.learn = new LearnMode(this.learnUi, this.fx, () => this.strings.getPuppetInput(), {
       onLessonDone: () => this.sfx(this.sfxDodge, 0.9),
       onFinished: () => this.sfx(this.sfxNewBest, 1),
+      onAutoExit: () => this.goToMenu(),
     })
   }
 

@@ -153,11 +153,15 @@ export interface LearnCallbacks {
   onLessonDone(): void
   /** The whole course was finished (for a sound). */
   onFinished(): void
+  /** The course was completed and the celebration is over: leave Learn Mode (back to the menu). */
+  onAutoExit(): void
 }
 
 const WARNING = new vec4(1, 0.6, 0.35, 1)
 /** Seconds the instructor praises you before the next lesson. */
 const PRAISE_SECONDS = 2.2
+/** Seconds the finished screen stays (Replay / Exit) before Learn Mode closes by itself. */
+const FINISH_SECONDS = 5
 
 export class LearnMode {
   private readonly performance = new PerformanceDetector()
@@ -166,6 +170,7 @@ export class LearnMode {
   private done: boolean[] = []
   private phase: "LESSON" | "PRAISE" | "FINISHED" | "OFF" = "OFF"
   private pause = 0
+  private finishTimer = 0
   private currentSpeech = ""
   private waitingForHand = false
   private active = false
@@ -235,6 +240,14 @@ export class LearnMode {
   /** Call every frame while Learn Mode is on. */
   update(dt: number, state: TheatrePuppetState) {
     if (!this.active) return
+    if (this.phase === "FINISHED") {
+      this.finishTimer -= dt
+      if (this.finishTimer <= 0) {
+        this.active = false
+        this.callbacks.onAutoExit()
+      }
+      return
+    }
     if (this.phase === "PRAISE") {
       this.pause -= dt
       if (this.pause <= 0) this.nextLesson()
@@ -288,6 +301,7 @@ export class LearnMode {
       this.fx.burst(state, state.top.x, state.stage.ceiling - 6, false, 1, 34, state.stage.z + 6)
       this.callbacks.onFinished()
       this.phase = "FINISHED"
+      this.finishTimer = FINISH_SECONDS
       this.ui.showFinished()
     } else {
       this.fx.popup(state, "Well done!", "", true, {scale: 1.4, duration: 1.6})
@@ -300,6 +314,7 @@ export class LearnMode {
   private nextLesson() {
     if (this.index >= this.lessons.length - 1) {
       this.phase = "FINISHED"
+      this.finishTimer = FINISH_SECONDS
       this.ui.showFinished()
       return
     }
