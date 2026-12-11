@@ -29,6 +29,8 @@
     Materials/Lampe_halo|Lampe_halo|GraphPassInfo: !<reference> a32b16b7-d168-4dba-bff1-2e625efa0620
     Materials/Lampe_laiton: !<reference> 6552f71e-7de7-4772-bef6-c8432bb0b31f
     Materials/Lampe_laiton|Lampe_laiton|GraphPassInfo: !<reference> ef3daae5-15ec-433c-a915-87fca9ed55cb
+    Materials/Lampe_reflet_clair: !<reference> 8df3d1ca-f3a5-4813-be2e-f7decf62e203
+    Materials/Lampe_reflet_clair|Lampe_reflet_clair|GraphPassInfo: !<reference> 067b355c-9643-46c3-b2ac-b970ead8138d
     Materials/Lampe_verre: !<reference> 159240d6-2b1c-4095-95c9-460f03bacb47
     Materials/Lampe_verre|Lampe_verre|GraphPassInfo: !<reference> 381ed6ee-7d47-465e-b2ba-946ef3bcc164
     Materials/Theatre_bois: !<reference> 7e895425-4705-433a-b928-bc69d8db8593
@@ -41,6 +43,7 @@
     Materials/Theatre_velours|Theatre_velours|GraphPassInfo: !<reference> 2c6d0ca9-6d47-4c34-9b01-639d56b34b05
     Meshes/Boucle: !<reference> 95291aab-5d8f-4a81-968b-90887a3cd04f
     Meshes/Boucle1: !<reference> 544c30c4-7643-40c2-ace5-a4544746253b
+    Meshes/Boucle2: !<reference> 043a84ab-d48d-4e62-b137-3b8ea94597f5
     Meshes/Ciel: !<reference> 0443dd60-f826-440f-bd96-3f310867b916
     Meshes/Coeur: !<reference> 2937f6ae-5a7c-4050-9077-108890615550
     Meshes/Coeur.001: !<reference> 63dfd4c0-07c7-4196-b098-807f657c66bf
@@ -76,6 +79,7 @@
     c854de3b65876ee2: !<reference> 70a13d88-2f9e-497f-8849-171c459c064f
     cb2967837aad7357: !<reference> 126bd562-6844-43a6-92bd-bc779f5ab149
     dcecf18b627b0403: !<reference> 76e227bb-b253-4c38-9ab6-3f85694459b2
+    e15f0fc140d7cb72: !<reference> 49d22d11-9f95-4d3d-bf4c-ee4ceff69c97
     e1cd91e827707e90: !<reference> 308a9239-1d2c-458a-805d-035c03fedbb2
     e84435c4d683642d: !<reference> 3fbe49d2-28db-4929-b71f-90e114f1ad64
     f59da6bb793a8e61: !<reference> 210465e3-80d0-40f3-966e-86bf3b5fd8ce

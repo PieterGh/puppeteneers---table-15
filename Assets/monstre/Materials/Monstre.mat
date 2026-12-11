@@ -50,7 +50,6 @@
   InstanceCount: 1
   Defines:
     - ENABLE_BASE_TEX
-    - ENABLE_VERTEX_COLOR_BASE
     - baseColorTextureUV 0
   BlendMode: AlphaTest
   Properties:
@@ -70,6 +69,6 @@
           wrapModeV: Repeat
           wrapModeW: Repeat
           borderColor: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
-          mipmaps: true
+          mipmaps: false
         type: Texture2D
   Pass: !<reference> bf21a4be-dc1d-400f-8fb7-886af1c1e8f7

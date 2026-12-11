@@ -58,6 +58,16 @@ class StringLine {
   visible = true
 }
 
+type CharacterEntry = {label: string; theatre: PantinToone; floor: PantinToone}
+
+/** Selectable characters: menu label and the scene-object suffix ("Marionnette_<key>"). */
+const CHARACTERS: [string, string][] = [
+  ["Jester", "Bouffon"],
+  ["Princess", "Princesse"],
+  ["Witch", "Sorciere"],
+  ["Monster", "Monstre"],
+]
+
 export type TheatrePuppetState = {
   anchor: SceneObject
   /** Top of the puppet's bar, in anchor space (cm). Feet are at top.y - length * 0.98. */
@@ -207,6 +217,57 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     return this.gameState
   }
 
+  // ---------------------------------------------------------------- character selection
+
+  private roster: CharacterEntry[] = []
+  private current = 0
+
+  /** Names of the puppets the player can choose from. */
+  getCharacterNames(): string[] {
+    return this.roster.map((c) => c.label)
+  }
+
+  getCharacterIndex(): number {
+    return this.current
+  }
+
+  /** Switches both puppets (theatre and floor) to another character. Safe to call at any time. */
+  selectCharacter(index: number) {
+    if (index < 0 || index >= this.roster.length || index === this.current) return
+    const next = this.roster[index]
+    const oldTheatre = this.puppetObject
+    const oldFloor = this.floorObject
+    this.current = index
+    this.puppet = next.theatre
+    this.floorPuppet = next.floor
+    this.puppetObject = next.theatre.getSceneObject()
+    this.floorObject = next.floor ? next.floor.getSceneObject() : null
+    if (oldTheatre && oldTheatre !== this.puppetObject) oldTheatre.enabled = false
+    if (oldFloor && oldFloor !== this.floorObject) oldFloor.enabled = false
+    // The new puppets take over the current visibility.
+    if (this.puppetObject) this.puppetObject.enabled = this.active
+    if (this.floorObject) this.floorObject.enabled = this.floorActive
+    this.gameState = null
+  }
+
+  /** The original puppet plus every "Marionnette_<Name>" / "Marionnette_<Name>_Floor" pair found in the scene. */
+  private buildRoster() {
+    this.roster = [{label: "Toone", theatre: this.puppet, floor: this.floorPuppet}]
+    const find = (name: string): PantinToone => {
+      const count = global.scene.getRootObjectsCount()
+      for (let i = 0; i < count; i++) {
+        const obj = global.scene.getRootObject(i)
+        if (obj.name === name) return obj.getComponent(PantinToone.getTypeName()) as PantinToone
+      }
+      return null
+    }
+    for (const [label, key] of CHARACTERS) {
+      const theatre = find("Marionnette_" + key)
+      const floor = find("Marionnette_" + key + "_Floor")
+      if (theatre) this.roster.push({label, theatre, floor})
+    }
+  }
+
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.start())
   }
@@ -218,6 +279,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     }
     this.puppetObject = this.puppet.getSceneObject()
     if (this.floorPuppet) this.floorObject = this.floorPuppet.getSceneObject()
+    this.buildRoster()
     this.floorStage = global.scene.createSceneObject("FloorStage")
     this.floorStage.setParent(this.getSceneObject())
     this.hands = HandInputData.getInstance()

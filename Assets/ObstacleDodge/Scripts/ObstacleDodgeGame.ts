@@ -1,5 +1,6 @@
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
+import {ElementContent} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {RightHandPuppetStrings, TheatrePuppetState} from "../../Marionnette/Scripts/RightHandPuppetStrings"
 import {TooneMilestone} from "../../Scripts/TooneMilestone"
@@ -21,6 +22,8 @@ const DEBRIS_COUNT = 22
 const DEBRIS_COLORS: [number, number, number, number][] = [[0.95, 0.2, 0.15, 1], [1, 0.8, 0.2, 1], [0.95, 0.95, 0.9, 1]]
 /** Popup text is scaled up so it reads from a distance. */
 const POPUP_SCALE = 2.2
+/** Room in the character panel (one button per puppet). */
+const MAX_CHARACTERS = 5
 const BEST_KEY = "dodgeBestScore"
 /** Text size is in points; this turns it into a readable size in centimetres. */
 const TEXT_SCALE = 1
@@ -131,6 +134,11 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   private mode: Mode = "MENU"
   private menuRoot: SceneObject = null
+  private charRoot: SceneObject = null
+  private charButtons: SceneObject[] = []
+  private contentOf = new Map<SceneObject, ElementContent>()
+  private charHeader: Text = null
+  private puppetButton: SceneObject = null
   private menuTitle: Text = null
   private menuSub: Text = null
   private scoreRoot: SceneObject = null
@@ -199,6 +207,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.world = state.anchor
       this.clearObstacles()
       this.menuRoot.setParent(this.world)
+      this.charRoot.setParent(this.world)
       this.scoreRoot.setParent(this.world)
       this.menuButton.setParent(this.world)
       this.layoutUi(state)
@@ -613,12 +622,38 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.menuTitle.text = title
     this.menuSub.text = sub
     this.menuRoot.enabled = true
+    this.charRoot.enabled = false
     this.menuButton.enabled = false
+  }
+
+  /** Opens the "choose your puppet" panel in place of the menu. */
+  private showCharacters() {
+    this.refreshCharacterLabels()
+    this.menuRoot.enabled = false
+    this.charRoot.enabled = true
+  }
+
+  private chooseCharacter(index: number) {
+    this.strings.selectCharacter(index)
+    this.refreshCharacterLabels()
+    this.showMenu("PUPPET THEATRE", "Puppet: " + this.strings.getCharacterNames()[this.strings.getCharacterIndex()])
+  }
+
+  private refreshCharacterLabels() {
+    const names = this.strings.getCharacterNames()
+    const current = this.strings.getCharacterIndex()
+    this.charHeader.text = "CHOOSE PUPPET"
+    for (let i = 0; i < this.charButtons.length; i++) {
+      const holder = this.charButtons[i]
+      holder.enabled = i < names.length
+      if (i < names.length) this.contentOf.get(holder).text = (i === current ? "> " : "") + names[i]
+    }
   }
 
   private hideAll() {
     this.strings.jumpScale = 1
     this.menuRoot.enabled = false
+    this.charRoot.enabled = false
     this.menuButton.enabled = false
     this.scoreRoot.enabled = false
     this.clearObstacles()
@@ -657,6 +692,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     const side = half + 17
     const y = (state.stage.floor + state.stage.ceiling) / 2
     this.menuRoot.getTransform().setLocalPosition(new vec3(-side, y, 1.5))
+    this.charRoot.getTransform().setLocalPosition(new vec3(-side, y, 1.5))
     this.scoreRoot.getTransform().setLocalPosition(new vec3(side, y + 8, 1.5))
     this.menuButton.getTransform().setLocalPosition(new vec3(side, y - 13, 1.5))
   }
@@ -664,11 +700,25 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private buildUi() {
     this.menuBuilt = true
     this.menuRoot = global.scene.createSceneObject("DodgeMenu")
-    this.makeBoard(this.menuRoot, 30, 38)
-    this.menuTitle = this.makeText(this.menuRoot, "PUPPET THEATRE", new vec3(0, 14, 0), 120)
-    this.menuSub = this.makeText(this.menuRoot, "Choose a mode", new vec3(0, 9, 0), 90)
-    this.makeButton(this.menuRoot, "Dodge Game", new vec3(0, 1, 0), new vec3(24, 7, 1), () => this.startGame())
-    this.makeButton(this.menuRoot, "Free Mode", new vec3(0, -9, 0), new vec3(24, 7, 1), () => this.startFree())
+    this.makeBoard(this.menuRoot, 30, 48)
+    this.menuTitle = this.makeText(this.menuRoot, "PUPPET THEATRE", new vec3(0, 19, 0), 120)
+    this.menuSub = this.makeText(this.menuRoot, "Choose a mode", new vec3(0, 14, 0), 90)
+    this.makeButton(this.menuRoot, "Dodge Game", new vec3(0, 5, 0), new vec3(24, 7, 1), () => this.startGame())
+    this.makeButton(this.menuRoot, "Free Mode", new vec3(0, -5, 0), new vec3(24, 7, 1), () => this.startFree())
+    this.puppetButton = this.makeButton(this.menuRoot, "Character selection", new vec3(0, -15, 0), new vec3(24, 7, 1), () => this.showCharacters())
+
+    // Character selection panel (same place as the menu).
+    this.charRoot = global.scene.createSceneObject("DodgeCharacters")
+    this.makeBoard(this.charRoot, 30, 72)
+    this.charHeader = this.makeText(this.charRoot, "CHOOSE PUPPET", new vec3(0, 31, 0), 120)
+    const names = this.strings.getCharacterNames()
+    for (let i = 0; i < MAX_CHARACTERS; i++) {
+      const holder = this.makeButton(this.charRoot, names[i] ?? "-", new vec3(0, 21 - i * 10, 0), new vec3(24, 7, 1), () => this.chooseCharacter(i))
+      this.charButtons.push(holder)
+      holder.enabled = i < names.length
+    }
+    this.makeButton(this.charRoot, "Back", new vec3(0, 21 - MAX_CHARACTERS * 10, 0), new vec3(24, 7, 1), () => this.showMenu("PUPPET THEATRE", "Choose a mode"))
+    this.charRoot.enabled = false
 
     this.scoreRoot = global.scene.createSceneObject("DodgeScore")
     this.makeBoard(this.scoreRoot, 30, 17)
@@ -719,7 +769,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     obj.getTransform().setLocalPosition(pos)
     const button = obj.createComponent(Button.getTypeName()) as Button
     ;(button as any)._size = size
-    addContentToElement(obj, {text: label, textSize: 100})
+    this.contentOf.set(obj, addContentToElement(obj, {text: label, textSize: 100}))
     button.initialize()
     button.onTriggerUp.add(() => onPress())
     return obj

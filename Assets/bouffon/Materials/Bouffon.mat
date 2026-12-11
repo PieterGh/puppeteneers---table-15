@@ -21,7 +21,6 @@
   Defines:
     - ENABLE_BASE_TEX
     - ENABLE_GLTF_LIGHTING
-    - ENABLE_VERTEX_COLOR_BASE
     - baseColorTextureUV 0
   BlendMode: AlphaTest
   Properties:
@@ -62,7 +61,7 @@
           wrapModeV: Repeat
           wrapModeW: Repeat
           borderColor: {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
-          mipmaps: true
+          mipmaps: false
         type: Texture2D
     emissiveFactor:
       typeIdx: 4
