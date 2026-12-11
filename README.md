@@ -33,8 +33,13 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
   selected one is highlighted, so you can try them out one after the other.
 - **Start menu:** appears beside the theatre (not in front of the stage) once the curtains are open:
   - **Dodge Game**: start the obstacle game.
+  - **Tomato Dodge**: survive the crowd's tomatoes.
   - **Free Mode**: just play with the puppet.
   - **Character selection**: choose your puppet.
+- **Tomato Dodge:** an invisible crowd in front of the theatre throws tomatoes at your puppet. A dark-red marker on the
+  stage floor shows where each one will land, so sidestep or jump. Every hit costs health (shown on the health bar), and
+  your score is how many seconds you survive. Tomatoes get faster and more frequent over time, and your best time is
+  saved.
 - **Obstacle Dodge game:**
   - Medieval obstacles (barrels, stone walls with battlements, spike fences, hay bales, banner poles) slide in from the
     right and speed up over time.
@@ -66,7 +71,7 @@ Assets/
 │   ├── Audio/            Sound effects
 │   ├── Textures/         Character portraits for the selection panel
 │   └── Scripts/          ObstacleDodgeGame (menu, character selection, score, popups, hit effects),
-│                         MedievalObstacleMeshes, BirdMeshes
+│                         MedievalObstacleMeshes, BirdMeshes, TomatoMeshes
 ├── theatre_toone/        Theatre materials and textures
 ├── theatre_grandplace_leger.glb   The theatre model
 └── Scene.scene           The only scene

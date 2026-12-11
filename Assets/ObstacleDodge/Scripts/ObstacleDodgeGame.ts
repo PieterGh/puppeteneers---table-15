@@ -7,9 +7,11 @@ import {RightHandPuppetStrings, TheatrePuppetState} from "../../Marionnette/Scri
 import {TooneMilestone} from "../../Scripts/TooneMilestone"
 import {Primitives} from "../../Scripts/SpatialMesh"
 import {OBSTACLE_SHAPES} from "./MedievalObstacleMeshes"
+import {buildMarker, buildTomato} from "./TomatoMeshes"
 import {BIRD_HEIGHT, BIRD_WIDTH, buildBird} from "./BirdMeshes"
 
 type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER"
+type Kind = "OBSTACLES" | "TOMATO"
 
 /** Obstacle meshes are about 5 cm; this makes them readable next to the ~58 cm puppet. */
 const OBSTACLE_SIZE = 1.5
@@ -26,6 +28,12 @@ const POPUP_SCALE = 2.2
 /** Room in the character panel (one button per puppet). */
 const MAX_CHARACTERS = 5
 const BEST_KEY = "dodgeBestScore"
+/** Best survival time in tomato mode, in tenths of a second. */
+const BEST_TIME_KEY = "dodgeBestTomatoTime"
+/** Tomatoes start this far in front of the theatre facade (the invisible crowd), in cm. */
+const CROWD_Z = 45
+const BAR_WIDTH = 24
+const BAR_HEIGHT = 2.4
 /** Text size is in points; this turns it into a readable size in centimetres. */
 const TEXT_SCALE = 1
 
@@ -51,6 +59,22 @@ class Debris {
   rot = vec3.zero()
   size = 1
   age = 99
+}
+
+class Tomato {
+  object: SceneObject
+  marker: SceneObject
+  t = 0
+  dur = 1.2
+  x0 = 0
+  y0 = 0
+  z0 = 0
+  x1 = 0
+  y1 = 0
+  z1 = 0
+  arc = 14
+  /** Seconds since it landed; negative while still flying. */
+  splat = -1
 }
 
 class Obstacle {
@@ -166,6 +190,18 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   @input
   @allowUndefined
   sfxNewBest: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxTomatoThrow: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxTomatoSplat: AudioTrackAsset
+
+  @ui.separator
+  @ui.label("Tomato Dodge")
+  @input
+  @hint("Health lost per tomato hit (the bar is 100).")
+  tomatoDamage: number = 20
 
   private voices: AudioComponent[] = []
   private nextVoice = 0
@@ -183,6 +219,22 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private overTitle: Text = null
   private overSub: Text = null
   private charLabels: Text[] = []
+
+  private kind: Kind = "OBSTACLES"
+  private tomatoes: Tomato[] = []
+  private tomatoPool: Tomato[] = []
+  private tomatoMesh: RenderMesh = null
+  private markerMesh: RenderMesh = null
+  private throwTimer = 0
+  private health = 100
+  private survived = 0
+  private bestTime = 0
+  private lastTenths = -1
+  private hitPos: vec3 = null
+  private healthRoot: SceneObject = null
+  private healthFill: SceneObject = null
+  private healthMeshes: RenderMesh[] = []
+  private healthMeshIndex = -1
 
   private mode: Mode = "MENU"
   private menuRoot: SceneObject = null
@@ -222,6 +274,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => {
       this.best = this.loadBest()
+      this.bestTime = this.loadBestTime()
       // A few audio voices so quick sounds (dodge + jump + bird) can overlap.
       for (let i = 0; i < 4; i++) this.voices.push(this.getSceneObject().createComponent("Component.AudioComponent") as AudioComponent)
       this.createEvent("UpdateEvent").bind(() => this.update(Math.min(getDeltaTime(), 1 / 20)))
@@ -300,7 +353,14 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       return
     }
     if (this.mode !== "PLAYING") {
-      if (this.mode === "GAME_OVER" || this.mode === "MENU") this.stepObstacles(dt, state, false)
+      if (this.mode === "GAME_OVER" || this.mode === "MENU") {
+        this.stepObstacles(dt, state, false)
+        this.stepTomatoes(dt, state, false)
+      }
+      return
+    }
+    if (this.kind === "TOMATO") {
+      this.updateTomatoGame(dt, state)
       return
     }
     this.elapsed += dt
@@ -505,6 +565,169 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
   }
 
+  // ------------------------------------------------------------------ Tomato Dodge
+
+  /** One game tick: survive, throw tomatoes from the invisible crowd, lose health when one hits. */
+  private updateTomatoGame(dt: number, state: TheatrePuppetState) {
+    this.elapsed += dt
+    this.survived += dt
+    this.throwTimer -= dt
+    if (this.throwTimer <= 0) {
+      this.throwTomato(state)
+      // Later in the run the crowd sometimes throws two at once.
+      if (this.elapsed > 20 && Math.random() < 0.25) this.throwTomato(state)
+      const base = Math.max(0.5, 1.5 - this.elapsed * 0.014)
+      this.throwTimer = base * (0.75 + Math.random() * 0.5)
+    }
+    const dead = this.stepTomatoes(dt, state, true)
+    this.updateScoreText()
+    if (dead) this.gameOver(state)
+  }
+
+  private throwTomato(state: TheatrePuppetState) {
+    const t = this.tomatoPool.pop() ?? this.makeTomato()
+    const half = state.stage.width / 2 - 4
+    const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+    // Aimed near where the puppet is now, a little off, so you have to move or jump.
+    const tx = clamp(state.top.x + (Math.random() - 0.5) * 28, -half, half)
+    t.x1 = tx
+    t.y1 = state.stage.floor + state.length * (0.12 + Math.random() * 0.55)
+    t.z1 = state.stage.z
+    t.x0 = clamp(tx + (Math.random() - 0.5) * 50, -half - 14, half + 14)
+    t.y0 = state.stage.floor + 6 + Math.random() * 12
+    t.z0 = CROWD_Z
+    t.dur = Math.max(0.85, 1.5 - this.elapsed * 0.01)
+    t.arc = 10 + Math.random() * 10
+    t.t = 0
+    t.splat = -1
+    t.object.setParent(this.world)
+    t.object.enabled = true
+    t.object.getTransform().setLocalScale(new vec3(1.5, 1.5, 1.5))
+    t.marker.setParent(this.world)
+    t.marker.enabled = true
+    t.marker.getTransform().setLocalPosition(new vec3(t.x1, state.stage.floor + 0.3, t.z1))
+    t.marker.getTransform().setLocalScale(new vec3(0.4, 0.4, 0.4))
+    this.tomatoes.push(t)
+    this.sfx(this.sfxTomatoThrow, 0.5)
+  }
+
+  /** Moves the tomatoes along their arcs. Returns true when one hits the puppet and the health runs out. */
+  private stepTomatoes(dt: number, state: TheatrePuppetState, collide: boolean): boolean {
+    let dead = false
+    const feet = Math.max(state.stage.floor, state.top.y - state.length * 0.98)
+    for (let i = this.tomatoes.length - 1; i >= 0; i--) {
+      const t = this.tomatoes[i]
+      if (t.splat >= 0) {
+        // Already landed: the tomato shrinks away, then goes back to the pool.
+        t.splat += dt
+        const k = Math.max(0, 1 - t.splat / 0.2)
+        const sc = 1.5 * k
+        t.object.getTransform().setLocalScale(new vec3(sc, sc, sc))
+        if (t.splat >= 0.2) this.recycleTomato(t, i)
+        continue
+      }
+      t.t += dt / t.dur
+      const u = Math.min(1, t.t)
+      const x = t.x0 + (t.x1 - t.x0) * u
+      const z = t.z0 + (t.z1 - t.z0) * u
+      const y = t.y0 + (t.y1 - t.y0) * u + t.arc * 4 * u * (1 - u)
+      const tr = t.object.getTransform()
+      tr.setLocalPosition(new vec3(x, y, z))
+      tr.setLocalRotation(quat.fromEulerVec(new vec3(t.t * 5, t.t * 3, t.t * 7)))
+      const m = 0.4 + 0.6 * u
+      t.marker.getTransform().setLocalScale(new vec3(m, m, m))
+      if (t.t < 1) continue
+      // Landed on the stage plane.
+      t.splat = 0
+      const near = Math.abs(t.x1 - state.top.x) < state.length * 0.1 + 2.4
+      const bodyHit = t.y1 >= feet - 1 && t.y1 <= feet + state.length * 0.8
+      const hit = collide && near && bodyHit
+      this.burst(state, t.x1, t.y1, false, 0, hit ? 10 : 5, t.z1)
+      t.marker.enabled = false
+      this.sfx(this.sfxTomatoSplat, hit ? 0.9 : 0.4)
+      if (hit) {
+        this.health = Math.max(0, this.health - this.tomatoDamage)
+        this.updateHealthBar()
+        this.showPopup(state, "-" + this.tomatoDamage, "", false, {color: new vec4(1, 0.25, 0.2, 1), duration: 1.0, scale: 1.4, rise: 8, shake: 0.6})
+        if (this.health <= 0) {
+          this.hitPos = new vec3(t.x1, t.y1, t.z1)
+          dead = true
+        }
+      }
+    }
+    return dead
+  }
+
+  private recycleTomato(t: Tomato, index: number) {
+    t.object.enabled = false
+    t.marker.enabled = false
+    this.tomatoes.splice(index, 1)
+    this.tomatoPool.push(t)
+  }
+
+  private clearTomatoes() {
+    for (const t of this.tomatoes) {
+      t.object.enabled = false
+      t.marker.enabled = false
+      this.tomatoPool.push(t)
+    }
+    this.tomatoes = []
+  }
+
+  private makeTomato(): Tomato {
+    const t = new Tomato()
+    if (!this.tomatoMesh) {
+      const prim = new Primitives()
+      buildTomato(prim)
+      const holder = global.scene.createSceneObject("DodgeMeshBuilder")
+      const visual = holder.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      prim.render(visual)
+      this.tomatoMesh = visual.mesh
+      holder.destroy()
+    }
+    if (!this.markerMesh) {
+      const prim = new Primitives()
+      buildMarker(prim)
+      const holder = global.scene.createSceneObject("DodgeMeshBuilder")
+      const visual = holder.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      prim.render(visual)
+      this.markerMesh = visual.mesh
+      holder.destroy()
+    }
+    t.object = global.scene.createSceneObject("DodgeTomato")
+    const v = t.object.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    v.mesh = this.tomatoMesh
+    v.mainMaterial = this.obstacleMaterial
+    t.marker = global.scene.createSceneObject("DodgeTomatoMarker")
+    const mv = t.marker.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    mv.mesh = this.markerMesh
+    mv.mainMaterial = this.obstacleMaterial
+    return t
+  }
+
+  /** Health bar fill: shrinks with health, green > 60 %, yellow > 30 %, then red. */
+  private updateHealthBar() {
+    const r = Math.max(0, Math.min(1, this.health / 100))
+    const idx = r > 0.6 ? 0 : r > 0.3 ? 1 : 2
+    if (this.healthMeshIndex !== idx) {
+      if (!this.healthMeshes[idx]) {
+        const prim = new Primitives()
+        const colors: [number, number, number, number][] = [[0.2, 0.8, 0.25, 1], [0.95, 0.75, 0.15, 1], [0.9, 0.15, 0.12, 1]]
+        prim.box(0, 0, 0, BAR_WIDTH, BAR_HEIGHT, 0.3, colors[idx])
+        const holder = global.scene.createSceneObject("DodgeMeshBuilder")
+        const visual = holder.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+        prim.render(visual)
+        this.healthMeshes[idx] = visual.mesh
+        holder.destroy()
+      }
+      ;(this.healthFill.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).mesh = this.healthMeshes[idx]
+      this.healthMeshIndex = idx
+    }
+    const tr = this.healthFill.getTransform()
+    tr.setLocalScale(new vec3(Math.max(0.001, r), 1, 1))
+    tr.setLocalPosition(new vec3(-(BAR_WIDTH / 2) * (1 - r), 0, 0.25))
+  }
+
   private getMesh(kind: number): RenderMesh {
     if (!this.meshes[kind]) {
       const prim = new Primitives()
@@ -537,6 +760,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private clearObstacles() {
+    this.clearTomatoes()
     for (const o of this.obstacles) {
       o.object.enabled = false
       this.pool.push(o)
@@ -547,6 +771,15 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   // ------------------------------------------------------------------ flow
 
   private startGame() {
+    this.startMode("OBSTACLES")
+  }
+
+  private startTomato() {
+    this.startMode("TOMATO")
+  }
+
+  private startMode(kind: Kind) {
+    this.kind = kind
     this.overRoot.enabled = false
     this.sfx(this.sfxStart, 0.9)
     this.mode = "PLAYING"
@@ -565,6 +798,14 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.dodged = 0
     this.speed = this.startSpeed
     this.spawnTimer = 1.2
+    // Tomato Dodge: full health, survival clock at zero, health bar and a different score text position.
+    this.health = 100
+    this.survived = 0
+    this.throwTimer = 1.8
+    this.lastTenths = -1
+    this.healthRoot.enabled = kind === "TOMATO"
+    this.scoreText.getSceneObject().getTransform().setLocalPosition(new vec3(0, kind === "TOMATO" ? 3 : 0, 0))
+    this.updateHealthBar()
     this.updateScoreText()
   }
 
@@ -581,17 +822,26 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private gameOver(state: TheatrePuppetState) {
     this.mode = "GAME_OVER"
     this.strings.jumpScale = 1
-    const record = this.score > this.best
+    const tomato = this.kind === "TOMATO"
+    const tenths = Math.floor(this.survived * 10)
+    const record = tomato ? tenths > this.bestTime : this.score > this.best
     if (record) {
-      this.best = this.score
-      this.saveBest(this.best)
+      if (tomato) {
+        this.bestTime = tenths
+        this.saveBestTime(tenths)
+      } else {
+        this.best = this.score
+        this.saveBest(this.best)
+      }
     }
     this.scoreRoot.enabled = true
     this.updateScoreText()
     // Freeze, burst, shake, and only then show the menu.
     this.pendingMenu = {
       title: "GAME OVER",
-      sub: "Score " + this.score + (record ? "   NEW BEST!" : "   Best " + this.best) + "   Dodged " + this.dodged,
+      sub: tomato
+        ? "Survived " + (tenths / 10).toFixed(1) + " s" + (record ? "   NEW BEST!" : "   Best " + (this.bestTime / 10).toFixed(1) + " s")
+        : "Score " + this.score + (record ? "   NEW BEST!" : "   Best " + this.best) + "   Dodged " + this.dodged,
       record,
     }
     this.sfx(this.sfxHit, 1)
@@ -601,6 +851,13 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private startHitFx(state: TheatrePuppetState) {
+    if (this.kind === "TOMATO") {
+      const at = this.hitPos ?? new vec3(state.top.x, state.stage.floor + state.length * 0.4, state.stage.z)
+      this.burst(state, at.x, at.y, false, 0, DEBRIS_COUNT, at.z)
+      this.showPopup(state, "SPLAT!", "", false, {color: new vec4(1, 0.2, 0.15, 1), duration: 1.5, scale: 2, rise: 6, shake: 1.2})
+      this.scoreText.textFill.color = new vec4(1, 0.25, 0.2, 1)
+      return
+    }
     const o = this.hitObstacle
     const feet = Math.max(state.stage.floor, state.top.y - state.length * 0.98)
     const hitX = o ? o.x : state.top.x
@@ -648,8 +905,8 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     return this.debrisMeshes[i]
   }
 
-  private burst(state: TheatrePuppetState, x: number, y: number, feathers: boolean) {
-    for (let i = 0; i < DEBRIS_COUNT; i++) {
+  private burst(state: TheatrePuppetState, x: number, y: number, feathers: boolean, colorIndex = -1, count = DEBRIS_COUNT, z = state.stage.z) {
+    for (let i = 0; i < count; i++) {
       let d = this.debris.find((q) => q.age >= DEBRIS_SECONDS)
       if (!d) {
         d = new Debris()
@@ -659,12 +916,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
         this.debris.push(d)
       }
       // Birds burst into dark feathers' colours: reuse the white/gold pieces for sparks, red for impact.
-      d.visual.mesh = this.getDebrisMesh(feathers ? 2 : i % DEBRIS_COLORS.length)
+      d.visual.mesh = this.getDebrisMesh(colorIndex >= 0 ? colorIndex : feathers ? 2 : i % DEBRIS_COLORS.length)
       d.object.setParent(this.world)
       d.object.enabled = true
       d.age = 0
       d.size = 1.6 + Math.random() * 1.8
-      d.pos = new vec3(x, y, state.stage.z)
+      d.pos = new vec3(x, y, z)
       const a = Math.random() * Math.PI * 2
       const speed = 25 + Math.random() * 45
       d.v = new vec3(Math.cos(a) * speed, 25 + Math.random() * 55, Math.sin(a) * speed * 0.5)
@@ -763,6 +1020,13 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private updateScoreText() {
+    if (this.kind === "TOMATO") {
+      const tenths = Math.floor(this.survived * 10)
+      if (tenths === this.lastTenths) return
+      this.lastTenths = tenths
+      this.scoreText.text = "TIME " + (tenths / 10).toFixed(1) + " s\nBEST " + (Math.max(this.bestTime, tenths) / 10).toFixed(1) + " s\nHEALTH"
+      return
+    }
     const mult = this.multiplier()
     this.scoreText.text =
       "SCORE " + this.score + "\nBEST " + Math.max(this.best, this.score) +
@@ -774,6 +1038,22 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       return global.persistentStorageSystem.store.getInt(BEST_KEY) || 0
     } catch (e) {
       return 0
+    }
+  }
+
+  private loadBestTime(): number {
+    try {
+      return global.persistentStorageSystem.store.getInt(BEST_TIME_KEY) || 0
+    } catch (e) {
+      return 0
+    }
+  }
+
+  private saveBestTime(value: number) {
+    try {
+      global.persistentStorageSystem.store.putInt(BEST_TIME_KEY, value)
+    } catch (e) {
+      print("[Dodge] could not save best time: " + e)
     }
   }
 
@@ -805,12 +1085,13 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private buildUi() {
     this.menuBuilt = true
     this.menuRoot = global.scene.createSceneObject("DodgeMenu")
-    this.makeBoard(this.menuRoot, 30, 48)
-    this.menuTitle = this.makeText(this.menuRoot, "PUPPET THEATRE", new vec3(0, 19, 0), 120)
-    this.menuSub = this.makeText(this.menuRoot, "Choose a mode", new vec3(0, 14, 0), 90)
-    this.makeButton(this.menuRoot, "Dodge Game", new vec3(0, 5, 0), new vec3(24, 7, 1), () => this.startGame())
-    this.makeButton(this.menuRoot, "Free Mode", new vec3(0, -5, 0), new vec3(24, 7, 1), () => this.startFree())
-    this.puppetButton = this.makeButton(this.menuRoot, "Character selection", new vec3(0, -15, 0), new vec3(24, 7, 1), () => this.showCharacters())
+    this.makeBoard(this.menuRoot, 30, 58)
+    this.menuTitle = this.makeText(this.menuRoot, "PUPPET THEATRE", new vec3(0, 24, 0), 120)
+    this.menuSub = this.makeText(this.menuRoot, "Choose a mode", new vec3(0, 19, 0), 90)
+    this.makeButton(this.menuRoot, "Dodge Game", new vec3(0, 10, 0), new vec3(24, 7, 1), () => this.startGame())
+    this.makeButton(this.menuRoot, "Tomato Dodge", new vec3(0, 0, 0), new vec3(24, 7, 1), () => this.startTomato())
+    this.makeButton(this.menuRoot, "Free Mode", new vec3(0, -10, 0), new vec3(24, 7, 1), () => this.startFree())
+    this.puppetButton = this.makeButton(this.menuRoot, "Character selection", new vec3(0, -20, 0), new vec3(24, 7, 1), () => this.showCharacters())
 
     // Character selection panel (same place as the menu).
     this.charRoot = global.scene.createSceneObject("DodgeCharacters")
@@ -839,8 +1120,25 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.charRoot.enabled = false
 
     this.scoreRoot = global.scene.createSceneObject("DodgeScore")
-    this.makeBoard(this.scoreRoot, 30, 17)
+    this.makeBoard(this.scoreRoot, 30, 22)
     this.scoreText = this.makeText(this.scoreRoot, "SCORE 0", new vec3(0, 0, 0), 120)
+    // Health bar (Tomato Dodge only): dark back plate with a fill that shrinks and turns yellow then red.
+    this.healthRoot = global.scene.createSceneObject("DodgeHealth")
+    this.healthRoot.setParent(this.scoreRoot)
+    this.healthRoot.getTransform().setLocalPosition(new vec3(0, -8, 0.2))
+    const back = global.scene.createSceneObject("HealthBack")
+    back.setParent(this.healthRoot)
+    const backVisual = back.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    const backPrim = new Primitives()
+    backPrim.box(0, 0, 0, BAR_WIDTH + 0.8, BAR_HEIGHT + 0.8, 0.2, [0.05, 0.02, 0.02, 1])
+    backPrim.render(backVisual)
+    backVisual.mainMaterial = this.obstacleMaterial
+    this.healthFill = global.scene.createSceneObject("HealthFill")
+    this.healthFill.setParent(this.healthRoot)
+    this.healthFill.getTransform().setLocalPosition(new vec3(0, 0, 0.25))
+    const fillVisual = this.healthFill.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    fillVisual.mainMaterial = this.obstacleMaterial
+    this.healthRoot.enabled = false
     this.scoreRoot.enabled = false
 
     this.menuButton = global.scene.createSceneObject("DodgeMenuButton")
@@ -857,7 +1155,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.makeBoard(this.overRoot, 56, 28)
     this.overTitle = this.makeText(this.overRoot, "GAME OVER", new vec3(0, 9.5, 0), 170)
     this.overSub = this.makeText(this.overRoot, "", new vec3(0, 3.5, 0), 100)
-    this.makeButton(this.overRoot, "Retry", new vec3(-13, -6.5, 0), new vec3(24, 8, 1), () => this.startGame())
+    this.makeButton(this.overRoot, "Retry", new vec3(-13, -6.5, 0), new vec3(24, 8, 1), () => this.startMode(this.kind))
     this.makeButton(this.overRoot, "Menu", new vec3(13, -6.5, 0), new vec3(24, 8, 1), () => {
       this.mode = "MENU"
       this.strings.jumpScale = 1

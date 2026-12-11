@@ -48,10 +48,13 @@
     sfxNewBest: false
     sfxStart: false
     sfxStreak: false
+    sfxTomatoSplat: false
+    sfxTomatoThrow: false
     spawnMax: false
     spawnMin: false
     startSpeed: false
     strings: false
+    tomatoDamage: false
     toone: false
   ScriptTypesHidden:
     {}
@@ -85,6 +88,9 @@
       sfxHit: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       sfxGameOver: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       sfxNewBest: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxTomatoThrow: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxTomatoSplat: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      tomatoDamage: !<float> 20.000000
       portraits: !<reference.Texture[]>
         []
   ScriptTypes:
@@ -116,6 +122,11 @@
     - // @input Asset.AudioTrackAsset sfxHit
     - // @input Asset.AudioTrackAsset sfxGameOver
     - // @input Asset.AudioTrackAsset sfxNewBest
+    - // @input Asset.AudioTrackAsset sfxTomatoThrow
+    - // @input Asset.AudioTrackAsset sfxTomatoSplat
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Tomato Dodge"}'
+    - '// @input float tomatoDamage = 20 {"hint":"Health lost per tomato hit (the bar is 100)."}'
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Character pictures (same order as the puppets: Toone, Jester, Princess, Witch, Monster)"}'
     - "// @input Asset.Texture[] portraits"

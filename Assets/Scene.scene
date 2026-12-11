@@ -3930,6 +3930,7 @@
     birdsStartAfter: true
     birdMin: true
     birdMax: true
+    tomatoDamage: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -3957,6 +3958,9 @@
       sfxHit: !<reference.AudioTrackAsset> ad6cf789-86ec-4f57-8461-8d3ee07f2ebe
       sfxGameOver: !<reference.AudioTrackAsset> 07b7848f-d2ed-468f-b77a-0254f8976fe3
       sfxNewBest: !<reference.AudioTrackAsset> 715b4c9e-4363-41d8-8d19-ccd4784f5bb2
+      sfxTomatoThrow: !<reference.AudioTrackAsset> 4b3306c0-b0c1-4c76-a321-530dabd59618
+      sfxTomatoSplat: !<reference.AudioTrackAsset> f158792c-454e-4ccb-b9ba-55a42587ea20
+      tomatoDamage: !<float> 20.000000
       portraits: !<reference.Texture[]>
         - !<reference> f68ec549-102d-4c0b-9494-75b343618c71
         - !<reference> 5e1aef53-68dc-4b37-b7c4-0eccc3ec29e3
