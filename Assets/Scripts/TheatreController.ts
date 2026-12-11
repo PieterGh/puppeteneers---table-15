@@ -38,7 +38,7 @@ function loadTrack(load: () => Asset, name: string): AudioTrackAsset | null {
 
 /** Sons du lever de rideau : roulement de tambour qui monte, puis cymbale quand le rideau est ouvert. */
 class CurtainSounds {
-  private readonly roll = loadTrack(() => requireAsset("../Toone_Roulement_Tambour.wav"), "roulement")
+  private readonly roll = loadTrack(() => requireAsset("../Toone_Roulement_Vrai.wav"), "roulement")
   private readonly crash = loadTrack(() => requireAsset("../Toone_Cymbale_Final.wav"), "cymbale")
   private readonly rollVoice: AudioComponent
   private readonly crashVoice: AudioComponent
