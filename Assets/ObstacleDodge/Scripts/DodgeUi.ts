@@ -285,7 +285,7 @@ export class DodgeUi {
       const tile = this.makeButton(this.charRoot, "", new vec3(x, y, 0), new vec3(13, 19.4, 1), () => {
         this.handlers.onChooseCharacter(i)
         this.refreshCharacters()
-      })
+      }, true)
       this.makePicture(this.charRoot, this.setup.portraits ? this.setup.portraits[i] : null, new vec3(x, y + 2.6, 0.3), 9.6)
       // The name sits on the wooden tile: dark ink, drawn above the sign.
       const name = this.makeText(this.charRoot, names[i] ?? "", new vec3(x, y - 6.8, 0.8), 80)
@@ -297,7 +297,7 @@ export class DodgeUi {
       tile.enabled = i < names.length
       frame.enabled = false
     }
-    this.makeButton(this.charRoot, "Back", new vec3(0, -41, 0), new vec3(24, 6, 1), () => this.showMenu())
+    this.makeButton(this.charRoot, "Back", new vec3(0, -41, 0), new vec3(24, 6, 1), () => this.showMenu(), true)
   }
 
   private refreshCharacters() {
@@ -465,7 +465,7 @@ export class DodgeUi {
   }
 
   /** A UIKit button. `size` is in cm. Every press also reports `onButtonPress` (click sound). */
-  private makeButton(parent: SceneObject, label: string, pos: vec3, size: vec3, onPress: () => void): SceneObject {
+  private makeButton(parent: SceneObject, label: string, pos: vec3, size: vec3, onPress: () => void, alwaysActive = false): SceneObject {
     const obj = global.scene.createSceneObject("DodgeButton_" + label)
     obj.setParent(parent)
     obj.getTransform().setLocalPosition(pos)
@@ -476,7 +476,8 @@ export class DodgeUi {
     button.initialize()
     styleButton(obj, button, content, size, {material: this.setup.material, font: this.setup.font})
     button.onTriggerUp.add(() => {
-      if (this.handlers.isBusy && this.handlers.isBusy()) return // a voice is speaking: wait for it to finish
+      // A voice is speaking: wait for it to finish (the character panel buttons are always active).
+      if (!alwaysActive && this.handlers.isBusy && this.handlers.isBusy()) return
       this.handlers.onButtonPress()
       onPress()
     })
