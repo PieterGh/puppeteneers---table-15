@@ -18,7 +18,8 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
 
 ## Features
 
-- **Wall placement:** the lens scans the room, finds a flat wall and places a toy theatre flush in it. The stage
+- **Wall placement:** the lens scans the room, finds a flat wall and places a large toy theatre (about 1.8 m wide) flush
+  in it. The stage
   continues "into" the wall, and the curtains open to reveal the puppet.
 - **Hand puppeteering:** the puppet is a real physics doll (jointed limbs, cloth or flaps for the clothes) hanging from
   strings.
@@ -28,7 +29,8 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
   - **Flick the hand upwards:** makes the puppet jump.
   - A second copy of the puppet hangs from your hand with visible strings, so you can see what your fingers are doing.
 - **Character selection:** five puppets to play with: **Toone**, **Jester**, **Princess**, **Witch** and **Monster**.
-  Pick one from the menu at any time.
+  Pick one from the menu at any time: the panel shows a portrait of each puppet, stays open after you choose, and the
+  selected one is highlighted, so you can try them out one after the other.
 - **Start menu:** appears beside the theatre (not in front of the stage) once the curtains are open:
   - **Dodge Game**: start the obstacle game.
   - **Free Mode**: just play with the puppet.
@@ -61,6 +63,8 @@ Assets/
 ├── bouffon/ princesse/   The four extra puppets (Jester, Princess, Witch, Monster): meshes, 512x512 atlas, material
 │   sorciere/ monstre/
 ├── ObstacleDodge/
+│   ├── Audio/            Sound effects
+│   ├── Textures/         Character portraits for the selection panel
 │   └── Scripts/          ObstacleDodgeGame (menu, character selection, score, popups, hit effects),
 │                         MedievalObstacleMeshes, BirdMeshes
 ├── theatre_toone/        Theatre materials and textures
