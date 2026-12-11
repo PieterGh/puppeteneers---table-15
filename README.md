@@ -70,8 +70,13 @@ Assets/
 ├── ObstacleDodge/
 │   ├── Audio/            Sound effects
 │   ├── Textures/         Character portraits for the selection panel
-│   └── Scripts/          ObstacleDodgeGame (menu, character selection, score, popups, hit effects),
-│                         MedievalObstacleMeshes, BirdMeshes, TomatoMeshes
+│   └── Scripts/
+│       ├── ObstacleDodgeGame.ts   The game logic (modes, spawning, collisions, score). Component on the scene.
+│       ├── DodgeUi.ts             ALL on-screen UI: menu, character panel, score board, health bar, game over.
+│       ├── DodgeEffects.ts        Floating "+10" popups and the debris burst.
+│       ├── DodgeSound.ts          Plays the sound effects.
+│       ├── DodgeStorage.ts        Saved best scores.
+│       └── MedievalObstacleMeshes.ts, BirdMeshes.ts, TomatoMeshes.ts   The 3D shapes
 ├── theatre_toone/        Theatre materials and textures
 ├── theatre_grandplace_leger.glb   The theatre model
 └── Scene.scene           The only scene
@@ -86,7 +91,21 @@ Assets/
 | `Scripts/QuinquetsRealistes.ts` | Flickering flames, halos and warm lights for the two oil lamps. |
 | `Marionnette/Scripts/PantinToone.ts` | Turns an imported puppet model into a jointed physics doll with cloth or flaps. |
 | `Marionnette/Scripts/RightHandPuppetStrings.ts` | Reads your right hand, drives both puppets, draws the strings, switches character. |
-| `ObstacleDodge/Scripts/ObstacleDodgeGame.ts` | The start menu, character selection and the whole dodge game. |
+| `ObstacleDodge/Scripts/ObstacleDodgeGame.ts` | The game logic of Obstacle Dodge and Tomato Dodge. |
+| `ObstacleDodge/Scripts/DodgeUi.ts` | Every panel and button of the dodge games. |
+| `ObstacleDodge/Scripts/DodgeEffects.ts` | Popups and debris. |
+
+## Working on the UI
+
+All the UI of the dodge games is in `Assets/ObstacleDodge/Scripts/DodgeUi.ts`. It does not know the game rules:
+
+- The game tells it what to show with a few methods: `showMenu()`, `showCharacters()`, `showPlaying(kind)`,
+  `showExperience()`, `showGameOver(title, sub)`, `setScoreText(text)`, `setScoreColor(color)`, `setHealth(0..1)`.
+- The UI tells the game what the player pressed through the `DodgeUiHandlers` interface at the top of the file
+  (`onObstacleDodge`, `onTomatoDodge`, `onExperienceMode`, `onChooseCharacter`, `onRetry`, `onMenu`, `onButtonPress`).
+- Positions, sizes, colours, texts and button labels are all in that one file (`buildMenu`, `buildCharacterPanel`,
+  `buildScoreBoard`, `buildGameOverPanel` and the small `make...` helpers). Sizes are in cm in theatre space.
+- The game connects the two in `createUi()` in `ObstacleDodgeGame.ts`. Add a new button by adding a handler there.
 
 ## Adding another puppet
 
