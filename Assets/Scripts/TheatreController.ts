@@ -22,8 +22,8 @@ interface StageLayout {
   windows: SceneObject[]
 }
 
-/** Durée des coups du roulement de tambour (le fichier dure un peu plus à cause de la réverbération). */
-const DRUM_ROLL_SECONDS = 9.45
+/** Moment du coup final dans le fichier du roulement (vrai enregistrement) : il tombe pile à l'ouverture complète. */
+const DRUM_ROLL_SECONDS = 7.23
 
 // requireAsset doit recevoir le chemin écrit en toutes lettres : Lens Studio n'embarque
 // que les fichiers qu'il voit dans le code (un chemin passé par variable n'est pas inclus).
@@ -67,7 +67,8 @@ class CurtainSounds {
   revealed(): void {
     if (this.crashPlayed) return
     this.crashPlayed = true
-    this.play(this.crashVoice, this.crash, 1)
+    // Le roulement enregistré contient déjà son coup final : la cymbale synthétique n'est plus jouée.
+    // Pour la remettre : this.play(this.crashVoice, this.crash, 1)
   }
 
   stop(): void {

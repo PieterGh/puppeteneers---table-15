@@ -4,6 +4,7 @@ import {IMAGE_MATERIAL_ASSET} from "UIKit.lspkg/Scripts/Utility/Assets"
 import {applyLabelFont, styleButton} from "./ButtonStyle"
 import {TheatrePuppetState} from "../../Marionnette/Scripts/RightHandPuppetStrings"
 import {Primitives} from "../../Scripts/SpatialMesh"
+import {point} from "../../Scripts/SurfaceValidator"
 
 /**
  * ALL the on-screen UI of the dodge games lives in this file: the start menu, the character
@@ -58,6 +59,11 @@ const BAR_WIDTH = 24
 const BAR_HEIGHT = 2.4
 const MENU_TITLE = "PUPPET THEATRE"
 const MENU_HINT = "Choose a mode"
+const GOLD = new vec4(1, 0.82, 0.3, 1)
+const CREAM = new vec4(0.97, 0.92, 0.78, 1)
+const INK = new vec4(0.2, 0.085, 0.03, 1)
+
+type Stat = {label: Text; value: Text}
 
 export class DodgeUi {
   private menuRoot: SceneObject
@@ -70,8 +76,11 @@ export class DodgeUi {
   private charHeader: Text
   private charSub: Text
   private overTitle: Text
-  private overSub: Text
-  private scoreText: Text
+  private scoreKey: Text
+  private scoreBig: Text
+  private scoreRows: Stat[] = []
+  private overStats: Stat[] = []
+  private overBadge: SceneObject
   private charTiles: SceneObject[] = []
   private charFrames: SceneObject[] = []
   private healthRoot: SceneObject
@@ -131,7 +140,6 @@ export class DodgeUi {
     this.scoreRoot.enabled = true
     this.setScoreColor(new vec4(1, 1, 1, 1))
     this.healthRoot.enabled = kind === "TOMATO"
-    this.scoreText.getSceneObject().getTransform().setLocalPosition(new vec3(0, kind === "TOMATO" ? 3 : 0, 0))
     this.setHealth(1)
   }
 
@@ -145,7 +153,7 @@ export class DodgeUi {
   /** The "Game over / Retry / Menu" panel under the theatre. The score board stays visible. */
   showGameOver(title: string, sub: string) {
     this.overTitle.text = title
-    this.overSub.text = sub
+    this.fillGameOverStats(sub)
     this.hidePanels()
     this.scoreRoot.enabled = true
     this.overRoot.enabled = true
@@ -166,11 +174,45 @@ export class DodgeUi {
 
   /** Text on the score board (use \n for lines). */
   setScoreText(text: string) {
-    this.scoreText.text = text
+    const lines = text.split("\n")
+    const split = (line: string): [string, string] => {
+      const i = line.indexOf(" ")
+      return i < 0 ? [line, ""] : [line.slice(0, i), line.slice(i + 1).trim()]
+    }
+    const [key, big] = split(lines[0] ?? "")
+    this.scoreKey.text = key
+    this.scoreBig.text = big
+    for (let i = 0; i < this.scoreRows.length; i++) {
+      const [k, v] = split(lines[i + 1] ?? "")
+      this.scoreRows[i].label.text = k
+      this.scoreRows[i].value.text = v
+    }
   }
 
+  /** Colour of the big score number (flashes red when you lose). */
   setScoreColor(color: vec4) {
-    this.scoreText.textFill.color = color
+    this.scoreBig.textFill.color = color
+  }
+
+  /** "Score 12   Best 30   Dodged 5   NEW BEST!" -> label/value columns and a gold badge. */
+  private fillGameOverStats(sub: string) {
+    const parts = sub.split(/\s{2,}/).map((x) => x.trim()).filter((x) => x.length > 0)
+    const record = parts.some((x) => /new best/i.test(x))
+    const stats = parts.filter((x) => !/new best/i.test(x)).slice(0, this.overStats.length)
+    this.overBadge.enabled = record
+    for (let i = 0; i < this.overStats.length; i++) {
+      const slot = this.overStats[i]
+      const on = i < stats.length
+      slot.label.getSceneObject().enabled = on
+      slot.value.getSceneObject().enabled = on
+      if (!on) continue
+      const m = stats[i].match(/^(\S+)\s+(.*)$/)
+      slot.label.text = (m ? m[1] : stats[i]).toUpperCase()
+      slot.value.text = m ? m[2] : ""
+      const x = (i - (stats.length - 1) / 2) * 17
+      slot.label.getSceneObject().getTransform().setLocalPosition(new vec3(x, 4.6, 0))
+      slot.value.getSceneObject().getTransform().setLocalPosition(new vec3(x, 1.4, 0))
+    }
   }
 
   /** Health bar fill, 0..1. It turns yellow below 60 % and red below 30 %. */
@@ -193,7 +235,7 @@ export class DodgeUi {
     }
     const tr = this.healthFill.getTransform()
     tr.setLocalScale(new vec3(Math.max(0.001, r), 1, 1))
-    tr.setLocalPosition(new vec3(-(BAR_WIDTH / 2) * (1 - r), 0, 0.25))
+    tr.setLocalPosition(new vec3(-(BAR_WIDTH / 2) * (1 - r), 0, 0.35))
   }
 
   // ------------------------------------------------------------------ panels
@@ -208,8 +250,8 @@ export class DodgeUi {
   private buildMenu() {
     this.menuRoot = global.scene.createSceneObject("DodgeMenu")
     this.makeBoard(this.menuRoot, 30, 68)
-    this.menuTitle = this.makeText(this.menuRoot, MENU_TITLE, new vec3(0, 29, 0), 120)
-    this.menuSub = this.makeText(this.menuRoot, MENU_HINT, new vec3(0, 24, 0), 90)
+    this.menuTitle = this.makeText(this.menuRoot, MENU_TITLE, new vec3(0, 29, 0), 120, GOLD)
+    this.menuSub = this.makeText(this.menuRoot, MENU_HINT, new vec3(0, 24, 0), 90, CREAM)
     const wide = new vec3(24, 7, 1)
     this.makeButton(this.menuRoot, "Learn Mode", new vec3(0, 15, 0), wide, () => this.handlers.onLearnMode())
     this.makeButton(this.menuRoot, "Obstacle Dodge", new vec3(0, 5, 0), wide, () => this.handlers.onObstacleDodge())
@@ -222,8 +264,8 @@ export class DodgeUi {
   private buildCharacterPanel() {
     this.charRoot = global.scene.createSceneObject("DodgeCharacters")
     this.makeBoard(this.charRoot, 30, 96)
-    this.charHeader = this.makeText(this.charRoot, "CHOOSE PUPPET", new vec3(0, 43, 0), 120)
-    this.charSub = this.makeText(this.charRoot, "", new vec3(0, 38.5, 0), 90)
+    this.charHeader = this.makeText(this.charRoot, "CHOOSE PUPPET", new vec3(0, 43, 0), 120, GOLD)
+    this.charSub = this.makeText(this.charRoot, "", new vec3(0, 38.5, 0), 90, CREAM)
     const names = this.setup.getCharacterNames()
     const count = Math.min(MAX_CHARACTERS, names.length)
     for (let i = 0; i < MAX_CHARACTERS; i++) {
@@ -265,21 +307,30 @@ export class DodgeUi {
   /** Score board on the right of the theatre, with the health bar (Tomato Dodge only). */
   private buildScoreBoard() {
     this.scoreRoot = global.scene.createSceneObject("DodgeScore")
-    this.makeBoard(this.scoreRoot, 30, 22)
-    this.scoreText = this.makeText(this.scoreRoot, "SCORE 0", new vec3(0, 0, 0), 120)
+    this.makeBoard(this.scoreRoot, 30, 26)
+    this.scoreKey = this.makeText(this.scoreRoot, "SCORE", new vec3(0, 10, 0), 72, GOLD)
+    this.scoreBig = this.makeText(this.scoreRoot, "0", new vec3(0, 5.4, 0), 210, CREAM)
+    this.makeRule(this.scoreRoot, 0, 1.3, 24)
+    for (let i = 0; i < 2; i++) {
+      const y = -2 - i * 3.6
+      const label = this.makeText(this.scoreRoot, "", new vec3(-7.5, y, 0), 68, GOLD)
+      const value = this.makeText(this.scoreRoot, "", new vec3(6.5, y, 0), 88, CREAM)
+      this.scoreRows.push({label, value})
+    }
     this.healthRoot = global.scene.createSceneObject("DodgeHealth")
     this.healthRoot.setParent(this.scoreRoot)
-    this.healthRoot.getTransform().setLocalPosition(new vec3(0, -8, 0.2))
+    this.healthRoot.getTransform().setLocalPosition(new vec3(0, -10.4, 0.2))
     const back = global.scene.createSceneObject("HealthBack")
     back.setParent(this.healthRoot)
     const backVisual = back.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     const backPrim = new Primitives()
-    backPrim.box(0, 0, 0, BAR_WIDTH + 0.8, BAR_HEIGHT + 0.8, 0.2, [0.05, 0.02, 0.02, 1])
+    backPrim.box(0, 0, 0, BAR_WIDTH + 1.2, BAR_HEIGHT + 1.2, 0.2, [0.85, 0.6, 0.18, 1])
+    backPrim.box(0, 0, 0.1, BAR_WIDTH + 0.5, BAR_HEIGHT + 0.5, 0.2, [0.05, 0.02, 0.02, 1])
     backPrim.render(backVisual)
     backVisual.mainMaterial = this.setup.material
     this.healthFill = global.scene.createSceneObject("HealthFill")
     this.healthFill.setParent(this.healthRoot)
-    this.healthFill.getTransform().setLocalPosition(new vec3(0, 0, 0.25))
+    this.healthFill.getTransform().setLocalPosition(new vec3(0, 0, 0.35))
     const fillVisual = this.healthFill.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     fillVisual.mainMaterial = this.setup.material
     this.healthRoot.enabled = false
@@ -293,37 +344,89 @@ export class DodgeUi {
   /** Under the theatre: a clear Retry button. */
   private buildGameOverPanel() {
     this.overRoot = global.scene.createSceneObject("DodgeGameOver")
-    this.makeBoard(this.overRoot, 56, 28)
-    this.overTitle = this.makeText(this.overRoot, "GAME OVER", new vec3(0, 9.5, 0), 170)
-    this.overSub = this.makeText(this.overRoot, "", new vec3(0, 3.5, 0), 100)
-    this.makeButton(this.overRoot, "Retry", new vec3(-13, -6.5, 0), new vec3(24, 8, 1), () => this.handlers.onRetry())
-    this.makeButton(this.overRoot, "Menu", new vec3(13, -6.5, 0), new vec3(24, 8, 1), () => this.handlers.onMenu())
+    this.makeBoard(this.overRoot, 56, 32)
+    this.overTitle = this.makeText(this.overRoot, "GAME OVER", new vec3(0, 12, 0), 190, GOLD)
+    this.makeRule(this.overRoot, 0, 8.4, 44)
+    for (let i = 0; i < 3; i++) {
+      const label = this.makeText(this.overRoot, "", new vec3(0, 4.6, 0), 66, GOLD)
+      const value = this.makeText(this.overRoot, "", new vec3(0, 1.4, 0), 130, CREAM)
+      this.overStats.push({label, value})
+    }
+    // "NEW BEST!" badge: a gold plaque with dark ink, top right of the panel.
+    this.overBadge = global.scene.createSceneObject("NewBestBadge")
+    this.overBadge.setParent(this.overRoot)
+    this.overBadge.getTransform().setLocalPosition(new vec3(0, 16.4, 0))
+    const badgeVisual = this.overBadge.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    const badge = new Primitives()
+    badge.box(0, 0, -0.3, 14.4, 4.6, 0.3, [0.5, 0.28, 0.1, 1])
+    badge.box(0, 0, -0.05, 13.4, 3.6, 0.3, [0.98, 0.78, 0.3, 1])
+    badge.render(badgeVisual)
+    badgeVisual.mainMaterial = this.setup.material
+    this.makeText(this.overBadge, "NEW BEST!", new vec3(0, 0, 0.3), 72, INK)
+    this.overBadge.enabled = false
+    this.makeButton(this.overRoot, "Retry", new vec3(-13, -9.5, 0), new vec3(24, 8, 1), () => this.handlers.onRetry())
+    this.makeButton(this.overRoot, "Menu", new vec3(13, -9.5, 0), new vec3(24, 8, 1), () => this.handlers.onMenu())
   }
 
   // ------------------------------------------------------------------ building blocks
 
-  /** A wooden board with a gold border, behind a panel. */
+  /**
+   * A carved board: gold bevelled border with chamfered corners, a dark wood face, a thin gold inner line and
+   * gold corner studs. Layers are flat and 0.3 cm apart (stacked back to front) so they never z-fight.
+   */
   private makeBoard(parent: SceneObject, w: number, h: number) {
     const obj = global.scene.createSceneObject("Board")
     obj.setParent(parent)
     const visual = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     const prim = new Primitives()
-    prim.box(0, 0, -0.9, w + 1.6, h + 1.6, 0.6, [0.85, 0.6, 0.18, 1])
-    prim.box(0, 0, -0.5, w, h, 0.6, [0.24, 0.12, 0.05, 1])
+    const hw = w / 2, hh = h / 2
+    const oct = (m: number, z: number) => {
+      const x = hw + m, y = hh + m, c = 2.2 + m * 0.5
+      return [point(-x + c, -y, z), point(x - c, -y, z), point(x, -y + c, z), point(x, y - c, z), point(x - c, y, z), point(-x + c, y, z), point(-x, y - c, z), point(-x, -y + c, z)]
+    }
+    prim.frontPolygon(oct(1.2, -1.5), [0.45, 0.26, 0.08, 1])
+    prim.frontPolygon(oct(0.85, -1.2), [0.85, 0.6, 0.18, 1])
+    prim.frontPolygon(oct(0.4, -0.9), [1, 0.84, 0.45, 1])
+    prim.frontPolygon(oct(0, -0.6), [0.2, 0.1, 0.05, 1])
+    // Inner gold line
+    const outer = oct(-0.9, -0.3), inner = oct(-1.15, -0.3)
+    for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8
+      prim.frontPolygon([outer[i], outer[j], inner[j], inner[i]], [0.85, 0.6, 0.18, 1])
+    }
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = sx * (hw - 2.2), y = sy * (hh - 2.2)
+      prim.frontPolygon([point(x - 0.9, y, -0.3), point(x, y - 0.9, -0.3), point(x + 0.9, y, -0.3), point(x, y + 0.9, -0.3)], [1, 0.84, 0.45, 1])
+    }
     prim.render(visual)
     visual.mainMaterial = this.setup.material
   }
 
-  private makeText(parent: SceneObject, text: string, pos: vec3, size: number): Text {
+  /** A thin gold divider line. */
+  private makeRule(parent: SceneObject, x: number, y: number, width: number) {
+    const obj = global.scene.createSceneObject("Rule")
+    obj.setParent(parent)
+    obj.getTransform().setLocalPosition(new vec3(x, y, -0.2))
+    const visual = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    const prim = new Primitives()
+    prim.box(0, 0, 0, width, 0.22, 0.1, [0.85, 0.6, 0.18, 1])
+    prim.box(0, 0, 0.1, 1.2, 0.7, 0.1, [1, 0.84, 0.45, 1])
+    prim.render(visual)
+    visual.mainMaterial = this.setup.material
+  }
+
+  private makeText(parent: SceneObject, text: string, pos: vec3, size: number, color: vec4 = CREAM, align = HorizontalAlignment.Center): Text {
     const obj = global.scene.createSceneObject("DodgeText")
     obj.setParent(parent)
     obj.getTransform().setLocalPosition(pos)
     obj.getTransform().setLocalScale(new vec3(TEXT_SCALE, TEXT_SCALE, TEXT_SCALE))
     const t = obj.createComponent("Component.Text") as Text
     t.size = size
-    t.horizontalAlignment = HorizontalAlignment.Center
+    t.horizontalAlignment = align
     t.verticalAlignment = VerticalAlignment.Center
     t.text = text
+    t.textFill.color = color
+    if (this.setup.font) t.font = this.setup.font
     return t
   }
 
