@@ -132,6 +132,44 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   @hint("Seconds between birds (max).")
   birdMax: number = 7
 
+  // ---- sound effects (all optional: a missing sound is simply skipped)
+  @ui.separator
+  @ui.label("Sound effects")
+  @input
+  @allowUndefined
+  sfxClick: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxCharacter: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxStart: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxJump: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxDodge: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxStreak: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxBird: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxHit: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxGameOver: AudioTrackAsset
+  @input
+  @allowUndefined
+  sfxNewBest: AudioTrackAsset
+
+  private voices: AudioComponent[] = []
+  private nextVoice = 0
+  private wasAirborne = false
+
   private mode: Mode = "MENU"
   private menuRoot: SceneObject = null
   private charRoot: SceneObject = null
@@ -155,7 +193,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private score = 0
   private birdTimer = 0
   private fxTimer = 0
-  private pendingMenu: {title: string; sub: string} | null = null
+  private pendingMenu: {title: string; sub: string; record: boolean} | null = null
   private hitObstacle: Obstacle = null
   private hitShake = 0
   private debris: Debris[] = []
@@ -170,8 +208,33 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => {
       this.best = this.loadBest()
+      // A few audio voices so quick sounds (dodge + jump + bird) can overlap.
+      for (let i = 0; i < 4; i++) this.voices.push(this.getSceneObject().createComponent("Component.AudioComponent") as AudioComponent)
       this.createEvent("UpdateEvent").bind(() => this.update(Math.min(getDeltaTime(), 1 / 20)))
     })
+  }
+
+  // ------------------------------------------------------------------ sound
+
+  private sfx(track: AudioTrackAsset, volume = 1) {
+    if (!track || this.voices.length === 0) return
+    const v = this.voices[this.nextVoice]
+    this.nextVoice = (this.nextVoice + 1) % this.voices.length
+    try {
+      v.audioTrack = track
+      v.volume = volume
+      v.play(1)
+    } catch (e) {
+      print("[Dodge] sound failed: " + e)
+    }
+  }
+
+  /** Plays the jump sound when the puppet leaves the ground. */
+  private jumpSound(state: TheatrePuppetState) {
+    const feet = state.top.y - state.length * 0.98
+    const airborne = feet > state.stage.floor + 2
+    if (airborne && !this.wasAirborne && (this.mode === "PLAYING" || this.mode === "FREE")) this.sfx(this.sfxJump, 0.8)
+    this.wasAirborne = airborne
   }
 
   // ------------------------------------------------------------------ main loop
@@ -216,6 +279,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
     this.updatePopups(dt)
     this.updateDebris(dt, state)
+    this.jumpSound(state)
     if (this.mode === "GAME_OVER" && this.fxTimer > 0) {
       this.updateHitFx(dt)
       return
@@ -295,7 +359,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
           o.passed = true
           this.streak++
           this.dodged++
+          const before = Math.min(5, 1 + Math.floor((this.streak - 1) / 3))
           const mult = this.multiplier()
+          this.sfx(mult > before ? this.sfxStreak : this.sfxDodge, mult > before ? 0.9 : 0.7)
           const base = o.bird ? this.birdPoints : this.dodgePoints + (o.jumped ? this.jumpBonus : 0)
           const pts = base * mult
           this.dodgedPoints += pts
@@ -333,6 +399,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private spawnBird(state: TheatrePuppetState) {
+    this.sfx(this.sfxBird, 0.6)
     const o = this.pool.pop() ?? this.makeObstacle()
     const scale = 1.5
     o.bird = true
@@ -465,6 +532,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   // ------------------------------------------------------------------ flow
 
   private startGame() {
+    this.sfx(this.sfxStart, 0.9)
     this.mode = "PLAYING"
     this.strings.jumpScale = GAME_JUMP_SCALE
     this.menuRoot.enabled = false
@@ -507,7 +575,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.pendingMenu = {
       title: "GAME OVER",
       sub: "Score " + this.score + (record ? "  NEW BEST!" : "  (best " + this.best + ")") + "\n" + this.dodged + " dodged",
+      record,
     }
+    this.sfx(this.sfxHit, 1)
     this.fxTimer = HIT_FX_SECONDS
     this.hitShake = 0
     this.startHitFx(state)
@@ -540,6 +610,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (this.fxTimer <= 0 && this.pendingMenu) {
       this.scoreText.textFill.color = new vec4(1, 1, 1, 1)
       this.showMenu(this.pendingMenu.title, this.pendingMenu.sub)
+      this.sfx(this.pendingMenu.record ? this.sfxNewBest : this.sfxGameOver, 0.9)
       this.pendingMenu = null
       this.hitObstacle = null
     }
@@ -634,6 +705,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private chooseCharacter(index: number) {
+    this.sfx(this.sfxCharacter, 0.9)
     this.strings.selectCharacter(index)
     this.refreshCharacterLabels()
     this.showMenu("PUPPET THEATRE", "Puppet: " + this.strings.getCharacterNames()[this.strings.getCharacterIndex()])
@@ -771,7 +843,10 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     ;(button as any)._size = size
     this.contentOf.set(obj, addContentToElement(obj, {text: label, textSize: 100}))
     button.initialize()
-    button.onTriggerUp.add(() => onPress())
+    button.onTriggerUp.add(() => {
+      this.sfx(this.sfxClick, 0.8)
+      onPress()
+    })
     return obj
   }
 }

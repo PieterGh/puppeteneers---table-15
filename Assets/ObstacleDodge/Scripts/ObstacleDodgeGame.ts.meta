@@ -37,6 +37,16 @@
     dodgePoints: false
     jumpBonus: false
     obstacleMaterial: false
+    sfxBird: false
+    sfxCharacter: false
+    sfxClick: false
+    sfxDodge: false
+    sfxGameOver: false
+    sfxHit: false
+    sfxJump: false
+    sfxNewBest: false
+    sfxStart: false
+    sfxStreak: false
     spawnMax: false
     spawnMin: false
     startSpeed: false
@@ -64,6 +74,16 @@
       birdsStartAfter: !<float> 8.000000
       birdMin: 3.500000
       birdMax: !<float> 7.000000
+      sfxClick: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxCharacter: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxStart: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxJump: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxDodge: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxStreak: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxBird: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxHit: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxGameOver: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      sfxNewBest: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -81,3 +101,15 @@
     - '// @input float birdsStartAfter = 8 {"hint":"Seconds before the first bird appears."}'
     - '// @input float birdMin = 3.5 {"hint":"Seconds between birds (min)."}'
     - '// @input float birdMax = 7 {"hint":"Seconds between birds (max)."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Sound effects"}'
+    - // @input Asset.AudioTrackAsset sfxClick
+    - // @input Asset.AudioTrackAsset sfxCharacter
+    - // @input Asset.AudioTrackAsset sfxStart
+    - // @input Asset.AudioTrackAsset sfxJump
+    - // @input Asset.AudioTrackAsset sfxDodge
+    - // @input Asset.AudioTrackAsset sfxStreak
+    - // @input Asset.AudioTrackAsset sfxBird
+    - // @input Asset.AudioTrackAsset sfxHit
+    - // @input Asset.AudioTrackAsset sfxGameOver
+    - // @input Asset.AudioTrackAsset sfxNewBest

@@ -3947,6 +3947,16 @@
       birdsStartAfter: !<float> 8.000000
       birdMin: 3.500000
       birdMax: !<float> 7.000000
+      sfxClick: !<reference.AudioTrackAsset> 640abcc4-f63f-4d1e-be9a-263ca740d163
+      sfxCharacter: !<reference.AudioTrackAsset> 10bbea2e-7be5-4ec8-bc1e-79e00528c5a6
+      sfxStart: !<reference.AudioTrackAsset> 02523550-6504-45f3-84b8-8458a0b3add0
+      sfxJump: !<reference.AudioTrackAsset> 2f975c44-76f4-4a39-8c8b-4b1806279ba5
+      sfxDodge: !<reference.AudioTrackAsset> 9a199517-a66d-4e88-959a-a0e41d8da59a
+      sfxStreak: !<reference.AudioTrackAsset> af7b57ae-8801-45fa-bdc1-93d428a69cf6
+      sfxBird: !<reference.AudioTrackAsset> 05f7b7c4-291c-4889-b8d3-b10d5058667c
+      sfxHit: !<reference.AudioTrackAsset> ad6cf789-86ec-4f57-8461-8d3ee07f2ebe
+      sfxGameOver: !<reference.AudioTrackAsset> 07b7848f-d2ed-468f-b77a-0254f8976fe3
+      sfxNewBest: !<reference.AudioTrackAsset> 715b4c9e-4363-41d8-8d19-ccd4784f5bb2
   ScriptTypes:
     "":
       {}
