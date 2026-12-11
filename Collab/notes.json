@@ -22,7 +22,8 @@
     },
     "text": "Add booing as a negative audio feedback in mini games",
     "target": null,
-    "done": false
+    "done": true,
+    "doneBy": "Pieter"
   },
   {
     "id": "fa4d03ad",

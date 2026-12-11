@@ -102,6 +102,50 @@ function buildTheatreFrame(card: Primitives, hw: number): void {
   card.frontPolygon(ellipsePts(0, bot - 0.5, 0.45, 0.45, 0.16), RED)
 }
 
+const mix = (c: Color, t: number, to: number): Color => [c[0] + (to - c[0]) * t, c[1] + (to - c[1]) * t, c[2] + (to - c[2]) * t, c[3]]
+
+/** Chamfered rectangle ring between two insets, as eight flat quads. */
+function ringPolygons(mesh: Primitives, hw: number, hh: number, cut: number, from: number, to: number, z: number, color: Color): void {
+  const oct = (inset: number): P3[] => {
+    const x = hw - inset, y = hh - inset, c = Math.max(0.2, cut - inset * 0.4)
+    return [point(-x + c, -y, z), point(x - c, -y, z), point(x, -y + c, z), point(x, y - c, z), point(x - c, y, z), point(-x + c, y, z), point(-x, y - c, z), point(-x, -y + c, z)]
+  }
+  const outer = oct(from), inner = oct(to)
+  for (let i = 0; i < 8; i++) {
+    const j = (i + 1) % 8
+    mesh.frontPolygon([outer[i], outer[j], inner[j], inner[i]], color)
+  }
+}
+
+/** The wall candidate: a chunky bevelled frame in the feedback colour with gold corner studs. */
+function buildFootprint(mesh: Primitives, width: number, height: number, color: Color): void {
+  const hw = width / 2, hh = height / 2, cut = Math.min(width, height) * 0.06, stroke = 2.6
+  const GOLD: Color = [0.98, 0.78, 0.3, 1]
+  ringPolygons(mesh, hw + 0.5, hh + 0.5, cut + 0.5, 0, 0.5, -0.05, mix(color, 0.7, 0))       // dark outline
+  ringPolygons(mesh, hw, hh, cut, 0, stroke, 0, mix(color, 0.35, 0))                         // body, shaded
+  ringPolygons(mesh, hw, hh, cut, 0, stroke * 0.55, 0.1, color)                              // main colour
+  ringPolygons(mesh, hw, hh, cut, 0.15, 0.6, 0.2, mix(color, 0.55, 1))                       // lit top edge
+  ringPolygons(mesh, hw, hh, cut, stroke - 0.3, stroke, 0.15, mix(color, 0.6, 0))            // inner shadow line
+  // Corner studs and side-centre diamonds
+  const stud = (x: number, y: number, r: number, c: Color) => {
+    mesh.frontPolygon([point(x - r, y, 0.5), point(x, y - r, 0.5), point(x + r, y, 0.5), point(x, y + r, 0.5)], c)
+  }
+  const inset = stroke * 0.5
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    stud(sx * (hw - inset - 1.2), sy * (hh - inset - 1.2), 3.4, mix(GOLD, 0.5, 0))
+    stud(sx * (hw - inset - 1.2), sy * (hh - inset - 1.2), 2.6, GOLD)
+    stud(sx * (hw - inset - 1.2), sy * (hh - inset - 1.2), 1.0, color)
+  }
+  for (const [x, y] of [[0, -hh + inset], [0, hh - inset], [-hw + inset, 0], [hw - inset, 0]]) {
+    stud(x, y, 2.2, mix(GOLD, 0.5, 0))
+    stud(x, y, 1.6, GOLD)
+  }
+  // Centre mark: a small diamond with a ring
+  stud(0, 0, 3.2, mix(color, 0.5, 0))
+  stud(0, 0, 2.5, color)
+  stud(0, 0, 0.9, mix(color, 0.6, 1))
+}
+
 export class SpatialVisuals {
   readonly preview: SceneObject
   readonly theatre: SceneObject
@@ -204,15 +248,7 @@ export class SpatialVisuals {
     if (color !== this.color) {
       this.color = color
       const mesh = new Primitives()
-      const x = this.width / 2
-      const y = this.height / 2
-      const stroke = 1
-      mesh.box(-x, 0, 0, stroke, this.height, stroke, color)
-      mesh.box(x, 0, 0, stroke, this.height, stroke, color)
-      mesh.box(0, -y, 0, this.width, stroke, stroke, color)
-      mesh.box(0, y, 0, this.width, stroke, stroke, color)
-      mesh.box(0, 0, 0, 4, 0.6, stroke, color)
-      mesh.box(0, 0, 0, 0.6, 4, stroke, color)
+      buildFootprint(mesh, this.width, this.height, color)
       mesh.render(this.outlines)
     }
     const transform = this.preview.getTransform()
