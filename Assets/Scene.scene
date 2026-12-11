@@ -5867,7 +5867,6 @@
     jumpSpeedCm: true
     responsiveness: true
     floorBelowHandCm: true
-    floorForwardCm: true
     debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
@@ -5888,7 +5887,7 @@
       jumpSpeedCm: !<float> 45.000000
       responsiveness: !<float> 14.000000
       floorBelowHandCm: !<float> 60.000000
-      floorForwardCm: !<float> 20.000000
+      floorForwardCm: !<float> 0.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.050000
       debugMode: false

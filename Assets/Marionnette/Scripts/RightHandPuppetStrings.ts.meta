@@ -98,7 +98,7 @@
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Strings"}'
     - '// @input float floorBelowHandCm = 60 {"hint":"How far below your hand the floor puppet stands, in cm. Smaller = closer and easier to see."}'
-    - '// @input float floorForwardCm = 20 {"hint":"Pushes the floor puppet this far in front of your hand (cm), so you can see it without looking straight down."}'
+    - '// @input float floorForwardCm {"hint":"Pushes the floor puppet this far in front of your hand (cm), so you can see it without looking straight down."}'
     - '// @input Asset.Material stringMaterial {"hint":"Material of the strings (light colour so they are visible on Specs)."}'
     - '// @input float stringThicknessCm = 0.05 {"hint":"String thickness in cm."}'
     - '// @ui {"widget":"separator"}'

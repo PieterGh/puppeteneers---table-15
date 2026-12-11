@@ -155,7 +155,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   @input
   @hint("Pushes the floor puppet this far in front of your hand (cm), so you can see it without looking straight down.")
-  floorForwardCm: number = 20
+  floorForwardCm: number = 0
 
   @input
   @hint("Material of the strings (light colour so they are visible on Specs).")
@@ -632,7 +632,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
         base = rig.rot()
         top = rig.toWorld(topLocal)
       }
-      const rot = base.multiply(localRot)
+      // The puppet under your hand only turns: it hangs straight down (no tilt or lean from your hand).
+      const rot = rig.follow ? base.multiply(quat.angleAxis(this.yaw, vec3.up())) : base.multiply(localRot)
       rig.puppet.poserTringle(top, rot)
       const mover = moveBase ?? base
       this.pullLimb(rig.puppet, "mainG", top, rot, mover.multiplyVec3(thumbMove), dt)

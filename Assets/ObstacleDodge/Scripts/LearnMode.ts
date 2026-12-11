@@ -27,7 +27,7 @@ interface Detector {
 /** Hold the hand raised for `seconds`. */
 class RaiseDetector implements Detector {
   private hold = 0
-  constructor(private readonly seconds = 0.7) {}
+  constructor(private readonly seconds = 2.5) {}
   reset() {
     this.hold = 0
   }
@@ -47,7 +47,7 @@ class WaveDetector implements Detector {
   private high = false
   private peak = 0
   private count = 0
-  constructor(private readonly waves = 3) {}
+  constructor(private readonly waves = 2) {}
   reset() {
     this.high = false
     this.peak = 0
@@ -56,14 +56,14 @@ class WaveDetector implements Detector {
   update(c: DetectContext) {
     const move = Math.max(c.input.thumb, c.input.pinky)
     if (!this.high) {
-      if (move > 0.7) {
+      if (move > 0.4) {
         this.high = true
         this.peak = move
         this.count++
       }
     } else {
       this.peak = Math.max(this.peak, move)
-      if (move < Math.max(0.3, this.peak * 0.6)) this.high = false
+      if (move < Math.max(0.2, this.peak * 0.7)) this.high = false
     }
     return this.count / this.waves
   }
@@ -179,13 +179,13 @@ export class LearnMode {
     this.lessons = [
       {
         title: "Bring it to life", name: "Bring it to life",
-        intro: "Welcome to my little theatre! First, let us bring your puppet to life. Raise your hand to lift the puppet.",
+        intro: "Welcome to my little theatre! First, let us bring your puppet to life. Raise your hand and hold it up for a moment to lift the puppet.",
         done: "Look at that, it stands tall!",
         detector: new RaiseDetector(),
       },
       {
         title: "Make it wave", name: "Make it wave",
-        intro: "Now let it wave. Move your thumb (or pinky) up and down a few times to control an arm.",
+        intro: "Now let it wave. Move your thumb (or pinky) up and down twice to control an arm.",
         done: "A lovely wave! The audience is charmed.",
         detector: new WaveDetector(),
       },
