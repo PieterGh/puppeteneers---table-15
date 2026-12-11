@@ -253,7 +253,6 @@ export class LearnMode {
   private beginLesson() {
     const lesson = this.lessons[this.index]
     this.phase = "LESSON"
-    print('[Learn] lesson ' + (this.index + 1) + ': ' + this.lessons[this.index].title) // TEMP-TEST
     this.waitingForHand = false
     lesson.detector.reset()
     this.ui.setStep(this.index, this.lessons.length, lesson.title)
@@ -270,7 +269,6 @@ export class LearnMode {
   private finishLesson(state: TheatrePuppetState) {
     const lesson = this.lessons[this.index]
     this.done[this.index] = true
-    print('[Learn] done ' + (this.index + 1)) // TEMP-TEST
     this.ui.setChecklist(this.lessons.map((l) => l.name), this.done, -1)
     this.say(lesson.done, new vec4(0.6, 1, 0.65, 1))
     const last = this.index === this.lessons.length - 1

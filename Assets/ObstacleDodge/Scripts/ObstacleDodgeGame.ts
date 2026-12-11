@@ -186,7 +186,6 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private fx: DodgeEffects = null
   private sound: DodgeSound = null
   private wasAirborne = false
-  private tmpTick = 0 // TEMP-TEST
   private birdWaiting = false
 
   @ui.separator
@@ -344,7 +343,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
-    const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null // TEMP-TEST
+    const live = phase === "PERFORMANCE" && state !== null
     if (phase !== this.lastPhase) {
       this.lastPhase = phase
       print("[Dodge] phase " + phase + " puppetState=" + (state !== null))
@@ -380,7 +379,6 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
     this.fx.update(dt, state)
     this.jumpSound(state)
-    if (this.strings.debugMode && this.mode === "MENU" && getTime() > 2) this.startLearn() // TEMP-TEST
     if (this.mode === "LEARN") {
       this.learn.update(dt, state)
       return

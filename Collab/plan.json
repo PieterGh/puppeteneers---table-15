@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "rev": 12,
+  "rev": 13,
   "ideas": [],
   "talk": [
     {
@@ -37,6 +37,17 @@
       "role": "system",
       "by": null,
       "text": "Pieter is the leader now and plans."
+    },
+    {
+      "id": "51dbe7ce",
+      "ts": 1796979932896,
+      "role": "suggest",
+      "by": {
+        "peerId": "1186e1993463",
+        "name": "Bryan",
+        "color": "#4CC9F0"
+      },
+      "text": "« Boooing » as an audio error feedback"
     }
   ],
   "manager": {

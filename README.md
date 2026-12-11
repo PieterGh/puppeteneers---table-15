@@ -31,7 +31,15 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
 - **Character selection:** five puppets to play with: **Toone**, **Jester**, **Princess**, **Witch** and **Monster**.
   Pick one from the menu at any time: the panel shows a portrait of each puppet, stays open after you choose, and the
   selected one is highlighted, so you can try them out one after the other.
+- **Learn Mode:** a virtual puppetry instructor ("Master Jester") guides you through five lessons, each one recognised
+  from your real hand movement, with a progress bar and a checklist:
+  1. **Bring it to life**: raise your hand to lift the puppet.
+  2. **Make it wave**: move your thumb to control one arm.
+  3. **Make it walk**: move your wrist gently across the stage.
+  4. **Take a bow**: tilt your hand to make the puppet bow.
+  5. **Your first performance**: combine everything in a short four-act scene, ending with "BRAVO!".
 - **Start menu:** appears beside the theatre (not in front of the stage) once the curtains are open:
+  - **Learn Mode**: the guided tutorial.
   - **Obstacle Dodge**: start the obstacle game.
   - **Tomato Dodge**: survive the crowd's tomatoes.
   - **Experience Mode**: just play with the puppet.
@@ -74,6 +82,9 @@ Assets/
 │       ├── ObstacleDodgeGame.ts   The game logic (modes, spawning, collisions, score). Component on the scene.
 │       ├── DodgeUi.ts             ALL on-screen UI: menu, character panel, score board, health bar, game over.
 │       ├── DodgeEffects.ts        Floating "+10" popups and the debris burst.
+│       ├── LearnMode.ts           Learn Mode: the five lessons and how each movement is recognised.
+│       ├── LearnUi.ts             Learn Mode panel (instructor, speech, progress, checklist).
+│       ├── UiBlocks.ts            Small helpers for building panels (board, text, picture, button).
 │       ├── DodgeSound.ts          Plays the sound effects.
 │       ├── DodgeStorage.ts        Saved best scores.
 │       └── MedievalObstacleMeshes.ts, BirdMeshes.ts, TomatoMeshes.ts   The 3D shapes
