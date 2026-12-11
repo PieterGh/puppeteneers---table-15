@@ -179,6 +179,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   private charFrames: SceneObject[] = []
   private charSub: Text = null
+  private overRoot: SceneObject = null
+  private overTitle: Text = null
+  private overSub: Text = null
   private charLabels: Text[] = []
 
   private mode: Mode = "MENU"
@@ -284,6 +287,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.charRoot.setParent(this.world)
       this.scoreRoot.setParent(this.world)
       this.menuButton.setParent(this.world)
+      this.overRoot.setParent(this.world)
       this.layoutUi(state)
       this.mode = "MENU"
       this.showMenu("PUPPET THEATRE", "Choose a mode")
@@ -543,6 +547,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   // ------------------------------------------------------------------ flow
 
   private startGame() {
+    this.overRoot.enabled = false
     this.sfx(this.sfxStart, 0.9)
     this.mode = "PLAYING"
     this.strings.jumpScale = GAME_JUMP_SCALE
@@ -564,6 +569,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private startFree() {
+    this.overRoot.enabled = false
     this.mode = "FREE"
     this.strings.jumpScale = 1
     this.menuRoot.enabled = false
@@ -585,7 +591,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     // Freeze, burst, shake, and only then show the menu.
     this.pendingMenu = {
       title: "GAME OVER",
-      sub: "Score " + this.score + (record ? "  NEW BEST!" : "  (best " + this.best + ")") + "\n" + this.dodged + " dodged",
+      sub: "Score " + this.score + (record ? "   NEW BEST!" : "   Best " + this.best) + "   Dodged " + this.dodged,
       record,
     }
     this.sfx(this.sfxHit, 1)
@@ -620,7 +626,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
     if (this.fxTimer <= 0 && this.pendingMenu) {
       this.scoreText.textFill.color = new vec4(1, 1, 1, 1)
-      this.showMenu(this.pendingMenu.title, this.pendingMenu.sub)
+      this.showGameOver(this.pendingMenu.title, this.pendingMenu.sub)
       this.sfx(this.pendingMenu.record ? this.sfxNewBest : this.sfxGameOver, 0.9)
       this.pendingMenu = null
       this.hitObstacle = null
@@ -700,7 +706,18 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
   }
 
+  /** The "Game over" panel with Retry and Menu, under the theatre. */
+  private showGameOver(title: string, sub: string) {
+    this.overTitle.text = title
+    this.overSub.text = sub
+    this.menuRoot.enabled = false
+    this.charRoot.enabled = false
+    this.menuButton.enabled = false
+    this.overRoot.enabled = true
+  }
+
   private showMenu(title: string, sub: string) {
+    this.overRoot.enabled = false
     this.menuTitle.text = title
     this.menuSub.text = sub
     this.menuRoot.enabled = true
@@ -735,6 +752,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   }
 
   private hideAll() {
+    this.overRoot.enabled = false
     this.strings.jumpScale = 1
     this.menuRoot.enabled = false
     this.charRoot.enabled = false
@@ -779,6 +797,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.charRoot.getTransform().setLocalPosition(new vec3(-side, y, 1.5))
     this.scoreRoot.getTransform().setLocalPosition(new vec3(side, y + 8, 1.5))
     this.menuButton.getTransform().setLocalPosition(new vec3(side, y - 13, 1.5))
+    // Under the theatre: the facade bottom is at -79.4 / 53.2 of the (negative) stage floor height.
+    const bottom = (-state.stage.floor / 53.2) * -79.4
+    this.overRoot.getTransform().setLocalPosition(new vec3(0, bottom - 16, 1.5))
   }
 
   private buildUi() {
@@ -830,6 +851,21 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.scoreRoot.enabled = false
       this.showMenu("PUPPET THEATRE", "Choose a mode")
     })
+
+    // Game-over panel under the theatre: a clear Retry button.
+    this.overRoot = global.scene.createSceneObject("DodgeGameOver")
+    this.makeBoard(this.overRoot, 56, 28)
+    this.overTitle = this.makeText(this.overRoot, "GAME OVER", new vec3(0, 9.5, 0), 170)
+    this.overSub = this.makeText(this.overRoot, "", new vec3(0, 3.5, 0), 100)
+    this.makeButton(this.overRoot, "Retry", new vec3(-13, -6.5, 0), new vec3(24, 8, 1), () => this.startGame())
+    this.makeButton(this.overRoot, "Menu", new vec3(13, -6.5, 0), new vec3(24, 8, 1), () => {
+      this.mode = "MENU"
+      this.strings.jumpScale = 1
+      this.clearObstacles()
+      this.scoreRoot.enabled = false
+      this.showMenu("PUPPET THEATRE", "Choose a mode")
+    })
+    this.overRoot.enabled = false
 
     this.menuRoot.enabled = false
     this.menuButton.enabled = false
