@@ -49,7 +49,7 @@ export class LearnUi {
     makeText(this.root, "Your puppetry instructor", new vec3(5.5, 22.5, 0), 55)
     this.stepLabel = makeText(this.root, "", new vec3(0, 14, 0), 70, GOLD)
     this.stepTitle = makeText(this.root, "", new vec3(0, 10.5, 0), 100)
-    this.speech = makeText(this.root, "", new vec3(0, 1.5, 0), 75)
+    this.speech = makeText(this.root, "", new vec3(0, 1.5, 0), 85)
     // Progress bar
     const bar = global.scene.createSceneObject("LearnProgress")
     bar.setParent(this.root)
@@ -57,7 +57,7 @@ export class LearnUi {
     makeBox(mat, bar, PROGRESS_WIDTH + 0.8, 2.4, 0.2, [0.05, 0.02, 0.02, 1])
     this.fill = makeBox(mat, bar, PROGRESS_WIDTH, 1.8, 0.3, [0.25, 0.8, 0.3, 1])
     this.fill.getTransform().setLocalPosition(new vec3(0, 0, 0.25))
-    this.checklist = makeText(this.root, "", new vec3(0, -20, 0), 62)
+    this.checklist = makeText(this.root, "", new vec3(0, -20, 0), 72)
     // Buttons: during the lessons / after the last lesson.
     this.lessonButtons = global.scene.createSceneObject("LearnLessonButtons")
     this.lessonButtons.setParent(this.root)
@@ -100,7 +100,7 @@ export class LearnUi {
 
   /** What the instructor says (wrapped to fit the panel). */
   setSpeech(text: string, color: vec4 = WHITE) {
-    this.speech.text = wrapText(text, 26)
+    this.speech.text = wrapText(text, 24)
     this.speech.textFill.color = color
   }
 

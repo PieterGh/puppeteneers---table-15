@@ -27,12 +27,12 @@ interface Detector {
 /** Hold the hand raised for `seconds`. */
 class RaiseDetector implements Detector {
   private hold = 0
-  constructor(private readonly seconds = 0.9) {}
+  constructor(private readonly seconds = 0.7) {}
   reset() {
     this.hold = 0
   }
   update(c: DetectContext) {
-    const raised = c.input.vertical >= c.state.length * 0.08
+    const raised = c.input.vertical >= c.state.length * 0.05
     this.hold = Math.max(0, this.hold + (raised ? c.dt : -c.dt * 0.5))
     return this.hold / this.seconds
   }
@@ -63,7 +63,7 @@ class WalkDetector implements Detector {
   private min = 0
   private max = 0
   private started = false
-  constructor(private readonly fraction = 0.4) {}
+  constructor(private readonly fraction = 0.25) {}
   reset() {
     this.started = false
   }
@@ -89,7 +89,7 @@ class BowDetector implements Detector {
   }
   update(c: DetectContext) {
     const tilt = Math.max(Math.abs(c.input.pitch), Math.abs(c.input.roll) * 0.9)
-    this.hold = Math.max(0, this.hold + (tilt >= 0.25 ? c.dt : -c.dt * 0.5))
+    this.hold = Math.max(0, this.hold + (tilt >= 0.2 ? c.dt : -c.dt * 0.5))
     return this.hold / this.seconds
   }
 }
@@ -100,7 +100,7 @@ class PerformanceDetector implements Detector {
   private readonly cues: {text: string; detector: Detector}[] = [
     {text: "Act 1: Raise your hand to bring the puppet to life.", detector: new RaiseDetector(0.6)},
     {text: "Act 2: Wave with your thumb to greet the audience.", detector: new WaveDetector(2)},
-    {text: "Act 3: Walk across the stage.", detector: new WalkDetector(0.3)},
+    {text: "Act 3: Walk across the stage.", detector: new WalkDetector(0.2)},
     {text: "Act 4: Tilt your hand for the final bow.", detector: new BowDetector(0.4)},
   ]
   /** Called when the cue changes, so the instructor can announce it. */
@@ -253,6 +253,7 @@ export class LearnMode {
   private beginLesson() {
     const lesson = this.lessons[this.index]
     this.phase = "LESSON"
+    print('[Learn] lesson ' + (this.index + 1) + ': ' + this.lessons[this.index].title) // TEMP-TEST
     this.waitingForHand = false
     lesson.detector.reset()
     this.ui.setStep(this.index, this.lessons.length, lesson.title)
@@ -269,6 +270,7 @@ export class LearnMode {
   private finishLesson(state: TheatrePuppetState) {
     const lesson = this.lessons[this.index]
     this.done[this.index] = true
+    print('[Learn] done ' + (this.index + 1)) // TEMP-TEST
     this.ui.setChecklist(this.lessons.map((l) => l.name), this.done, -1)
     this.say(lesson.done, new vec4(0.6, 1, 0.65, 1))
     const last = this.index === this.lessons.length - 1

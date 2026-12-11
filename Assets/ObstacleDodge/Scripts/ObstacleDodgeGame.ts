@@ -380,7 +380,6 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     }
     this.fx.update(dt, state)
     this.jumpSound(state)
-    if (this.strings.debugMode && Math.floor(getTime() * 2) !== this.tmpTick) { this.tmpTick = Math.floor(getTime() * 2); const i = this.strings.getPuppetInput(); print('[Dodge] in tr=' + i.tracked + ' v=' + i.vertical.toFixed(1) + ' th=' + i.thumb.toFixed(1) + ' pk=' + i.pinky.toFixed(1) + ' r=' + i.roll.toFixed(2) + ' p=' + i.pitch.toFixed(2) + ' x=' + state.top.x.toFixed(1) + ' L=' + state.length.toFixed(0)) } // TEMP-TEST
     if (this.strings.debugMode && this.mode === "MENU" && getTime() > 2) this.startLearn() // TEMP-TEST
     if (this.mode === "LEARN") {
       this.learn.update(dt, state)
