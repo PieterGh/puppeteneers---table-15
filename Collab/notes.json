@@ -9,6 +9,19 @@
     },
     "text": "we could share our prompts here ?",
     "target": null,
+    "done": false,
+    "doneBy": null
+  },
+  {
+    "id": "20fedf32",
+    "ts": 1796980578388,
+    "by": {
+      "peerId": "eb93437d14fb",
+      "name": "Pieter",
+      "color": "#9EC5FF"
+    },
+    "text": "nice",
+    "target": null,
     "done": false
   }
 ]
