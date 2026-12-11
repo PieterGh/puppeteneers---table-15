@@ -587,6 +587,7 @@
     debugPhysique: true
     habits: true
     tissuMasse: true
+    tissuAccelMax: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -605,6 +606,7 @@
       tissuMasse: !<float> 1.000000
       tissuFrottement: 0.500000
       tissuIterations: !<float> 20.000000
+      tissuAccelMax: !<float> 1500.000000
   ScriptTypes:
     "":
       {}
