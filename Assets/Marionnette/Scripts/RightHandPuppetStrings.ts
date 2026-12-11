@@ -162,6 +162,10 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   stringMaterial: Material
 
   @input
+  @hint("Thickness (cm) of the metal rod that reaches from the floor puppet up to your palm.")
+  rodThicknessCm: number = 0.35
+
+  @input
   @hint("String thickness in cm.")
   stringThicknessCm: number = 0.05
 
@@ -727,7 +731,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     return line
   }
 
-  private placeString(line: StringLine, a: vec3, b: vec3, _sag: number) {
+  private placeString(line: StringLine, a: vec3, b: vec3, _sag: number, thicknessCm = this.stringThicknessCm) {
     const d = b.sub(a)
     const length = d.length
     if (length < 1e-3) {
@@ -738,7 +742,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const ref = Math.abs(dir.y) > 0.95 ? new vec3(1, 0, 0) : new vec3(0, 1, 0)
     const u = dir.cross(ref).normalize()
     const v = dir.cross(u)
-    const h = this.stringThicknessCm / 2
+    const h = thicknessCm / 2
     const base = line.index * 8
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
     for (let i = 0; i < 4; i++) {
@@ -778,7 +782,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
         // Only the two hand strings (thumb, pinky); the middle one to the head is not drawn (the metal rod stays).
         const tips = [visibleHand.thumb, visibleHand.pinky]
         for (let i = 0; i < 2; i++) this.placeString(this.handStrings[i], tips[i], targets[i], 0)
-        this.hide(this.handStrings[2])
+        // The metal rod is lengthened up to the palm, so the puppet looks stuck to your hand.
+        this.placeString(this.handStrings[2], head, visibleHand.palm, 0, this.rodThicknessCm)
       }
     } else {
       for (const s of this.handStrings) this.hide(s)

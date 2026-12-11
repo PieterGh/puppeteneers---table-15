@@ -43,6 +43,7 @@
     moveStrength: false
     puppet: false
     responsiveness: false
+    rodThicknessCm: false
     strength: false
     stringMaterial: false
     stringThicknessCm: false
@@ -73,6 +74,7 @@
       floorBelowHandCm: !<float> 60.000000
       floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      rodThicknessCm: 0.350000
       stringThicknessCm: 0.120000
       debugMode: false
       demoInEditor: true
@@ -100,6 +102,7 @@
     - '// @input float floorBelowHandCm = 60 {"hint":"How far below your hand the floor puppet stands, in cm. Smaller = closer and easier to see."}'
     - '// @input float floorForwardCm {"hint":"Pushes the floor puppet this far in front of your hand (cm), so you can see it without looking straight down."}'
     - '// @input Asset.Material stringMaterial {"hint":"Material of the strings (light colour so they are visible on Specs)."}'
+    - '// @input float rodThicknessCm = 0.35 {"hint":"Thickness (cm) of the metal rod that reaches from the floor puppet up to your palm."}'
     - '// @input float stringThicknessCm = 0.05 {"hint":"String thickness in cm."}'
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Testing"}'

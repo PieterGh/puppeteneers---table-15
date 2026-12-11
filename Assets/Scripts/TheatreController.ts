@@ -36,18 +36,24 @@ function loadTrack(load: () => Asset, name: string): AudioTrackAsset | null {
   }
 }
 
-/** Sons du lever de rideau : roulement de tambour qui monte, puis cymbale quand le rideau est ouvert. */
+/** Volume de la musique de cirque en fond (bas, pour laisser entendre les effets du jeu). */
+const MUSIC_VOLUME = 0.35
+
+/** Sons du lever de rideau : roulement de tambour qui monte, puis musique de cirque en boucle une fois le rideau ouvert. */
 class CurtainSounds {
   private readonly roll = loadTrack(() => requireAsset("../Toone_Roulement_Vrai.wav"), "roulement")
   private readonly crash = loadTrack(() => requireAsset("../Toone_Cymbale_Final.wav"), "cymbale")
+  private readonly music = loadTrack(() => requireAsset("../Toone_Musique_Cirque.mp3"), "musique de cirque")
   private readonly rollVoice: AudioComponent
   private readonly crashVoice: AudioComponent
+  private readonly musicVoice: AudioComponent
   private rollStarted = false
   private crashPlayed = false
 
   constructor(host: SceneObject) {
     this.rollVoice = host.createComponent("Component.AudioComponent") as AudioComponent
     this.crashVoice = host.createComponent("Component.AudioComponent") as AudioComponent
+    this.musicVoice = host.createComponent("Component.AudioComponent") as AudioComponent
   }
 
   reset(): void {
@@ -69,22 +75,23 @@ class CurtainSounds {
     this.crashPlayed = true
     // Le roulement enregistré contient déjà son coup final : la cymbale synthétique n'est plus jouée.
     // Pour la remettre : this.play(this.crashVoice, this.crash, 1)
+    this.play(this.musicVoice, this.music, MUSIC_VOLUME, -1) // musique de cirque en boucle tout le spectacle
   }
 
   stop(): void {
-    for (const voice of [this.rollVoice, this.crashVoice]) {
+    for (const voice of [this.rollVoice, this.crashVoice, this.musicVoice]) {
       try {
         if (voice.isPlaying()) voice.stop(false)
       } catch (e) {}
     }
   }
 
-  private play(voice: AudioComponent, track: AudioTrackAsset | null, volume: number): void {
+  private play(voice: AudioComponent, track: AudioTrackAsset | null, volume: number, loops = 1): void {
     if (!track) return
     try {
       voice.audioTrack = track
       voice.volume = volume
-      voice.play(1)
+      voice.play(loops)
     } catch (e) {
       print("[Toone] son impossible : " + e)
     }
