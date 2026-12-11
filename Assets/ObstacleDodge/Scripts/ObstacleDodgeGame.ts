@@ -6,6 +6,7 @@ import {OBSTACLE_SHAPES} from "./MedievalObstacleMeshes"
 import {buildMarker, buildTomato} from "./TomatoMeshes"
 import {BIRD_HEIGHT, BIRD_WIDTH, buildBird} from "./BirdMeshes"
 import {DodgeUi} from "./DodgeUi"
+import {registerButtonStyleHost} from "./ButtonStyle"
 import {DEBRIS_COUNT, DodgeEffects} from "./DodgeEffects"
 import {DodgeSound} from "./DodgeSound"
 import {LearnUi} from "./LearnUi"
@@ -233,6 +234,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private lastPhase = ""
 
   onAwake() {
+    registerButtonStyleHost(this)
     this.createEvent("OnStartEvent").bind(() => {
       this.best = loadBestScore()
       this.bestTime = loadBestTime()
@@ -349,6 +351,18 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   private update(dt: number) {
     if (!this.strings || !this.toone) return
+    if (this.strings.debugMode) { // TEMP-TEST: look-only check of the UI on a dummy stage
+      if (!this.ui) { // TEMP-TEST
+        const root = global.scene.createSceneObject("TmpStage") // TEMP-TEST
+        root.getTransform().setWorldPosition(new vec3(0, 0, -80)) // TEMP-TEST
+        const fake: any = {anchor: root, top: vec3.zero(), length: 49, stage: {width: 80, floor: -30, ceiling: 30, z: -30}} // TEMP-TEST
+        this.ui = this.createUi() // TEMP-TEST
+        this.ui.build() // TEMP-TEST
+        this.ui.attach(root, fake) // TEMP-TEST
+        this.ui.showCharacters() // TEMP-TEST
+      } // TEMP-TEST
+      return // TEMP-TEST
+    } // TEMP-TEST
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
     const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null // TEMP-TEST

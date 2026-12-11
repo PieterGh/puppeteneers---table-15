@@ -25,19 +25,21 @@ interface StageLayout {
 /** Durée des coups du roulement de tambour (le fichier dure un peu plus à cause de la réverbération). */
 const DRUM_ROLL_SECONDS = 9.45
 
-function loadTrack(path: string): AudioTrackAsset | null {
+// requireAsset doit recevoir le chemin écrit en toutes lettres : Lens Studio n'embarque
+// que les fichiers qu'il voit dans le code (un chemin passé par variable n'est pas inclus).
+function loadTrack(load: () => Asset, name: string): AudioTrackAsset | null {
   try {
-    return requireAsset(path) as AudioTrackAsset
+    return load() as AudioTrackAsset
   } catch (e) {
-    print("[Toone] son introuvable : " + path)
+    print("[Toone] son introuvable : " + name)
     return null
   }
 }
 
 /** Sons du lever de rideau : roulement de tambour qui monte, puis cymbale quand le rideau est ouvert. */
 class CurtainSounds {
-  private readonly roll = loadTrack("../Toone_Roulement_Tambour.wav")
-  private readonly crash = loadTrack("../Toone_Cymbale_Final.wav")
+  private readonly roll = loadTrack(() => requireAsset("../Toone_Roulement_Tambour.wav"), "roulement")
+  private readonly crash = loadTrack(() => requireAsset("../Toone_Cymbale_Final.wav"), "cymbale")
   private readonly rollVoice: AudioComponent
   private readonly crashVoice: AudioComponent
   private rollStarted = false

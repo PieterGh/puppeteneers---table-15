@@ -59,7 +59,7 @@ export function makeButton(
   obj.getTransform().setLocalPosition(pos)
   const button = obj.createComponent(Button.getTypeName()) as Button
   ;(button as any)._size = size
-  const content = addContentToElement(obj, {text: label, textSize: 100})
+  const content = addContentToElement(obj, {text: label, textSize: 84})
   if (style) applyLabelFont(content, style.font)
   button.initialize()
   if (style) styleButton(obj, button, content, size, style)

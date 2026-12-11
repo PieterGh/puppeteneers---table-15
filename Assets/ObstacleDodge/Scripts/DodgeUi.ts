@@ -357,7 +357,7 @@ export class DodgeUi {
     obj.getTransform().setLocalPosition(pos)
     const button = obj.createComponent(Button.getTypeName()) as Button
     ;(button as any)._size = size
-    const content = addContentToElement(obj, {text: label, textSize: 100})
+    const content = addContentToElement(obj, {text: label, textSize: 84})
     applyLabelFont(content, this.setup.font)
     button.initialize()
     styleButton(obj, button, content, size, {material: this.setup.material, font: this.setup.font})

@@ -182,17 +182,22 @@ function buildPlaque(w: number, h: number, hover: boolean): Primitives {
 
 const meshCache = new Map<string, RenderMesh>()
 
-const styledButtons: {button: Button; label: SceneObject | null}[] = []
+const styledButtons: {obj: SceneObject; button: Button; label: SceneObject | null}[] = []
 
 /**
- * Call once with any script component. Keeps the default grey UIKit faces hidden (UIKit re-enables
- * them when a panel is shown again), so only the wooden signs are visible.
+ * Call once with any script component. Keeps every button label in front of its sign (UIKit lays the
+ * label out again from time to time and would put it back behind).
  */
 export function registerButtonStyleHost(host: BaseScriptComponent) {
-  host.createEvent("UpdateEvent").bind(() => {
+  host.createEvent("LateUpdateEvent").bind(() => {
     for (const entry of styledButtons) {
-      const visual = entry.button.visual
-      if (visual && visual.renderMeshVisual && visual.renderMeshVisual.enabled) visual.disable()
+      // The label object is created by UIKit a little after the button, so it is looked up here.
+      if (!entry.label) {
+        for (let i = 0; i < entry.obj.getChildrenCount(); i++) {
+          const child = entry.obj.getChild(i)
+          if (child.name.indexOf("Content") >= 0) entry.label = child
+        }
+      }
       // UIKit lays the label out again from time to time and puts it back behind the sign.
       if (entry.label) {
         const p = entry.label.getTransform().getLocalPosition()
@@ -223,9 +228,8 @@ function plaqueMesh(w: number, h: number, hover: boolean): RenderMesh {
 export function styleButton(
   obj: SceneObject, button: Button, content: ElementContent | null, size: vec3, setup: ButtonStyleSetup
 ) {
-  // Hide the default grey button face (its collider and events keep working). UIKit switches it back
-  // on whenever the button is enabled again, so it is re-hidden every frame (see registerButtonStyleHost).
-  button.visual.disable()
+  // UIKit's own grey face stays where it is (the label's visibility is tied to it): the sign is larger and
+  // sits in front of it, so it is fully covered.
 
   // The sign.
   const sign = global.scene.createSceneObject("ButtonSign")
@@ -236,15 +240,15 @@ export function styleButton(
   const normal = plaqueMesh(size.x + PAD, size.y + PAD, false)
   const lit = plaqueMesh(size.x + PAD, size.y + PAD, true)
   visual.mesh = normal
+  // Draw order: UIKit's face, then the sign, then the label (the sign's material is blended, so depth alone
+  // would not keep the label on top).
+  const base = (button as any).renderOrder ?? 0
+  visual.renderOrder = base + 1
+  if (content) content.renderOrder = base + 3
   const tr = sign.getTransform()
 
   // The label has to sit in front of the sign (kept there every frame, see registerButtonStyleHost).
-  let label: SceneObject | null = null
-  for (let i = 0; i < obj.getChildrenCount(); i++) {
-    const child = obj.getChild(i)
-    if (child.name.indexOf("Content") >= 0) label = child
-  }
-  styledButtons.push({button, label})
+  styledButtons.push({obj, button, label: null})
 
   // Label: dark brown ink.
   if (content) {
