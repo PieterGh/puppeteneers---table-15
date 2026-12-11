@@ -32,7 +32,7 @@ function loadTrack(load: () => unknown, name: string): AudioTrackAsset | null {
     return null
   }
 }
-const CROWD_BOO = loadTrack(() => requireAsset("../Audio/Crowd_Boo.wav"), "Crowd_Boo")
+const CROWD_BOO = loadTrack(() => requireAsset("../Audio/Crowd_Boo_Vrai.wav"), "Crowd_Boo_Vrai")
 const CROWD_CHEER = loadTrack(() => requireAsset("../Audio/Crowd_Applause.wav"), "Crowd_Applause")
 
 type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER" | "LEARN"
