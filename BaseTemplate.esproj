@@ -48,8 +48,8 @@ metaInfo:
     build: 0
   documentId: 22e6b4e0-6903-49ed-8942-abfa163c734f
   originalDocumentId: 4492aa5f-47e4-4abe-9643-7d6f708b0869
-  packageId: ""
-  packageVersion: ""
+  packageId: com.example.puppettheater
+  packageVersion: 0.0.1
   spkPrivilegeLevel: Generic
   gluboEnabled: false
 targetPlatform: Spectacles

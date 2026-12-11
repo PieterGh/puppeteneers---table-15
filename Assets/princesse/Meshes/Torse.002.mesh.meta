@@ -16,5 +16,9 @@
       normal: Float
       position: Float
       texture0: Float
-  CompressionSettings: !<FileCompressionSettings>
-    {}
+  CompressionSettings: !<DracoCompressionSettings>
+    CompressionLevel: 0
+    PositionBits: 11
+    TexcoordBits: 10
+    NormalBits: 8
+    ColorBits: 8
