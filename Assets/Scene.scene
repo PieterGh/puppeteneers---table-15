@@ -5227,8 +5227,8 @@
     {}
   ScriptInputs:
     "":
-      theatreWidth: !<float> 180.000000
-      theatreHeight: !<float> 156.000000
+      theatreWidth: !<float> 108.000000
+      theatreHeight: 93.599998
       theatreDepth: !<float> 60.000000
       revealDuration: !<float> 10.000000
       maximumInclination: !<float> 22.000000
@@ -7696,7 +7696,6 @@
     amortissement: true
     raideurButee: true
     debugPhysique: true
-    habits: true
     tissuMasse: true
     tissuAccelMax: true
   ScriptTypesDefault:
@@ -7710,7 +7709,7 @@
       amortissement: 0.250000
       raideurButee: !<float> 14.000000
       debugPhysique: false
-      habits: !<float> 0.000000
+      habits: !<float> 2.000000
       graviteTissu: !<float> 400.000000
       tissuRaideurEtirement: !<float> 1.000000
       tissuRaideurFlexion: 0.150000

@@ -18,7 +18,7 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
 
 ## Features
 
-- **Wall placement:** the lens scans the room, finds a flat wall and places a large toy theatre (about 1.8 m wide) flush
+- **Wall placement:** the lens scans the room, finds a flat wall and places a toy theatre (about 1.1 m wide) flush
   in it. The stage
   continues "into" the wall, and the curtains open to reveal the puppet.
 - **Hand puppeteering:** the puppet is a real physics doll (jointed limbs, cloth or flaps for the clothes) hanging from
@@ -97,6 +97,7 @@ Assets/
 
 - All puppet texture atlases are 512x512 with mipmaps off.
 - Only the selected puppet pair is active; the others stay disabled and are not simulated.
+- Puppet clothes use articulated flaps instead of the real-time cloth solver, which was the main per-frame cost.
 - Obstacles, birds, score popups and debris are pooled and reused, nothing is created per frame during play.
 
 ## Prerequisites
