@@ -273,7 +273,15 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     if (this.puppetObject) this.puppetObject.enabled = this.active
     if (this.floorObject) this.floorObject.enabled = this.floorActive
     this.gameState = null
+    // The new puppets must not fly in from where they were last left: put them on their target in one go, and
+    // keep the strings hidden for a moment so no string is seen stretching to the old position.
+    if (next.theatre) next.theatre.placerDUnBloc()
+    if (next.floor) next.floor.placerDUnBloc()
+    this.stringsHidden = 0.25
   }
+
+  /** Seconds left during which strings stay hidden (just after switching character). */
+  private stringsHidden = 0
 
   /** The original puppet plus every "Marionnette_<Name>" / "Marionnette_<Name>_Floor" pair found in the scene. */
   private buildRoster() {
@@ -448,6 +456,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     const dt = Math.min(getDeltaTime(), 1 / 30)
     if (dt <= 0) return
     this.time += dt
+    this.stringsHidden = Math.max(0, this.stringsHidden - dt)
 
     const phase = this.toone.getExperiencePhase()
     const placed = this.toone.getPlacedObject()
@@ -768,6 +777,15 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   }
 
   private drawStrings() {
+    if (this.stringsHidden > 0) {
+      for (const st of this.handStrings) this.hide(st)
+      for (const st of this.puppetStrings) this.hide(st)
+      if (this.batchDirty) {
+        this.batch.updateMesh()
+        this.batchDirty = false
+      }
+      return
+    }
     // Hand strings: thumb, pinky and palm down to the puppet standing on the floor.
     const fp = this.floorPuppet
     if (this.floorActive && this.rest && this.smoothed && fp && this.visualHand) {
