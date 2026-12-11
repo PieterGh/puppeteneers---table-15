@@ -15,7 +15,7 @@ import {loadBestScore, loadBestTime, saveBestScore, saveBestTime} from "./DodgeS
 /** Applaudissements du public à la fin d'une partie (son généré dans Assets/GeneratedSFX). */
 const APPLAUSE: AudioTrackAsset = (() => {
   try {
-    return requireAsset("../../GeneratedSFX/Toone_Applaudissements.wav") as AudioTrackAsset
+    return requireAsset("../../Toone_Applaudissements.wav") as AudioTrackAsset
   } catch (e) {
     print("[Dodge] applaudissements introuvables")
     return null
@@ -189,6 +189,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private birdWaiting = false
 
   @ui.separator
+  @ui.label("Button label font (the carved-sign look)")
+  @input
+  @allowUndefined
+  buttonFont: Font
+
+  @ui.separator
   @ui.label("Character pictures (same order as the puppets: Toone, Jester, Princess, Witch, Monster)")
   @input
   @allowUndefined
@@ -243,6 +249,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     return new DodgeUi(
       {
         material: this.obstacleMaterial,
+        font: this.buttonFont,
         portraits: this.portraits,
         getCharacterNames: () => this.strings.getCharacterNames(),
         getCurrentCharacter: () => this.strings.getCharacterIndex(),
@@ -280,6 +287,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.learnUi = new LearnUi(
       {
         material: this.obstacleMaterial,
+        font: this.buttonFont,
         portrait: this.portraits && this.portraits.length > 1 ? this.portraits[1] : undefined,
         instructorName: "Master Jester",
       },
@@ -343,7 +351,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
-    const live = phase === "PERFORMANCE" && state !== null
+    const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null // TEMP-TEST
     if (phase !== this.lastPhase) {
       this.lastPhase = phase
       print("[Dodge] phase " + phase + " puppetState=" + (state !== null))

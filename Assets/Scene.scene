@@ -3761,7 +3761,7 @@
   PrefabRemaps:
     []
   Name: AiPreviewAgent Handler
-  Enabled: false
+  Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -3961,6 +3961,7 @@
       sfxTomatoThrow: !<reference.AudioTrackAsset> 4b3306c0-b0c1-4c76-a321-530dabd59618
       sfxTomatoSplat: !<reference.AudioTrackAsset> f158792c-454e-4ccb-b9ba-55a42587ea20
       tomatoDamage: !<float> 20.000000
+      buttonFont: !<reference.Font> 572b22b5-480f-487f-966a-4e271af779a7
       portraits: !<reference.Texture[]>
         - !<reference> f68ec549-102d-4c0b-9494-75b343618c71
         - !<reference> 5e1aef53-68dc-4b37-b7c4-0eccc3ec29e3
@@ -5868,7 +5869,6 @@
     floorBelowHandCm: true
     floorForwardCm: true
     stringThicknessCm: true
-    debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
     {}
@@ -5891,7 +5891,7 @@
       floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.120000
-      debugMode: false
+      debugMode: true
       demoInEditor: true
   ScriptTypes:
     "":

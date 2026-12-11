@@ -17,6 +17,8 @@ export interface LearnUiHandlers {
 
 export interface LearnUiSetup {
   material: Material
+  /** Font for the button labels (optional). */
+  font?: Font
   /** Picture of the instructor (optional). */
   portrait?: Texture
   instructorName: string
@@ -131,6 +133,6 @@ export class LearnUi {
     makeButton(parent, label, pos, new vec3(15, 6, 1), () => {
       this.handlers.onButtonPress()
       onPress()
-    })
+    }, {material: this.setup.material, font: this.setup.font})
   }
 }

@@ -1,6 +1,7 @@
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {IMAGE_MATERIAL_ASSET} from "UIKit.lspkg/Scripts/Utility/Assets"
+import {applyLabelFont, styleButton} from "./ButtonStyle"
 import {TheatrePuppetState} from "../../Marionnette/Scripts/RightHandPuppetStrings"
 import {Primitives} from "../../Scripts/SpatialMesh"
 
@@ -43,6 +44,8 @@ export interface DodgeUiSetup {
   material: Material
   /** One picture per puppet, same order as the names. Optional. */
   portraits?: Texture[]
+  /** Font for the button labels (optional). */
+  font?: Font
   getCharacterNames(): string[]
   getCurrentCharacter(): number
 }
@@ -354,8 +357,10 @@ export class DodgeUi {
     obj.getTransform().setLocalPosition(pos)
     const button = obj.createComponent(Button.getTypeName()) as Button
     ;(button as any)._size = size
-    addContentToElement(obj, {text: label, textSize: 100})
+    const content = addContentToElement(obj, {text: label, textSize: 100})
+    applyLabelFont(content, this.setup.font)
     button.initialize()
+    styleButton(obj, button, content, size, {material: this.setup.material, font: this.setup.font})
     button.onTriggerUp.add(() => {
       this.handlers.onButtonPress()
       onPress()

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "rev": 13,
+  "rev": 16,
   "ideas": [],
   "talk": [
     {
@@ -48,6 +48,39 @@
         "color": "#4CC9F0"
       },
       "text": "« Boooing » as an audio error feedback"
+    },
+    {
+      "id": "62c07e80",
+      "ts": 1796979974369,
+      "role": "suggest",
+      "by": {
+        "peerId": "1186e1993463",
+        "name": "Bryan",
+        "color": "#4CC9F0"
+      },
+      "text": "rework visual of puppet face on puppet selection menu"
+    },
+    {
+      "id": "10d34e0a",
+      "ts": 1796980021472,
+      "role": "suggest",
+      "by": {
+        "peerId": "1186e1993463",
+        "name": "Bryan",
+        "color": "#4CC9F0"
+      },
+      "text": "Back to menu button"
+    },
+    {
+      "id": "bafda11f",
+      "ts": 1796980044008,
+      "role": "suggest",
+      "by": {
+        "peerId": "1186e1993463",
+        "name": "Bryan",
+        "color": "#4CC9F0"
+      },
+      "text": "thinking about the tutorials, if needed ?"
     }
   ],
   "manager": {

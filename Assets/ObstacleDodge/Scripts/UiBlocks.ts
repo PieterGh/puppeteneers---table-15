@@ -2,6 +2,7 @@ import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {IMAGE_MATERIAL_ASSET} from "UIKit.lspkg/Scripts/Utility/Assets"
 import {Primitives} from "../../Scripts/SpatialMesh"
+import {applyLabelFont, styleButton} from "./ButtonStyle"
 
 /**
  * Small reusable building blocks for world-space panels (wooden board, text, picture, button, bar).
@@ -50,14 +51,18 @@ export function makePicture(parent: SceneObject, texture: Texture, pos: vec3, si
 }
 
 /** A UIKit button. `onPress` is called on release. */
-export function makeButton(parent: SceneObject, label: string, pos: vec3, size: vec3, onPress: () => void): {object: SceneObject; button: Button} {
+export function makeButton(
+  parent: SceneObject, label: string, pos: vec3, size: vec3, onPress: () => void, style?: {material: Material; font?: Font}
+): {object: SceneObject; button: Button} {
   const obj = global.scene.createSceneObject("UiButton_" + label)
   obj.setParent(parent)
   obj.getTransform().setLocalPosition(pos)
   const button = obj.createComponent(Button.getTypeName()) as Button
   ;(button as any)._size = size
-  addContentToElement(obj, {text: label, textSize: 100})
+  const content = addContentToElement(obj, {text: label, textSize: 100})
+  if (style) applyLabelFont(content, style.font)
   button.initialize()
+  if (style) styleButton(obj, button, content, size, style)
   button.onTriggerUp.add(() => onPress())
   return {object: obj, button}
 }

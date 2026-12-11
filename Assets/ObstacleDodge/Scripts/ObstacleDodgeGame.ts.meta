@@ -34,6 +34,7 @@
     birdMin: false
     birdPoints: false
     birdsStartAfter: false
+    buttonFont: false
     dodgePoints: false
     jumpBonus: false
     obstacleMaterial: false
@@ -91,6 +92,7 @@
       sfxTomatoThrow: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       sfxTomatoSplat: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       tomatoDamage: !<float> 20.000000
+      buttonFont: !<reference.Font> 00000000-0000-0000-0000-000000000000
       portraits: !<reference.Texture[]>
         []
   ScriptTypes:
@@ -127,6 +129,9 @@
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Tomato Dodge"}'
     - '// @input float tomatoDamage = 20 {"hint":"Health lost per tomato hit (the bar is 100)."}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Button label font (the carved-sign look)"}'
+    - // @input Asset.Font buttonFont
     - '// @ui {"widget":"separator"}'
     - '// @ui {"widget":"label", "label":"Character pictures (same order as the puppets: Toone, Jester, Princess, Witch, Monster)"}'
     - "// @input Asset.Texture[] portraits"
