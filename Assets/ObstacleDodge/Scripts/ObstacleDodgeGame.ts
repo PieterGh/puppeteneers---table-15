@@ -11,6 +11,7 @@ import {DEBRIS_COUNT, DodgeEffects} from "./DodgeEffects"
 import {DodgeSound} from "./DodgeSound"
 import {LearnUi} from "./LearnUi"
 import {LearnMode} from "./LearnMode"
+import {duckMusicFor, releaseMusicDuck} from "../../Scripts/MusicDuck"
 import {loadBestScore, loadBestTime, saveBestScore, saveBestTime} from "./DodgeStorage"
 
 /** Applaudissements du public à la fin d'une partie (son généré dans Assets/GeneratedSFX). */
@@ -32,6 +33,9 @@ function loadTrack(load: () => unknown, name: string): AudioTrackAsset | null {
     return null
   }
 }
+/** Voix du présentateur (même voix que l'ouverture) quand on lance le mode Learn. */
+const LEARN_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Learn.mp3"), "Toone_Voix_Learn")
+const LEARN_VOICE_SECONDS = 7.9
 const CROWD_BOO = loadTrack(() => requireAsset("../Audio/Crowd_Boo_Vrai.wav"), "Crowd_Boo_Vrai")
 const CROWD_CHEER = loadTrack(() => requireAsset("../Audio/Crowd_Applause.wav"), "Crowd_Applause")
 
@@ -196,6 +200,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   private ui: DodgeUi = null
   private learnUi: LearnUi = null
   private learn: LearnMode = null
+  private learnVoice: AudioComponent = null
   private fx: DodgeEffects = null
   private sound: DodgeSound = null
   private wasAirborne = false
@@ -289,6 +294,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.mode = "MENU"
     this.strings.jumpScale = 1
     this.clearObstacles()
+    this.stopLearnVoice()
     this.learn.stop()
     this.ui.hideScoreBoard()
     this.ui.showMenu()
@@ -322,6 +328,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   private startLearn() {
     this.sfx(this.sfxStart, 0.9)
+    this.playLearnVoice()
     this.mode = "LEARN"
     this.strings.jumpScale = 1
     this.ui.hideAll()
@@ -330,9 +337,33 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.learn.start()
   }
 
+  /** « Every great puppeteer starts somewhere! … » — la musique se baisse pendant la voix. */
+  private playLearnVoice() {
+    if (!LEARN_VOICE) return
+    try {
+      if (!this.learnVoice) this.learnVoice = this.getSceneObject().createComponent("Component.AudioComponent") as AudioComponent
+      if (this.learnVoice.isPlaying()) this.learnVoice.stop(false)
+      this.learnVoice.audioTrack = LEARN_VOICE
+      this.learnVoice.volume = 1
+      this.learnVoice.play(1)
+      duckMusicFor(LEARN_VOICE_SECONDS)
+    } catch (e) {
+      print("[Dodge] Learn voice failed: " + e)
+    }
+  }
+
+  /** On quitte le mode Learn : la voix s'arrête et la musique remonte. */
+  private stopLearnVoice() {
+    try {
+      if (this.learnVoice && this.learnVoice.isPlaying()) this.learnVoice.stop(false)
+    } catch (e) {}
+    releaseMusicDuck()
+  }
+
   /** The theatre went away (or restarted): hide all UI, obstacles and effects. */
   private hideEverything() {
     this.strings.jumpScale = 1
+    this.stopLearnVoice()
     this.learn.stop()
     this.ui.hideAll()
     this.clearObstacles()

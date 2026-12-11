@@ -3,6 +3,7 @@ import { CurtainPanel } from "./CurtainPanel"
 import { buildModelTheatre, Curtain, StageMetrics } from "./ModelTheatre"
 import { child, Color, Primitives } from "./SpatialMesh"
 import { point } from "./SurfaceValidator"
+import { isMusicDucked } from "./MusicDuck"
 
 const WOOD: Color = [0.27, 0.085, 0.035, 1]
 const SIDE_WOOD: Color = [0.34, 0.12, 0.045, 1]
@@ -107,10 +108,12 @@ class CurtainSounds {
     if (this.speechStarted && !this.speechDone && this.sinceReveal > SPEECH_DELAY + 0.5 && !this.isPlaying(this.speechVoice)) {
       this.speechDone = true
     }
-    const target = this.speechDone ? MUSIC_VOLUME : MUSIC_UNDER_SPEECH
+    // La musique reste basse pendant le présentateur et pendant toute autre voix (ex. mode Learn).
+    const target = this.speechDone && !isMusicDucked() ? MUSIC_VOLUME : MUSIC_UNDER_SPEECH
     if (this.musicLevel !== target) {
       const step = (MUSIC_VOLUME - MUSIC_UNDER_SPEECH) * deltaTime / MUSIC_RISE_SECONDS
-      this.musicLevel = this.musicLevel < target ? Math.min(target, this.musicLevel + step) : Math.max(target, this.musicLevel - step)
+      // descend vite (la voix commence tout de suite), remonte doucement
+      this.musicLevel = this.musicLevel < target ? Math.min(target, this.musicLevel + step) : Math.max(target, this.musicLevel - step * 5)
       try {
         this.musicVoice.volume = this.musicLevel
       } catch (e) {}
