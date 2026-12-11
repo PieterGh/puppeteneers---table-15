@@ -30,6 +30,8 @@ export interface DodgeUiHandlers {
   onObstacleDodge(): void
   onTomatoDodge(): void
   onExperienceMode(): void
+  /** The "Character selection" button opened the character panel (for the presenter's voice). */
+  onCharacterSelection?(): void
   /** A puppet tile in the character panel was pressed. The UI refreshes itself afterwards. */
   onChooseCharacter(index: number): void
   onRetry(): void
@@ -257,7 +259,10 @@ export class DodgeUi {
     this.makeButton(this.menuRoot, "Obstacle Dodge", new vec3(0, 5, 0), wide, () => this.handlers.onObstacleDodge())
     this.makeButton(this.menuRoot, "Tomato Dodge", new vec3(0, -5, 0), wide, () => this.handlers.onTomatoDodge())
     this.makeButton(this.menuRoot, "Experience Mode", new vec3(0, -15, 0), wide, () => this.handlers.onExperienceMode())
-    this.makeButton(this.menuRoot, "Character selection", new vec3(0, -25, 0), wide, () => this.showCharacters())
+    this.makeButton(this.menuRoot, "Character selection", new vec3(0, -25, 0), wide, () => {
+      this.showCharacters()
+      if (this.handlers.onCharacterSelection) this.handlers.onCharacterSelection()
+    })
   }
 
   /** Pictures in a 2-column grid, a gold frame behind the selected one, and a Back button. */

@@ -36,6 +36,18 @@ function loadTrack(load: () => unknown, name: string): AudioTrackAsset | null {
 /** Voix du présentateur (même voix que l'ouverture) quand on lance le mode Learn. */
 const LEARN_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Learn.mp3"), "Toone_Voix_Learn")
 const LEARN_VOICE_SECONDS = 7.9
+// « Watch out, my friend! Obstacles lie ahead. Keep your puppet moving! » — même voix, au bouton Obstacle Dodge.
+const OBSTACLE_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Obstacles.mp3"), "Toone_Voix_Obstacles")
+const OBSTACLE_VOICE_SECONDS = 5.2
+// « Oh dear! A rather unhappy audience! Dodge those tomatoes and save the show! » — au bouton Tomato Dodge.
+const TOMATO_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Tomates.mp3"), "Toone_Voix_Tomates")
+const TOMATO_VOICE_SECONDS = 6.2
+// « The stage is yours! Step into the world of Toone, and let the magic of theatre unfold! » — au bouton Experience Mode.
+const EXPERIENCE_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Experience.mp3"), "Toone_Voix_Experience")
+const EXPERIENCE_VOICE_SECONDS = 7.2
+// « Every great story needs a hero! Choose your puppet, and let the adventure begin! » — au bouton Character selection.
+const CHARACTER_VOICE = loadTrack(() => requireAsset("../Audio/Toone_Voix_Personnages.mp3"), "Toone_Voix_Personnages")
+const CHARACTER_VOICE_SECONDS = 6.9
 const CROWD_BOO = loadTrack(() => requireAsset("../Audio/Crowd_Boo_Vrai.wav"), "Crowd_Boo_Vrai")
 const CROWD_CHEER = loadTrack(() => requireAsset("../Audio/Crowd_Applause.wav"), "Crowd_Applause")
 
@@ -278,6 +290,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
         onObstacleDodge: () => this.startGame(),
         onTomatoDodge: () => this.startTomato(),
         onExperienceMode: () => this.startFree(),
+        onCharacterSelection: () => this.playVoice(CHARACTER_VOICE, CHARACTER_VOICE_SECONDS),
         onChooseCharacter: (index) => {
           this.sfx(this.sfxCharacter, 0.9)
           this.strings.selectCharacter(index)
@@ -339,14 +352,19 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   /** « Every great puppeteer starts somewhere! … » — la musique se baisse pendant la voix. */
   private playLearnVoice() {
-    if (!LEARN_VOICE) return
+    this.playVoice(LEARN_VOICE, LEARN_VOICE_SECONDS)
+  }
+
+  /** Le présentateur parle (Learn ou Obstacle Dodge) : la musique se baisse pendant la voix. */
+  private playVoice(track: AudioTrackAsset, seconds: number) {
+    if (!track) return
     try {
       if (!this.learnVoice) this.learnVoice = this.getSceneObject().createComponent("Component.AudioComponent") as AudioComponent
       if (this.learnVoice.isPlaying()) this.learnVoice.stop(false)
-      this.learnVoice.audioTrack = LEARN_VOICE
+      this.learnVoice.audioTrack = track
       this.learnVoice.volume = 1
       this.learnVoice.play(1)
-      duckMusicFor(LEARN_VOICE_SECONDS)
+      duckMusicFor(seconds)
     } catch (e) {
       print("[Dodge] Learn voice failed: " + e)
     }
@@ -808,10 +826,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
 
   private startGame() {
     this.startMode("OBSTACLES")
+    this.playVoice(OBSTACLE_VOICE, OBSTACLE_VOICE_SECONDS)
   }
 
   private startTomato() {
     this.startMode("TOMATO")
+    this.playVoice(TOMATO_VOICE, TOMATO_VOICE_SECONDS)
   }
 
   private startMode(kind: Kind) {
@@ -845,6 +865,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.strings.jumpScale = 1
     this.ui.showExperience()
     this.clearObstacles()
+    this.playVoice(EXPERIENCE_VOICE, EXPERIENCE_VOICE_SECONDS)
   }
 
   private gameOver(state: TheatrePuppetState) {
