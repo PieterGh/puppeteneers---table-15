@@ -774,8 +774,10 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       if (!visibleHand) {
         for (const s of this.handStrings) this.hide(s)
       } else {
-        const tips = [visibleHand.thumb, visibleHand.pinky, visibleHand.palm]
-        for (let i = 0; i < 3; i++) this.placeString(this.handStrings[i], tips[i], targets[i], 0)
+        // Only the two hand strings (thumb, pinky); the middle one to the head is not drawn (the metal rod stays).
+        const tips = [visibleHand.thumb, visibleHand.pinky]
+        for (let i = 0; i < 2; i++) this.placeString(this.handStrings[i], tips[i], targets[i], 0)
+        this.hide(this.handStrings[2])
       }
     } else {
       for (const s of this.handStrings) this.hide(s)
@@ -785,9 +787,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       const tr = this.theatre.getTransform().getWorldTransform()
       const head = this.puppet.hautTringle()
       const points = [head, this.attachPos("mainG", head), this.attachPos("mainD", head)]
-      for (let i = 0; i < 3; i++) {
+      // The middle (head) string is not drawn: only the two hand strings go up to the ceiling.
+      for (let i = 1; i < 3; i++) {
         this.placeString(this.puppetStrings[i], points[i], tr.multiplyPoint(this.ceilingLocal[i]), 0)
       }
+      this.hide(this.puppetStrings[0])
     } else {
       for (const st of this.puppetStrings) this.hide(st)
     }
