@@ -3761,7 +3761,7 @@
   PrefabRemaps:
     []
   Name: AiPreviewAgent Handler
-  Enabled: false
+  Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
     Position: {x: 0.000000, y: 0.000000, z: 0.000000}
@@ -5868,7 +5868,6 @@
     floorBelowHandCm: true
     floorForwardCm: true
     stringThicknessCm: true
-    debugMode: true
     demoInEditor: true
   ScriptTypesDefault:
     {}
@@ -5891,7 +5890,7 @@
       floorForwardCm: !<float> 20.000000
       stringMaterial: !<reference.Material> 893ff1be-cb8d-47ac-a77e-3f29b9d289a8
       stringThicknessCm: 0.120000
-      debugMode: false
+      debugMode: true
       demoInEditor: true
   ScriptTypes:
     "":

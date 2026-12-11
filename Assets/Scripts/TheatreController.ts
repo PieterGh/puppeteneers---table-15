@@ -22,6 +22,72 @@ interface StageLayout {
   windows: SceneObject[]
 }
 
+/** Durée des coups du roulement de tambour (le fichier dure un peu plus à cause de la réverbération). */
+const DRUM_ROLL_SECONDS = 9.45
+
+function loadTrack(path: string): AudioTrackAsset | null {
+  try {
+    return requireAsset(path) as AudioTrackAsset
+  } catch (e) {
+    print("[Toone] son introuvable : " + path)
+    return null
+  }
+}
+
+/** Sons du lever de rideau : roulement de tambour qui monte, puis cymbale quand le rideau est ouvert. */
+class CurtainSounds {
+  private readonly roll = loadTrack("../GeneratedSFX/Toone_Roulement_Tambour.wav")
+  private readonly crash = loadTrack("../GeneratedSFX/Toone_Cymbale_Final.wav")
+  private readonly rollVoice: AudioComponent
+  private readonly crashVoice: AudioComponent
+  private rollStarted = false
+  private crashPlayed = false
+
+  constructor(host: SceneObject) {
+    this.rollVoice = host.createComponent("Component.AudioComponent") as AudioComponent
+    this.crashVoice = host.createComponent("Component.AudioComponent") as AudioComponent
+  }
+
+  reset(): void {
+    this.rollStarted = false
+    this.crashPlayed = false
+    this.stop()
+  }
+
+  /** Pendant le lever de rideau : le roulement démarre pour finir pile quand le rideau est ouvert. */
+  revealing(elapsed: number, duration: number): void {
+    if (this.rollStarted || elapsed < Math.max(0, duration - DRUM_ROLL_SECONDS)) return
+    this.rollStarted = true
+    this.play(this.rollVoice, this.roll, 0.9)
+  }
+
+  /** Rideau ouvert : le coup de cymbale, une seule fois. */
+  revealed(): void {
+    if (this.crashPlayed) return
+    this.crashPlayed = true
+    this.play(this.crashVoice, this.crash, 1)
+  }
+
+  stop(): void {
+    for (const voice of [this.rollVoice, this.crashVoice]) {
+      try {
+        if (voice.isPlaying()) voice.stop(false)
+      } catch (e) {}
+    }
+  }
+
+  private play(voice: AudioComponent, track: AudioTrackAsset | null, volume: number): void {
+    if (!track) return
+    try {
+      voice.audioTrack = track
+      voice.volume = volume
+      voice.play(1)
+    } catch (e) {
+      print("[Toone] son impossible : " + e)
+    }
+  }
+}
+
 function smooth(value: number): number {
   const x = Math.min(1, Math.max(0, value))
   return x * x * (3 - 2 * x)
@@ -74,10 +140,12 @@ export class TheatreController {
     const rail = Math.min(width, height) * 0.075
     this.performance = new PerformanceDirector(anchor, camera, this.puppetMaterial, track,
       width - 2 * rail, -height / 2 + rail, height / 2 - rail * 2.25, depth)
+    this.sounds = new CurtainSounds(anchor)
     this.setPresentation(0)
   }
 
   private readonly camera: Transform
+  private readonly sounds: CurtainSounds
 
   setPresentation(mode: number): void {
     this.mode = Math.max(0, Math.min(mode, this.layouts.length - 1))
@@ -92,6 +160,7 @@ export class TheatreController {
 
   reveal(): void {
     this.performance.reset()
+    this.sounds.reset()
     this.elapsed = 0
     this.closingAt = 0
     for (const { curtains } of this.layouts) {
@@ -108,8 +177,10 @@ export class TheatreController {
       this.elapsed = Math.min(this.duration, this.elapsed + deltaTime)
       this.applyPose(deltaTime)
       this.performance.lower(this.elapsed / this.duration, deltaTime)
+      this.sounds.revealing(this.elapsed, this.duration)
       return
     }
+    this.sounds.revealed()
     for (const curtain of this.layouts[this.mode].curtains) curtain.update(.22, deltaTime)
     this.performance.start()
     this.performance.update(deltaTime)
@@ -129,6 +200,7 @@ export class TheatreController {
   }
 
   close(seconds: number): void {
+    if (this.closingAt === 0) this.sounds.stop() // le rideau se referme : on coupe le tambour s'il roule encore
     const { root, curtains } = this.layouts[this.mode]
     const closure = smooth(seconds / TheatreController.curtainCloseSeconds)
     const retraction = smooth((seconds - TheatreController.curtainCloseSeconds) / TheatreController.retractSeconds)

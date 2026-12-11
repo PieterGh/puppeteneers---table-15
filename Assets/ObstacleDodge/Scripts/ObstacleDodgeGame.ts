@@ -8,9 +8,21 @@ import {BIRD_HEIGHT, BIRD_WIDTH, buildBird} from "./BirdMeshes"
 import {DodgeUi} from "./DodgeUi"
 import {DEBRIS_COUNT, DodgeEffects} from "./DodgeEffects"
 import {DodgeSound} from "./DodgeSound"
+import {LearnUi} from "./LearnUi"
+import {LearnMode} from "./LearnMode"
 import {loadBestScore, loadBestTime, saveBestScore, saveBestTime} from "./DodgeStorage"
 
-type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER"
+/** Applaudissements du public à la fin d'une partie (son généré dans Assets/GeneratedSFX). */
+const APPLAUSE: AudioTrackAsset = (() => {
+  try {
+    return requireAsset("../../GeneratedSFX/Toone_Applaudissements.wav") as AudioTrackAsset
+  } catch (e) {
+    print("[Dodge] applaudissements introuvables")
+    return null
+  }
+})()
+
+type Mode = "MENU" | "FREE" | "PLAYING" | "GAME_OVER" | "LEARN"
 type Kind = "OBSTACLES" | "TOMATO"
 
 /** Obstacle meshes are about 5 cm; this makes them readable next to the ~58 cm puppet. */
@@ -169,9 +181,12 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
   tomatoDamage: number = 20
 
   private ui: DodgeUi = null
+  private learnUi: LearnUi = null
+  private learn: LearnMode = null
   private fx: DodgeEffects = null
   private sound: DodgeSound = null
   private wasAirborne = false
+  private tmpTick = 0 // TEMP-TEST
   private birdWaiting = false
 
   @ui.separator
@@ -234,6 +249,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
         getCurrentCharacter: () => this.strings.getCharacterIndex(),
       },
       {
+        onLearnMode: () => this.startLearn(),
         onObstacleDodge: () => this.startGame(),
         onTomatoDodge: () => this.startTomato(),
         onExperienceMode: () => this.startFree(),
@@ -253,13 +269,49 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.mode = "MENU"
     this.strings.jumpScale = 1
     this.clearObstacles()
+    this.learn.stop()
     this.ui.hideScoreBoard()
     this.ui.showMenu()
+  }
+
+  // ------------------------------------------------------------------ Learn Mode (LearnMode.ts + LearnUi.ts)
+
+  /** The instructor's panel and the lessons. Created together with the other UI. */
+  private createLearn() {
+    this.learnUi = new LearnUi(
+      {
+        material: this.obstacleMaterial,
+        portrait: this.portraits && this.portraits.length > 1 ? this.portraits[1] : undefined,
+        instructorName: "Master Jester",
+      },
+      {
+        onSkip: () => this.learn.skip(),
+        onExit: () => this.goToMenu(),
+        onReplay: () => this.learn.start(),
+        onButtonPress: () => this.sfx(this.sfxClick, 0.8),
+      }
+    )
+    this.learnUi.build()
+    this.learn = new LearnMode(this.learnUi, this.fx, () => this.strings.getPuppetInput(), {
+      onLessonDone: () => this.sfx(this.sfxDodge, 0.9),
+      onFinished: () => this.sfx(this.sfxNewBest, 1),
+    })
+  }
+
+  private startLearn() {
+    this.sfx(this.sfxStart, 0.9)
+    this.mode = "LEARN"
+    this.strings.jumpScale = 1
+    this.ui.hideAll()
+    this.clearObstacles()
+    this.clearEffects()
+    this.learn.start()
   }
 
   /** The theatre went away (or restarted): hide all UI, obstacles and effects. */
   private hideEverything() {
     this.strings.jumpScale = 1
+    this.learn.stop()
     this.ui.hideAll()
     this.clearObstacles()
     this.clearEffects()
@@ -292,7 +344,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
-    const live = phase === "PERFORMANCE" && state !== null
+    const live = (phase === "PERFORMANCE" || this.strings.debugMode) && state !== null // TEMP-TEST
     if (phase !== this.lastPhase) {
       this.lastPhase = phase
       print("[Dodge] phase " + phase + " puppetState=" + (state !== null))
@@ -309,6 +361,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       try {
         this.ui = this.createUi()
         this.ui.build()
+        this.createLearn()
         print("[Dodge] ui built")
       } catch (e) {
         this.ui = null
@@ -321,11 +374,18 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.clearObstacles()
       this.fx.setWorld(this.world)
       this.ui.attach(this.world, state)
+      this.learnUi.attach(this.world, state)
       this.mode = "MENU"
       this.ui.showMenu()
     }
     this.fx.update(dt, state)
     this.jumpSound(state)
+    if (this.strings.debugMode && Math.floor(getTime() * 2) !== this.tmpTick) { this.tmpTick = Math.floor(getTime() * 2); const i = this.strings.getPuppetInput(); print('[Dodge] in tr=' + i.tracked + ' v=' + i.vertical.toFixed(1) + ' th=' + i.thumb.toFixed(1) + ' pk=' + i.pinky.toFixed(1) + ' r=' + i.roll.toFixed(2) + ' p=' + i.pitch.toFixed(2) + ' x=' + state.top.x.toFixed(1) + ' L=' + state.length.toFixed(0)) } // TEMP-TEST
+    if (this.strings.debugMode && this.mode === "MENU" && getTime() > 2) this.startLearn() // TEMP-TEST
+    if (this.mode === "LEARN") {
+      this.learn.update(dt, state)
+      return
+    }
     if (this.mode === "GAME_OVER" && this.fxTimer > 0) {
       this.updateHitFx(dt)
       return
@@ -800,6 +860,7 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
       this.ui.setScoreColor(new vec4(1, 1, 1, 1))
       this.ui.showGameOver(this.pendingMenu.title, this.pendingMenu.sub)
       this.sfx(this.pendingMenu.record ? this.sfxNewBest : this.sfxGameOver, 0.9)
+      if (APPLAUSE) this.sfx(APPLAUSE, this.pendingMenu.record ? 1 : 0.7) // le public applaudit la fin de la partie
       this.pendingMenu = null
       this.hitObstacle = null
     }

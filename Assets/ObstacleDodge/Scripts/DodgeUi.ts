@@ -24,6 +24,7 @@ export type DodgeKind = "OBSTACLES" | "TOMATO"
 
 /** What the player pressed. Implemented by the game. */
 export interface DodgeUiHandlers {
+  onLearnMode(): void
   onObstacleDodge(): void
   onTomatoDodge(): void
   onExperienceMode(): void
@@ -203,14 +204,15 @@ export class DodgeUi {
 
   private buildMenu() {
     this.menuRoot = global.scene.createSceneObject("DodgeMenu")
-    this.makeBoard(this.menuRoot, 30, 58)
-    this.menuTitle = this.makeText(this.menuRoot, MENU_TITLE, new vec3(0, 24, 0), 120)
-    this.menuSub = this.makeText(this.menuRoot, MENU_HINT, new vec3(0, 19, 0), 90)
+    this.makeBoard(this.menuRoot, 30, 68)
+    this.menuTitle = this.makeText(this.menuRoot, MENU_TITLE, new vec3(0, 29, 0), 120)
+    this.menuSub = this.makeText(this.menuRoot, MENU_HINT, new vec3(0, 24, 0), 90)
     const wide = new vec3(24, 7, 1)
-    this.makeButton(this.menuRoot, "Obstacle Dodge", new vec3(0, 10, 0), wide, () => this.handlers.onObstacleDodge())
-    this.makeButton(this.menuRoot, "Tomato Dodge", new vec3(0, 0, 0), wide, () => this.handlers.onTomatoDodge())
-    this.makeButton(this.menuRoot, "Experience Mode", new vec3(0, -10, 0), wide, () => this.handlers.onExperienceMode())
-    this.makeButton(this.menuRoot, "Character selection", new vec3(0, -20, 0), wide, () => this.showCharacters())
+    this.makeButton(this.menuRoot, "Learn Mode", new vec3(0, 15, 0), wide, () => this.handlers.onLearnMode())
+    this.makeButton(this.menuRoot, "Obstacle Dodge", new vec3(0, 5, 0), wide, () => this.handlers.onObstacleDodge())
+    this.makeButton(this.menuRoot, "Tomato Dodge", new vec3(0, -5, 0), wide, () => this.handlers.onTomatoDodge())
+    this.makeButton(this.menuRoot, "Experience Mode", new vec3(0, -15, 0), wide, () => this.handlers.onExperienceMode())
+    this.makeButton(this.menuRoot, "Character selection", new vec3(0, -25, 0), wide, () => this.showCharacters())
   }
 
   /** Pictures in a 2-column grid, a gold frame behind the selected one, and a Back button. */

@@ -68,6 +68,21 @@ const CHARACTERS: [string, string][] = [
   ["Monster", "Monstre"],
 ]
 
+/** What the player's right hand is doing right now (used by Learn Mode to recognise the movements). */
+export type PuppetInput = {
+  /** A right hand is tracked (or the editor demo hand is running). */
+  tracked: boolean
+  /** How far the hand is raised, in puppet cm (negative = lowered). */
+  vertical: number
+  /** Thumb movement, in puppet cm (0 when resting). */
+  thumb: number
+  /** Pinky movement, in puppet cm (0 when resting). */
+  pinky: number
+  /** Hand roll and pitch, in radians (the puppet tilts and leans with them). */
+  roll: number
+  pitch: number
+}
+
 export type TheatrePuppetState = {
   anchor: SceneObject
   /** Top of the puppet's bar, in anchor space (cm). Feet are at top.y - length * 0.98. */
@@ -209,10 +224,16 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
   private floorObject: SceneObject = null
   private floorStage: SceneObject = null
   private gameState: TheatrePuppetState = null
+  private puppetInput: PuppetInput = {tracked: false, vertical: 0, thumb: 0, pinky: 0, roll: 0, pitch: 0}
   /** Multiplies the jump height (the obstacle game raises it while it is running). */
   public jumpScale = 1
 
   /** For the obstacle game: where the theatre puppet is, in theatre-anchor space (null while there is no theatre). */
+  /** The latest hand movement, for tutorials. */
+  getPuppetInput(): PuppetInput {
+    return this.puppetInput
+  }
+
   getTheatrePuppetState(): TheatrePuppetState {
     return this.gameState
   }
@@ -477,6 +498,7 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       // No hand: the puppets hang at rest, facing the viewer.
       this.rest = null
       this.smoothed = false
+      this.puppetInput = {tracked: false, vertical: 0, thumb: 0, pinky: 0, roll: 0, pitch: 0}
       for (const rig of rigs) rig.puppet.poserTringle(rig.toWorld(rig.restTop), rig.rot())
       if (showTheatre) this.capturePuppetAnchors(rigs[0].restTop)
       this.gameState = showTheatre ? {anchor: theatre, top: rigs[0].restTop, length, stage} : null
@@ -573,8 +595,11 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       const gain = this.fingerBoost * (1 + 1.2 * Math.exp(-eff / 1.5))
       return len > 1e-4 ? motion.uniformScale((eff * gain) / len) : vec3.zero()
     }
-    const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal).uniformScale(arm)
-    const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal).uniformScale(arm)
+    const thumbRaw = fingerMove(this.thumbLocal, this.restThumbLocal)
+    const pinkyRaw = fingerMove(this.pinkyLocal, this.restPinkyLocal)
+    const thumbMove = thumbRaw.uniformScale(arm)
+    const pinkyMove = pinkyRaw.uniformScale(arm)
+    this.puppetInput = {tracked: true, vertical, thumb: thumbRaw.length, pinky: pinkyRaw.length, roll: this.roll, pitch: this.pitch}
 
     let theatreTopLocal = rigs[0].restTop
     for (const rig of rigs) {
