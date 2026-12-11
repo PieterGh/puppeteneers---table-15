@@ -365,7 +365,8 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     if (!this.strings || !this.toone) return
     const state = this.strings.getTheatrePuppetState()
     const phase = this.toone.getExperiencePhase()
-    const live = phase === "PERFORMANCE" && state !== null
+    // The menu shows as soon as the theatre is placed (curtains still opening), not only once they are open.
+    const live = (phase === "THEATRE_REVEAL" || phase === "PERFORMANCE") && state !== null
     if (phase !== this.lastPhase) {
       this.lastPhase = phase
       print("[Dodge] phase " + phase + " puppetState=" + (state !== null))
