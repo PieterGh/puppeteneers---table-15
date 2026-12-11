@@ -38,21 +38,32 @@ class RaiseDetector implements Detector {
   }
 }
 
-/** Move the thumb up and down `waves` times (each wave = thumb goes above a threshold and rests again). */
+/**
+ * Move the thumb (or the pinky) up and down `waves` times. Forgiving on purpose: a small movement starts a
+ * wave, and it ends as soon as the finger comes back down a good part of the way (relative to how far it went),
+ * so you never have to return exactly to rest.
+ */
 class WaveDetector implements Detector {
   private high = false
+  private peak = 0
   private count = 0
   constructor(private readonly waves = 3) {}
   reset() {
     this.high = false
+    this.peak = 0
     this.count = 0
   }
   update(c: DetectContext) {
-    if (!this.high && c.input.thumb > 1.5) {
-      this.high = true
-      this.count++
-    } else if (this.high && c.input.thumb < 0.6) {
-      this.high = false
+    const move = Math.max(c.input.thumb, c.input.pinky)
+    if (!this.high) {
+      if (move > 0.7) {
+        this.high = true
+        this.peak = move
+        this.count++
+      }
+    } else {
+      this.peak = Math.max(this.peak, move)
+      if (move < Math.max(0.3, this.peak * 0.6)) this.high = false
     }
     return this.count / this.waves
   }
@@ -99,7 +110,7 @@ class PerformanceDetector implements Detector {
   private cue = 0
   private readonly cues: {text: string; detector: Detector}[] = [
     {text: "Act 1: Raise your hand to bring the puppet to life.", detector: new RaiseDetector(0.6)},
-    {text: "Act 2: Wave with your thumb to greet the audience.", detector: new WaveDetector(2)},
+    {text: "Act 2: Wave with your thumb or pinky to greet the audience.", detector: new WaveDetector(2)},
     {text: "Act 3: Walk across the stage.", detector: new WalkDetector(0.2)},
     {text: "Act 4: Tilt your hand for the final bow.", detector: new BowDetector(0.4)},
   ]
@@ -174,7 +185,7 @@ export class LearnMode {
       },
       {
         title: "Make it wave", name: "Make it wave",
-        intro: "Now let it wave. Move your thumb up and down to control one arm.",
+        intro: "Now let it wave. Move your thumb (or pinky) up and down a few times to control an arm.",
         done: "A lovely wave! The audience is charmed.",
         detector: new WaveDetector(),
       },
