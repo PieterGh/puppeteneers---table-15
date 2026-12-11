@@ -1088,9 +1088,9 @@ export class ObstacleDodgeGame extends BaseScriptComponent {
     this.makeBoard(this.menuRoot, 30, 58)
     this.menuTitle = this.makeText(this.menuRoot, "PUPPET THEATRE", new vec3(0, 24, 0), 120)
     this.menuSub = this.makeText(this.menuRoot, "Choose a mode", new vec3(0, 19, 0), 90)
-    this.makeButton(this.menuRoot, "Dodge Game", new vec3(0, 10, 0), new vec3(24, 7, 1), () => this.startGame())
+    this.makeButton(this.menuRoot, "Obstacle Dodge", new vec3(0, 10, 0), new vec3(24, 7, 1), () => this.startGame())
     this.makeButton(this.menuRoot, "Tomato Dodge", new vec3(0, 0, 0), new vec3(24, 7, 1), () => this.startTomato())
-    this.makeButton(this.menuRoot, "Free Mode", new vec3(0, -10, 0), new vec3(24, 7, 1), () => this.startFree())
+    this.makeButton(this.menuRoot, "Experience Mode", new vec3(0, -10, 0), new vec3(24, 7, 1), () => this.startFree())
     this.puppetButton = this.makeButton(this.menuRoot, "Character selection", new vec3(0, -20, 0), new vec3(24, 7, 1), () => this.showCharacters())
 
     // Character selection panel (same place as the menu).

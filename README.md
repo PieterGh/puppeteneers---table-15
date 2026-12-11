@@ -10,7 +10,7 @@
 on it, open the curtains, and you become the puppeteer: your right hand holds the control bar and your fingers pull the
 strings of a marionette that performs on the stage.
 
-You can simply play with the puppet in **Free Mode**, or switch to the **Obstacle Dodge** game, where medieval
+You can simply play with the puppet in **Experience Mode**, or switch to the **Obstacle Dodge** game, where medieval
 obstacles and crows rush across the stage and your puppet has to jump or sidestep them for points.
 
 > **NOTE:**
@@ -32,9 +32,9 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
   Pick one from the menu at any time: the panel shows a portrait of each puppet, stays open after you choose, and the
   selected one is highlighted, so you can try them out one after the other.
 - **Start menu:** appears beside the theatre (not in front of the stage) once the curtains are open:
-  - **Dodge Game**: start the obstacle game.
+  - **Obstacle Dodge**: start the obstacle game.
   - **Tomato Dodge**: survive the crowd's tomatoes.
-  - **Free Mode**: just play with the puppet.
+  - **Experience Mode**: just play with the puppet.
   - **Character selection**: choose your puppet.
 - **Tomato Dodge:** an invisible crowd in front of the theatre throws tomatoes at your puppet. A dark-red marker on the
   stage floor shows where each one will land, so sidestep or jump. Every hit costs health (shown on the health bar), and
@@ -56,7 +56,7 @@ obstacles and crows rush across the stage and your puppet has to jump or sideste
    position.
 2. Pinch again to open the curtains.
 3. Hold up your **right hand**. The puppet follows it.
-4. Use the menu on the left of the theatre to choose **Character selection**, **Free Mode** or **Dodge Game**.
+4. Use the menu on the left of the theatre to choose **Character selection**, **Experience Mode** or **Obstacle Dodge**.
 
 ## Project structure
 
