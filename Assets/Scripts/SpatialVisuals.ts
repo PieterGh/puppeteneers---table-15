@@ -5,6 +5,15 @@ import { TheatreController } from "./TheatreController"
 
 type WallSection = [left: number, right: number, bottom: number, top: number]
 
+/** Display font of the instruction card (shared with the dodge menus); falls back to the default font. */
+function loadCardFont(): Font | null {
+  try {
+    return requireAsset("../Fonts/Metamorphous.ttf") as Font
+  } catch (e) {
+    return null
+  }
+}
+
 export const feedback = {
   neutral: [0.7, 0.82, 0.72, 1] as Color,
   amber: [1, 0.55, 0.07, 1] as Color,
@@ -219,6 +228,8 @@ export class SpatialVisuals {
     this.label.depthTest = false
     this.label.renderOrder = 101
     this.label.textFill.color = new vec4(0.25, 0.1, 0.03, 1)
+    const font = loadCardFont()
+    if (font) this.label.font = font
 
     const sub = child(this.labelObject, "Toone Instructions Hint")
     sub.getTransform().setLocalPosition(new vec3(0, -0.6, 0.3))
@@ -229,7 +240,8 @@ export class SpatialVisuals {
     this.hint.horizontalOverflow = HorizontalOverflow.Shrink
     this.hint.depthTest = false
     this.hint.renderOrder = 101
-    this.hint.textFill.color = new vec4(0.93, 0.90, 0.82, 1)
+    this.hint.textFill.color = new vec4(0.96, 0.9, 0.74, 1)
+    if (font) this.hint.font = font
   }
 
   /** Stage measurements of the theatre_toone model (null with the procedural theatre). */
