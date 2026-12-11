@@ -80,8 +80,8 @@ function buildTheatreFrame(card: Primitives, hw: number): void {
   // Corner curtains and tassels
   for (const sgn of [-1, 1]) {
     const x0 = sgn * hw
-    card.frontPolygon(ccw([point(x0, top + 0.4, 0.06), point(x0 - sgn * 5.2, top + 0.4, 0.06), point(x0 - sgn * 2.6, -0.4, 0.06), point(x0, -0.4, 0.06)], sgn), RED)
-    card.frontPolygon(ccw([point(x0, top + 0.4, 0.07), point(x0 - sgn * 2.4, top + 0.4, 0.07), point(x0 - sgn * 1.4, -0.4, 0.07), point(x0, -0.4, 0.07)], sgn), RED_DARK)
+    card.frontPolygon(ccw([point(x0 - sgn * cut, top, 0.06), point(x0 - sgn * 5.2, top, 0.06), point(x0 - sgn * 2.6, -0.4, 0.06), point(x0, -0.4, 0.06), point(x0, top - cut, 0.06)], sgn), RED)
+    card.frontPolygon(ccw([point(x0 - sgn * cut, top, 0.07), point(x0 - sgn * 2.4, top, 0.07), point(x0 - sgn * 1.4, -0.4, 0.07), point(x0, -0.4, 0.07), point(x0, top - cut, 0.07)], sgn), RED_DARK)
     card.box(x0 - sgn * 1.4, -0.7, 0.08, 0.5, 0.5, 0.1, GOLD_DARK)
     card.frontPolygon(ellipsePts(x0 - sgn * 1.4, -1.7, 0.55, 0.9, 0.08), GOLD)
     card.box(x0 - sgn * 1.4, -2.5, 0.08, 1.1, 0.3, 0.1, GOLD_LIGHT)
