@@ -575,7 +575,8 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
     // 2. Turning: hand yaw turns the puppet, roll tilts it, pitch leans it.
     const turn = this.turnStrength * s
     const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
-    const targetYaw = Math.max(-Math.PI, Math.min(Math.PI, wrap(hand.yaw - this.rest.yaw) * 1.5 * turn))
+    // Hand yaw grows towards the right, a rotation about +Y towards the left: negate so the puppet turns the same way as the hand.
+    const targetYaw = Math.max(-Math.PI, Math.min(Math.PI, -wrap(hand.yaw - this.rest.yaw) * 1.5 * turn))
     const targetRoll = Math.max(-0.6, Math.min(0.6, (hand.roll - this.rest.roll) * turn))
     const targetPitch = Math.max(-0.5, Math.min(0.5, (hand.pitch - this.rest.pitch) * 0.8 * turn))
     this.yaw += (targetYaw - this.yaw) * k
