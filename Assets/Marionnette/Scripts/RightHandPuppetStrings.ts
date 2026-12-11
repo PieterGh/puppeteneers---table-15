@@ -88,15 +88,19 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
 
   @input
   @hint("Thumb and pinky strings: how far the puppet hands move per cm of finger movement (before master strength).")
-  armStrength: number = 2
+  armStrength: number = 4
 
   @input
   @hint("Finger movements smaller than this (cm) are ignored, so a resting hand does not shake the arms.")
-  fingerDeadzoneCm: number = 0.7
+  fingerDeadzoneCm: number = 0.25
 
   @input
   @hint("How smooth the thumb and pinky are (lower = smoother and calmer, higher = more direct).")
-  fingerSmoothing: number = 7
+  fingerSmoothing: number = 14
+
+  @input
+  @hint("Extra boost for SMALL thumb and pinky movements (1 = none). Tiny finger moves already lift the puppet's hands clearly, big ones are not exaggerated further.")
+  fingerBoost: number = 1.5
 
   @input
   @hint("Palm string: how far the puppet travels across the stage per cm of hand movement (before master strength).")
@@ -500,10 +504,12 @@ export class RightHandPuppetStrings extends BaseScriptComponent {
       const d = now.sub(rest)
       // Curling brings the fingertip back toward the wrist. Turn that motion
       // into lift as well, while preserving direct vertical finger movement.
-      const motion = new vec3(d.x, d.y - d.z * 0.5, 0)
+      const motion = new vec3(d.x, d.y - d.z * 0.9, 0)
       const len = motion.length
       const eff = Math.max(0, len - this.fingerDeadzoneCm)
-      return len > 1e-4 ? motion.uniformScale(eff / len) : vec3.zero()
+      // Small movements get the most extra gain (up to fingerBoost x 2.2), large ones only fingerBoost.
+      const gain = this.fingerBoost * (1 + 1.2 * Math.exp(-eff / 1.5))
+      return len > 1e-4 ? motion.uniformScale((eff * gain) / len) : vec3.zero()
     }
     const thumbMove = fingerMove(this.thumbLocal, this.restThumbLocal).uniformScale(arm)
     const pinkyMove = fingerMove(this.pinkyLocal, this.restPinkyLocal).uniformScale(arm)
